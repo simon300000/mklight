@@ -1,0 +1,257 @@
+import Charts
+import MKLightEngine
+import MKLightModel
+import SwiftUI
+
+// The laser beam analyses (docs/LASER_BEAM.md): the beam profile's fluence
+// map, sections and metrics, and the caustic's widths against distance.
+
+/// The colours of the two axes, the same in every beam view.
+enum BeamAxisColor {
+    static let x = Palette.fieldColor(0)
+    static let y = Palette.fieldColor(1)
+}
+
+// MARK: - Beam profile
+
+struct BeamProfileView: View {
+    let data: BeamProfileData
+    let map: Grid2D
+
+    init?(output: AnalysisOutput) {
+        guard let d = BeamProfileData(output: output), let m = d.map else { return nil }
+        data = d
+        map = m
+    }
+
+    var body: some View {
+        GeometryReader { geo in
+            let wide = geo.size.width > 620
+            let sectionsHeight = min(max(geo.size.height * 0.3, 110), 170)
+            VStack(alignment: .leading, spacing: Space.m) {
+                if wide {
+                    HStack(alignment: .top, spacing: Space.l) {
+                        mapWithBar
+                        BeamMetricsPanel(data: data).frame(width: 270)
+                    }
+                } else {
+                    mapWithBar
+                }
+                sections.frame(height: sectionsHeight)
+                if !wide {
+                    ScrollView { BeamMetricsPanel(data: data) }.frame(maxHeight: 220)
+                }
+            }
+            .padding(Space.m)
+        }
+    }
+
+    private var mapWithBar: some View {
+        HStack(alignment: .center, spacing: Space.s) {
+            BeamMapPlot(grid: map, centroid: (data.x.centroid, data.y.centroid))
+            ColorBar(scale: .sequential(log: false), range: 0...max(map.range.upperBound, 1e-12), unit: "mJ/cm²")
+                .frame(maxHeight: 240)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    private var sections: some View {
+        HStack(spacing: Space.l) {
+            section(data.sectionX, title: String(localized: "X section"), axis: "x (mm)", color: BeamAxisColor.x)
+            section(data.sectionY, title: String(localized: "Y section"), axis: "y (mm)", color: BeamAxisColor.y)
+        }
+    }
+
+    private func section(_ points: [(Double, Double)], title: String, axis: String, color: Color) -> some View {
+        VStack(alignment: .leading, spacing: Space.xxs) {
+            Text(title).font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+            LineChart(
+                series: [Series(id: title, label: title, color: color, points: points)], xLabel: axis, yLabel: "mJ/cm²", zeroLine: true)
+        }
+        .accessibilityElement(children: .contain)
+    }
+}
+
+/// The fluence map in mm on equal axes, with a cross at the centroid.
+struct BeamMapPlot: View {
+    let grid: Grid2D
+    var centroid: (Double?, Double?) = (nil, nil)
+
+    private var aspect: CGFloat {
+        CGFloat((grid.xRange.upperBound - grid.xRange.lowerBound) / max(grid.yRange.upperBound - grid.yRange.lowerBound, 1e-9))
+    }
+
+    var body: some View {
+        Chart {
+            PointMark(x: .value("x", grid.xRange.lowerBound), y: .value("y", grid.yRange.lowerBound)).opacity(0)
+            if let cx = centroid.0, let cy = centroid.1, cx.isFinite, cy.isFinite {
+                PointMark(x: .value("x", cx), y: .value("y", cy))
+                    .symbol(.cross)
+                    .symbolSize(60)
+                    .foregroundStyle(.white.opacity(0.85))
+            }
+        }
+        .chartXScale(domain: grid.xRange)
+        .chartYScale(domain: grid.yRange)
+        .environment(\.locale, NumberDisplay.locale)
+        .chartXAxis {
+            AxisMarks(preset: .aligned, values: FieldMapPlot.ticks(grid.xRange)) { _ in
+                AxisTick(length: 4, stroke: StrokeStyle(lineWidth: 0.6))
+                AxisValueLabel()
+            }
+        }
+        .chartYAxis {
+            AxisMarks(preset: .aligned, position: .leading, values: FieldMapPlot.ticks(grid.yRange)) { _ in
+                AxisTick(length: 4, stroke: StrokeStyle(lineWidth: 0.6))
+                AxisValueLabel()
+            }
+        }
+        .chartXAxisLabel("x (mm)", alignment: .center)
+        .chartYAxisLabel("y (mm)")
+        // Equal scales: a millimetre is as long in x as in y.
+        .chartPlotStyle { $0.aspectRatio(aspect, contentMode: .fit) }
+        .chartBackground { proxy in
+            GeometryReader { geo in
+                if let f = proxy.plotFrame {
+                    let r = geo[f]
+                    // Pixels are cells: the image spans the map's extent exactly.
+                    HeatMapImage(grid: grid, scale: .sequential(log: false), range: 0...max(grid.range.upperBound, 1e-12))
+                        .frame(width: r.width, height: r.height)
+                        .position(x: r.midX, y: r.midY)
+                        .overlay(Rectangle().strokeBorder(.separator).frame(width: r.width, height: r.height).position(x: r.midX, y: r.midY))
+                }
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(
+            String(
+                localized: "Fluence map, \(BeamFormat.number(grid.xRange.upperBound - grid.xRange.lowerBound)) by \(BeamFormat.number(grid.yRange.upperBound - grid.yRange.lowerBound)) mm",
+                locale: NumberDisplay.locale))
+        .accessibilityValue(String(localized: "Up to \(BeamFormat.fluence(grid.range.upperBound))", locale: NumberDisplay.locale))
+    }
+}
+
+/// The widths along X and Y (mm, with their Monte Carlo errors set small
+/// and quiet), then peak and plateau fluence, uniformity and energy.
+struct BeamMetricsPanel: View {
+    let data: BeamProfileData
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Space.m) {
+            Grid(alignment: .trailing, horizontalSpacing: Space.m, verticalSpacing: Space.xs) {
+                GridRow {
+                    Text("mm").gridColumnAlignment(.leading)
+                    Text("X").foregroundStyle(BeamAxisColor.x)
+                    Text("Y").foregroundStyle(BeamAxisColor.y)
+                }
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(.secondary)
+                Divider().gridCellUnsizedAxes(.horizontal)
+                ForEach(data.rows) { r in
+                    GridRow(alignment: .firstTextBaseline) {
+                        Text(r.metric.title).foregroundStyle(.secondary).help(r.metric.help)
+                        cell(r.x, r.sigmaX)
+                        cell(r.y, r.sigmaY)
+                    }
+                    .accessibilityElement(children: .combine)
+                }
+            }
+            .font(.callout)
+            KeyValueGrid(rows: data.summary)
+            if data.uniformityIsNoise {
+                Label("The uniformity is at the ray noise level: trace more rays or use fewer bins.", systemImage: "info.circle")
+                    .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .textSelection(.enabled)
+    }
+
+    private func cell(_ value: String, _ sigma: String?) -> some View {
+        VStack(alignment: .trailing, spacing: 0) {
+            Text(value).numeric()
+            if let sigma {
+                Text(sigma).font(.caption2).numeric().foregroundStyle(.tertiary)
+                    .help(String(localized: "Monte Carlo standard error"))
+            }
+        }
+        .lineLimit(1)
+        .fixedSize()
+    }
+}
+
+// MARK: - Beam caustic
+
+struct BeamCausticView: View {
+    let data: BeamCausticData
+    @State private var metric = BeamAxisMetrics.Width.fwhm
+
+    init?(output: AnalysisOutput) {
+        guard let d = BeamCausticData(output: output) else { return nil }
+        data = d
+    }
+
+    var body: some View {
+        let curves = data.curves(metric)
+        let unit = data.usesMetres ? "m" : "mm"
+        VStack(alignment: .leading, spacing: Space.s) {
+            HStack(spacing: Space.l) {
+                Picker("Width", selection: $metric) {
+                    ForEach(BeamAxisMetrics.Width.caustic) { Text($0.title).tag($0) }
+                }
+                .pickerStyle(.menu)
+                .labelsHidden()
+                .fixedSize()
+                .help(metric.help)
+                LegendItem(color: BeamAxisColor.x, label: "X")
+                LegendItem(color: BeamAxisColor.y, label: "Y")
+                Spacer()
+                ForEach(BeamAxis.Axis.allCases, id: \.self) { a in
+                    if let w = data.waist(metric, axis: a) {
+                        Text(String(localized: "\(a.rawValue.uppercased()) waist \(BeamFormat.number(w.width)) mm at \(BeamFormat.distance(w.distanceMM))", locale: NumberDisplay.locale))
+                            .font(.caption).foregroundStyle(.secondary)
+                    }
+                }
+            }
+            LineChart(
+                series: [
+                    Series(id: "x", label: "X", color: BeamAxisColor.x, points: curves.x),
+                    Series(id: "y", label: "Y", color: BeamAxisColor.y, points: curves.y),
+                ],
+                xLabel: String(localized: "Distance (\(unit))", locale: NumberDisplay.locale),
+                yLabel: String(localized: "\(metric.title) (mm)", locale: NumberDisplay.locale), zeroLine: true)
+        }
+        .padding(Space.m)
+    }
+}
+
+// MARK: - No beam
+
+/// Shown by a beam analysis of a design without a laser beam source, in
+/// place of the engine's refusal.
+struct NoLaserBeamView: View {
+    @Environment(\.designSession) private var session
+
+    var body: some View {
+        ContentUnavailableView {
+            Label("No Laser Beam Source", systemImage: "rays")
+        } description: {
+            Text("Beam analyses trace the design's laser beam. Add one to the system to see its profile.")
+        } actions: {
+            Button("Add Laser Beam Source") { session?.addLaserBeam() }
+                .buttonStyle(.glassProminent)
+                .disabled(session == nil)
+        }
+    }
+}
+
+extension DesignSession {
+    /// Adds the default laser beam source (undoable) and shows it in the
+    /// System inspector.
+    func addLaserBeam() {
+        design.edit(String(localized: "Add Laser Beam Source"), undoManager: undoManager) { s in
+            if s.laserBeam == nil { s.laserBeam = .default }
+        }
+        window.showInspector = true
+        window.inspectorTab = .system
+    }
+}

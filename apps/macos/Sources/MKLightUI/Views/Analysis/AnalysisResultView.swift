@@ -56,6 +56,8 @@ struct AnalysisResultView: View {
         case "glass_info": return GlassDataView(output: o, context: c).map { AnyView($0) }
         case "glass_map": return GlassMapView(output: o, context: c).map { AnyView($0) }
         case "image_simulation": return ImageSimulationView(output: o, pane: c.pane).map { AnyView($0) }
+        case "beam_profile": return BeamProfileView(output: o).map { AnyView($0) }
+        case "beam_caustic": return BeamCausticView(output: o).map { AnyView($0) }
         default: return nil
         }
     }
@@ -111,6 +113,17 @@ struct AnalysisResultView: View {
                 KeyNumber(label: "n_d", value: NumberDisplay.format(d.nd, decimals: 6)),
                 KeyNumber(label: "V_d", value: NumberDisplay.format(d.vd, decimals: 2)),
             ]
+        case "beam_profile":
+            guard let d = BeamProfileData(output: output) else { return [] }
+            var out: [KeyNumber] = []
+            if let x = d.x.fwhm, let y = d.y.fwhm {
+                out.append(KeyNumber(label: String(localized: "FWHM"), value: "\(BeamFormat.number(x, sigma: d.sigmaX?.fwhm)) × \(BeamFormat.number(y, sigma: d.sigmaY?.fwhm)) mm"))
+            }
+            if let p = d.plateauFluence, p.value.isFinite {
+                out.append(KeyNumber(label: String(localized: "Plateau"), value: BeamFormat.fluence(p.value, sigma: p.sigma)))
+            }
+            if let f = d.transmittedFraction, f.isFinite { out.append(KeyNumber(label: String(localized: "Transmitted"), value: Fmt.percent(f))) }
+            return out
         case "validate":
             return [KeyNumber(label: String(localized: "Errors"), value: "\(j["errors"]?.int ?? 0)"), KeyNumber(label: String(localized: "Warnings"), value: "\(j["warnings"]?.int ?? 0)")]
         default:
