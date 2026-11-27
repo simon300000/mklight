@@ -1030,6 +1030,8 @@ pub const REFERENCE_ONLY: &[(&str, &[Rule])] = &[
             r("points[].distance_mm", Exact),
             r("points[].x.*", Position),
             r("points[].y.*", Position),
+            r("points[].sigma_x.*", Position),
+            r("points[].sigma_y.*", Position),
         ],
     ),
     (

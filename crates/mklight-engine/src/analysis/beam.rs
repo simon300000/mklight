@@ -107,8 +107,8 @@ impl Analysis for BeamProfile {
         settings_from_default::<BeamProfileSettings>(json!({
             "surface": {"type": ["integer", "null"], "minimum": 0, "description": "Surface of the plane; null = the image, 0 = the near field."},
             "distance_mm": {"unit": "mm", "description": "Free propagation after the surface along the beam."},
-            "rays": {"minimum": 1000, "maximum": 100_000_000, "x-preview": 100_000, "description": "Rays launched."},
-            "bins": {"minimum": 4, "maximum": 1024, "description": "Map pixels across the longer side."},
+            "rays": {"minimum": 1000, "maximum": 100_000_000, "x-preview": 100_000, "x-advanced": true, "description": "Rays launched."},
+            "bins": {"minimum": 4, "maximum": 1024, "x-advanced": true, "description": "Map pixels across the longer side."},
             "half_size_mm": {"type": ["array", "null"], "items": {"type": "number"}, "unit": "mm", "x-advanced": true, "description": "Map half-size [x, y] about the centroid; null fits the beam."},
             "seed": {"minimum": 0, "x-advanced": true, "description": "Random seed."}
         }))
@@ -268,11 +268,11 @@ impl Analysis for BeamCaustic {
     }
     fn settings_schema(&self) -> Value {
         settings_from_default::<BeamCausticSettings>(json!({
-            "surface": {"minimum": 0, "description": "Surface after which the beam propagates freely; 0 = the near field."},
+            "surface": {"type": ["integer", "null"], "minimum": 0, "description": "Surface after which the beam propagates freely; null = the image, 0 = the near field."},
             "start_mm": {"unit": "mm", "description": "First distance after the surface."},
             "end_mm": {"unit": "mm", "description": "Last distance after the surface."},
-            "steps": {"minimum": 1, "maximum": 1001, "description": "Planes from start to end."},
-            "rays": {"minimum": 1000, "maximum": 100_000_000, "x-preview": 50_000, "description": "Rays launched."},
+            "steps": {"minimum": 1, "maximum": 1001, "x-advanced": true, "description": "Planes from start to end."},
+            "rays": {"minimum": 1000, "maximum": 100_000_000, "x-preview": 50_000, "x-advanced": true, "description": "Rays launched."},
             "seed": {"minimum": 0, "x-advanced": true, "description": "Random seed."}
         }))
     }
@@ -284,6 +284,8 @@ impl Analysis for BeamCaustic {
             ("distance_mm", num("mm", "Distance after the surface.")),
             ("x", axis_metrics("Metrics along x.")),
             ("y", axis_metrics("Metrics along y.")),
+            ("sigma_x", axis_metrics("Monte Carlo standard errors of x.")),
+            ("sigma_y", axis_metrics("Monte Carlo standard errors of y.")),
         ]);
         result(
             &[

@@ -757,7 +757,7 @@ fn units_of_divergence_distance_fluence_and_power() {
     let c = beam_caustic(
         &t,
         &BeamCausticSettings {
-            surface: 0,
+            surface: Some(0),
             start_mm: 0.0,
             end_mm: 10_000.0,
             steps: 3,
@@ -1067,4 +1067,150 @@ fn peak_fluence_is_unbiased_at_many_rays() {
 fn peak_fluence_at_few_rays() {
     // 1e5 rays: within 3σ (σ about 1 %).
     check_peaks(&[100_000], &[100], 0.04, 3.0);
+}
+
+// ---------------------------------------------------------------------------
+// Caustic accuracy
+
+/// The density of `A·x₀ + θ` with x₀ from a flat top (super-Gaussian order
+/// 20, FWHM `w`) and θ Gaussian of standard deviation `s` (mm), tabulated
+/// and interpolated; half-range of the table.
+fn flat_top_blur(w: f64, a: f64, s: f64) -> (impl Fn(f64) -> f64, f64) {
+    let near = move |x0: f64| (-std::f64::consts::LN_2 * (2.0 * x0 / w).abs().powi(20)).exp();
+    let half = 0.65 * w * a.abs() + 9.0 * s;
+    let m = 6001;
+    let k = 3000;
+    let step = 1.3 * w / k as f64;
+    let x0s: Vec<f64> = (0..k)
+        .map(|i| -0.65 * w + (i as f64 + 0.5) * step)
+        .collect();
+    let table: Vec<f64> = (0..m)
+        .map(|j| {
+            let x = -half + 2.0 * half * j as f64 / (m - 1) as f64;
+            if s < 1e-9 {
+                return near(x / a);
+            }
+            x0s.iter()
+                .map(|&x0| near(x0) * (-0.5 * ((x - a * x0) / s).powi(2)).exp())
+                .sum::<f64>()
+        })
+        .collect();
+    let f = move |x: f64| {
+        let u = (x + half) / (2.0 * half) * (m - 1) as f64;
+        if !(0.0..(m - 1) as f64).contains(&u) {
+            return 0.0;
+        }
+        let i = u.floor() as usize;
+        let t = u - i as f64;
+        table[i] * (1.0 - t) + table[i + 1] * t
+    };
+    (f, half)
+}
+
+/// FWHM, 1/e², 90 % and D4σ of `m` (σ `s`) against `r`: within `rel` and
+/// within 3σ plus 0.1 % (the floor covers the reference itself: the
+/// tabulated convolution, the real-ray ABCD model of the relay, and the
+/// profile's cells, where σ is far smaller).
+fn check_widths(label: &str, m: &AxisMetrics, s: &AxisMetrics, r: &Reference, rel: f64) {
+    for (name, got, sigma, want) in [
+        ("FWHM", m.fwhm, s.fwhm, r.fwhm),
+        ("1/e²", m.width_1e2, s.width_1e2, r.w1e2),
+        ("90 %", m.width_90, s.width_90, r.w90),
+        ("D4σ", m.d4sigma, s.d4sigma, r.d4),
+    ] {
+        let e = got / want - 1.0;
+        let z = (got - want) / sigma;
+        eprintln!(
+            "{label:<30} {name:<5} ref {want:9.3} got {got:9.3} ({:+.2} %, {z:+.1}σ)",
+            100.0 * e
+        );
+        assert!(
+            e.abs() <= rel && (got - want).abs() <= 3.0 * sigma + 1e-3 * want,
+            "{label} {name}: {got} vs {want} ({z}σ)"
+        );
+    }
+}
+
+#[test]
+fn caustic_matches_the_convolution() {
+    // The default beam (excimer_30m), 0 … 50 m after the near field.
+    let t = tracer(samples::excimer_free_propagation());
+    let c = beam_caustic(
+        &t,
+        &BeamCausticSettings {
+            surface: Some(0),
+            rays: 1_000_000,
+            ..Default::default()
+        },
+        &JobContext::new(),
+    )
+    .unwrap();
+    for p in &c.points {
+        let z = p.distance_mm;
+        for (axis, m, s, w, div) in [
+            ("x", &p.x, &p.sigma_x, 24.0, 1.0),
+            ("y", &p.y, &p.sigma_y, 12.0, 3.0),
+        ] {
+            let (f, half) = flat_top_blur(w, 1.0, z * div * 1e-3 / FWHM_SIGMA);
+            let r = reference(&f, half);
+            check_widths(
+                &format!("caustic {axis} {:5.1} m", z / 1000.0),
+                m,
+                s,
+                &r,
+                0.01,
+            );
+        }
+    }
+    // The profile at the same distances.
+    for z in [4_000.0, 22_000.0, 38_000.0] {
+        let p = profile(&t, 0, z, 1_000_000, 61);
+        for (axis, m, s, w, div) in [
+            ("x", &p.x, &p.sigma_x, 24.0, 1.0),
+            ("y", &p.y, &p.sigma_y, 12.0, 3.0),
+        ] {
+            let (f, half) = flat_top_blur(w, 1.0, z * div * 1e-3 / FWHM_SIGMA);
+            let r = reference(&f, half);
+            check_widths(
+                &format!("profile {axis} {:5.1} m", z / 1000.0),
+                m,
+                s,
+                &r,
+                0.01,
+            );
+        }
+    }
+}
+
+#[test]
+fn caustic_after_the_relay_follows_abcd() {
+    // Default caustic of the relay: after the image (the workpiece),
+    // 0 … 2 m; x' = A·x₀ + B·θ from real rays.
+    let t = tracer(samples::excimer_relay());
+    let c = beam_caustic(
+        &t,
+        &BeamCausticSettings {
+            end_mm: 2000.0,
+            steps: 11,
+            rays: 1_000_000,
+            ..Default::default()
+        },
+        &JobContext::new(),
+    )
+    .unwrap();
+    assert_eq!(c.surface, 6);
+    assert!(c.run_info.warnings.iter().all(|w| !w.contains("ignored")));
+    for p in &c.points {
+        let d = p.distance_mm;
+        for (axis_x, m, s, w, div) in [
+            (true, &p.x, &p.sigma_x, 24.0, 1.0),
+            (false, &p.y, &p.sigma_y, 12.0, 3.0),
+        ] {
+            let [a, b, _, _] = real_abcd(&t, axis_x, d);
+            let (f, half) = flat_top_blur(w, a, (b * div * 1e-3 / FWHM_SIGMA).abs());
+            let r = reference(&f, half);
+            let label = format!("relay {} {:6.0} mm", if axis_x { "x" } else { "y" }, d);
+            check_widths(&label, m, s, &r, 0.01);
+        }
+    }
 }
