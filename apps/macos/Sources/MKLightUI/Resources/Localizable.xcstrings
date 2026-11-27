@@ -7472,16 +7472,6 @@
         }
       }
     },
-    "Divergence profile" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "发散角分布"
-          }
-        }
-      }
-    },
     "Done" : {
       "localizations" : {
         "zh-Hans" : {
@@ -8428,6 +8418,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "失败的试验"
+          }
+        }
+      }
+    },
+    "Far field" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "远场"
           }
         }
       }

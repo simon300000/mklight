@@ -120,7 +120,7 @@ struct LaserBeamSection: View {
                 }
             }
             GridRow {
-                label(String(localized: "Divergence profile"), help: String(localized: "The far field's angular profile."))
+                label(String(localized: "Far field"), help: String(localized: "The far field's angular profile."))
                 ForEach(BeamAxis.Axis.allCases, id: \.self) { a in
                     picker(beam[a].angularProfile, title: Self.title) { p in
                         change(String(localized: "Change Divergence Profile")) { $0[a].angularProfile = p }
