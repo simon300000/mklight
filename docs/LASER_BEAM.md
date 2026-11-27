@@ -99,7 +99,8 @@ the longer side, square pixels). Advanced (`x-advanced` in the schema):
 Result: `plane`, `rays` (launched, arrived, clipped, lost), `energy`
 (pulse, transmitted mJ and fraction, average power W or null), metrics `x`
 and `y` with their Monte Carlo standard errors `sigma_x`, `sigma_y`,
-`peak_fluence`, `plateau_fluence`, `uniformity`, and the grids `map` and
+`peak_fluence` with `peak_fluence_sigma`, `max_pixel_fluence`,
+`plateau_fluence`, `uniformity`, and the grids `map` and
 `profiles`. Buffers: `fluence` [ny, nx] mJ/cm², `section_x` / `section_y`
 (map row and column through the centroid, mJ/cm²), `profile_x` /
 `profile_y` (marginal energy per length, mJ/mm). Coordinates are in the
@@ -137,13 +138,44 @@ interpolated linearly between cell centres, searching from the outside
 in.
 
 2-D quantities from the fluence map (square pixels, mJ/cm²):
-`peak_fluence` is the largest pixel (biased up by noise), `plateau_fluence`
-the mean over the **uniformity region**, the rectangle of 80 % of the FWHM
-in x and y centred on the half-maximum midpoints. `uniformity.peak_to_valley`
-is (max − min)/mean and `uniformity.rms` the pixel standard deviation/mean
-over that region; `uniformity.noise_rms` is the RMS the ray counting noise
-alone gives (√Σw²/Σw per pixel). Uniformity is only meaningful when `rms`
-is well above `noise_rms`; otherwise trace more rays or use fewer bins.
+
+* `peak_fluence` (with its standard error `peak_fluence_sigma`) is the
+  peak to compare with damage thresholds. The largest pixel of a Monte
+  Carlo map is not: it is the maximum of thousands of noisy pixels and
+  overestimates the peak by +4 % to +33 % at 1 000 000 rays and by up to
+  +57 % at 100 000 rays (table below). It is still reported, as
+  `max_pixel_fluence`, since it shows hot spots. Local fits to the map do
+  not solve this well either: a window mean is biased low by the profile's
+  curvature, a local quadratic is noisy, and both see pixel averaging.
+  `peak_fluence` (`separable_peak` in the code) uses the rays directly:
+
+  ```text
+  F_peak = E_W / (Ex_W · Ey_W) · Px · Py
+  ```
+
+  with `E_W` the energy in a rectangle of ±0.35 FWHM about the
+  half-maximum midpoints, `Ex_W` (`Ey_W`) the energy whose x (y) lies in
+  the rectangle's x (y) range, and `Px`, `Py` the peaks of the marginal
+  profiles (energy per length). For a separable beam `F = E·p(x)·q(y)` this
+  is exactly `E·max p·max q`, for any profile and window. A marginal
+  profile's peak is the mean over its top (the central 70 % of the span
+  above 90 % of the smoothed maximum) when the top's fitted curvature is
+  within 2 standard errors of zero (a plateau), else a quadratic's maximum
+  over the central half of that span; the full sample's choice is applied
+  to the 8 batches, whose spread gives `peak_fluence_sigma`. For a beam
+  that is not separable, the window energy is still exact and only the
+  ratio from window mean to peak assumes separability. A hot spot is not
+  the peak of a separable model; `max_pixel_fluence` and the map show it.
+* `plateau_fluence` is the mean over the **uniformity region**, the
+  rectangle of 80 % of the FWHM in x and y centred on the half-maximum
+  midpoints, with each pixel weighted by its overlap with the rectangle.
+  It is meant for flat tops; on a peaked profile it is a region average
+  below the peak.
+* `uniformity.peak_to_valley` is (max − min)/mean over the pixels at least
+  half inside the region and `uniformity.rms` the weighted pixel standard
+  deviation/mean; `uniformity.noise_rms` is the RMS the ray counting noise
+  alone gives (√Σw²/Σw per pixel). Uniformity is only meaningful when `rms`
+  is well above `noise_rms`; otherwise trace more rays or use fewer bins.
 
 Monte Carlo standard errors: the rays are split into 8 batches by ray index
 (i mod 8); each batch's metrics are computed on the same grid and
@@ -228,6 +260,27 @@ and B = −600 mm/rad 300 mm behind it:
 | flat top at the image, D4σ x | 13.817 | 13.806 | 0.005 |
 | pointing 0.5 mrad: centroid x = B·tilt, 300 mm behind | −0.300 | −0.300 | 0.005 |
 | decentre 1 mm: centroid y = A·offset | −0.500 | −0.497 | 0.003 |
+
+**Peak fluence** (`peak_fluence_is_unbiased`, `…_at_many_rays`; references
+E/effective area for flat tops, E/(24·30 mm²) for the trapezoid,
+E/(2πσxσy) for the Gaussian, flat top/A² for the relay, and E·max p·max q
+by numerical convolution for the default beam at 20 and 30 m; mJ/cm²,
+error in % and in σ):
+
+| case | reference | 1e6, 100 bins | 1e6, 200 bins | 4e6, 100 | 1.6e7, 100 | max pixel at 1e6, 100 |
+|---|---|---|---|---|---|---|
+| flat top 24 × 12 mm, z = 0 | 176.60 | −0.07 % (−0.5σ) | −0.06 % (−0.4σ) | −0.02 % (−0.3σ) | −0.02 % (−0.9σ) | +18.7 % |
+| uniform ⊗ uniform trapezoid, 10 m | 69.44 | −0.03 % (−0.2σ) | −0.04 % (−0.2σ) | +0.08 % (+0.8σ) | +0.06 % (+1.5σ) | +18.9 % |
+| Gaussian ⊗ Gaussian, 10 m | 102.59 | +0.28 % (+0.5σ) | +0.25 % (+0.4σ) | +0.15 % (+0.4σ) | +0.12 % (+0.8σ) | +4.4 % |
+| relay image, −0.5 × | 706.36 | −0.06 % (−0.4σ) | −0.05 % (−0.3σ) | −0.01 % (−0.2σ) | −0.02 % (−0.6σ) | +18.8 % |
+| default beam, 20 m | 27.290 | +0.44 % (+0.8σ) | +0.45 % (+0.8σ) | +0.17 % (+0.5σ) | +0.14 % (+0.9σ) | +3.4 % |
+| default beam, 30 m | 14.173 | −0.25 % (−0.5σ) | −0.36 % (−0.7σ) | −0.21 % (−1.0σ) | +0.09 % (+0.9σ) | +0.6 % |
+
+At 200 bins, 4e6 and 1.6e7 rays every case is within 0.30 % and 1.6σ
+(the 1.6e7-ray runs are an ignored test). σ at 1e6 rays is 0.14 % (flat
+tops) to 0.6 % (Gaussian). At 1e5 rays every case is within 2.3 % and
+1.6σ. Without noise (weighted point grids) the estimate is exact for a
+trapezoid and within 0.03 % for a Gaussian.
 
 **Energy and units:**
 

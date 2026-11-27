@@ -1043,6 +1043,8 @@ pub const REFERENCE_ONLY: &[(&str, &[Rule])] = &[
             r("sigma_x.*", Position),
             r("sigma_y.*", Position),
             r("peak_fluence", Radiometric),
+            r("peak_fluence_sigma", Radiometric),
+            r("max_pixel_fluence", Radiometric),
             r("plateau_fluence", Radiometric),
             r("uniformity.pixels", Exact),
             r("uniformity.*", Radiometric),
