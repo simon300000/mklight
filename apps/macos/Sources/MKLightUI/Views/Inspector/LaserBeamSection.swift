@@ -9,6 +9,9 @@ struct LaserBeamSection: View {
     let system: OpticalSystem
     /// Applies an undoable change to the system.
     let edit: (String, (inout OpticalSystem) -> Void) -> Void
+    /// The Advanced group is open (a button, not a DisclosureGroup: inside
+    /// the grouped form a DisclosureGroup did not open from VoiceOver).
+    @State private var showsAdvanced = false
 
     var body: some View {
         Section {
@@ -17,7 +20,21 @@ struct LaserBeamSection: View {
                 NumberField(
                     title: String(localized: "Pulse energy"), value: beam.pulseEnergyMJ, unit: "mJ", parse: LensValueParser.positive
                 ) { v in change(String(localized: "Change Pulse Energy")) { $0.pulseEnergyMJ = v } }
-                DisclosureGroup("Advanced") {
+                Button {
+                    withAnimation(.snappy(duration: 0.2)) { showsAdvanced.toggle() }
+                } label: {
+                    HStack(spacing: Space.xs) {
+                        Image(systemName: "chevron.right")
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(.secondary)
+                            .rotationEffect(.degrees(showsAdvanced ? 90 : 0))
+                        Text("Advanced")
+                    }
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityValue(showsAdvanced ? String(localized: "expanded") : String(localized: "collapsed"))
+                if showsAdvanced {
                     advancedGrid(beam)
                     NumberField(
                         title: String(localized: "Repetition rate"), value: beam.repetitionRateHz, unit: "Hz",
@@ -184,3 +201,4 @@ struct LaserBeamSection: View {
         }
     }
 }
+

@@ -110,7 +110,7 @@ struct BeamMapPlot: View {
             }
         }
         .chartYAxis {
-            AxisMarks(preset: .aligned, position: .leading, values: Self.ticks(grid.yRange, sparse: aspect > 1.6)) { _ in
+            AxisMarks(preset: .aligned, position: .leading, values: Self.ticks(grid.yRange, sparse: false)) { _ in
                 AxisTick(length: 4, stroke: StrokeStyle(lineWidth: 0.6))
                 AxisValueLabel()
             }
@@ -141,13 +141,13 @@ struct BeamMapPlot: View {
 }
 
 extension BeamMapPlot {
-    /// Round ticks; about three on the short side of a long map, so the
-    /// labels of a narrow axis do not run into each other.
+    /// Round ticks; about three across a tall, narrow map, so the x labels
+    /// do not run into each other.
     static func ticks(_ r: ClosedRange<Double>, sparse: Bool) -> [Double] {
         guard sparse else { return FieldMapPlot.ticks(r) }
-        let step = Nice.length((r.upperBound - r.lowerBound) / 2)
+        let step = Nice.length((r.upperBound - r.lowerBound) / 3)
         guard step > 0, step.isFinite else { return [r.lowerBound, r.upperBound] }
-        return stride(from: (r.lowerBound / step).rounded(.up) * step, through: r.upperBound + step * 1e-9, by: step).map { ($0 * 1e9).rounded() / 1e9 }
+        return stride(from: (r.lowerBound / step).rounded(.up) * step, through: r.upperBound + step * 1e-9, by: step).map { ($0 * 1e9).rounded() / 1e9 + 0 }
     }
 }
 
