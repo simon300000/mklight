@@ -222,6 +222,18 @@ pub fn intersect_within<E: Extent>(
             point: p,
             normal: Vec3::Z,
         }),
+        SurfaceShape::LensArray {
+            pitch_x,
+            pitch_y,
+            curvature_x,
+            curvature_y,
+        } => intersect_lens_array(
+            [*pitch_x, *pitch_y],
+            [*curvature_x, *curvature_y],
+            p,
+            d,
+            settings,
+        ),
         _ => intersect_sag(shape, extent, p, d, settings),
     }
 }
@@ -684,6 +696,176 @@ fn intersect_sag<E: Extent>(
         t = next;
     }
     unreachable!("the loop returns at it == max_iterations")
+}
+
+/// Sag `S` and gradient `[S_u, S_v]` of a lens array's lenslet at `(u, v)`
+/// about its centre: the conic-free biconic `(c_x u² + c_y v²)/(1 + w)`,
+/// `w = √(1 − c_x²u² − c_y²v²)` (SURFACES §11). `None` outside its domain.
+#[inline]
+pub fn lenslet_sag(c: [f64; 2], u: f64, v: f64) -> Option<(f64, [f64; 2])> {
+    let (a, b) = (c[0] * u, c[1] * v);
+    let arg = 1.0 - a * a - b * b;
+    if arg.is_nan() || arg <= 0.0 {
+        return None;
+    }
+    let w = arg.sqrt();
+    let s = c[0] * u * u + c[1] * v * v;
+    let sag = s / (1.0 + w);
+    // dS/du = 2c_x u/(1 + w) + s c_x² u/(w (1 + w)²), and so for v.
+    let k = sag / (w * (1.0 + w));
+    Some((
+        sag,
+        [
+            u * c[0] * (2.0 / (1.0 + w) + c[0] * k),
+            v * c[1] * (2.0 / (1.0 + w) + c[1] * k),
+        ],
+    ))
+}
+
+/// Lens array (SURFACES §11). The surface is continuous (the lenslets are
+/// identical and symmetric, so neighbours meet at equal sag) with slope
+/// steps at the cell boundaries, which one smooth root solve cannot cross.
+/// Instead the ray is followed through the slab between the lowest and the
+/// highest sag (0 at the lenslet vertices, the cell-corner sag), across
+/// whose faces `g = z − sag` has opposite strict signs, cell by cell in
+/// order of increasing t; in each cell the residual against that cell's
+/// lenslet is solved by bracketed Newton. Where `g` has the same sign at
+/// both ends of a cell, its extremum there (convex or concave lenslets have
+/// at most one) decides whether the ray dips through the lenslet twice.
+/// The first crossing along the ray is the hit, with that lenslet's normal.
+fn intersect_lens_array(
+    pitch: [f64; 2],
+    c: [f64; 2],
+    p: Vec3,
+    d: Vec3,
+    settings: &IntersectSettings,
+) -> Result<Hit, IntersectError> {
+    use mklight_core::surface_math::lens_array_cell;
+    let (t0, q) = to_closest_approach(p, d);
+    // Half-extent of a cell per axis (0 for an unsegmented, flat axis).
+    let h = pitch.map(|p| 0.5 * p);
+    let corner = lenslet_sag(c, h[0], h[1])
+        .ok_or(IntersectError::OutsideDomain)?
+        .0;
+    // The slab, a nanometre wider, so g has a strict sign at its faces.
+    let (zlo, zhi) = (corner.min(0.0) - 1e-6, corner.max(0.0) + 1e-6);
+    if d.z == 0.0 || !q.is_finite() {
+        return Err(IntersectError::Miss);
+    }
+    let (ta, tb) = ((zlo - q.z) / d.z, (zhi - q.z) / d.z);
+    let (t_start, t_end) = (ta.min(tb), ta.max(tb));
+    let at = |t: f64| {
+        Vec3::new(
+            t.mul_add(d.x, q.x),
+            t.mul_add(d.y, q.y),
+            t.mul_add(d.z, q.z),
+        )
+    };
+    // The residual against lenslet `cell` at t, its derivative along the
+    // ray and the lenslet's gradient. Points are clamped into the cell,
+    // which only moves rounding-level excursions across a boundary.
+    let residual = |cell: [f64; 2], t: f64| -> Result<(f64, f64, [f64; 2]), IntersectError> {
+        let pt = at(t);
+        let u = (pt.x - cell[0] * pitch[0]).clamp(-h[0], h[0]);
+        let v = (pt.y - cell[1] * pitch[1]).clamp(-h[1], h[1]);
+        let (sag, grad) = lenslet_sag(c, u, v).ok_or(IntersectError::OutsideDomain)?;
+        Ok((pt.z - sag, d.z - grad[0] * d.x - grad[1] * d.y, grad))
+    };
+    let start = at(t_start);
+    let mut cell = [
+        lens_array_cell(pitch[0], start.x).0,
+        lens_array_cell(pitch[1], start.y).0,
+    ];
+    let step = [d.x.signum(), d.y.signum()];
+    // t at which the ray leaves the current cell along axis k.
+    let exit = |cell: [f64; 2], k: usize| -> f64 {
+        let (dk, qk) = if k == 0 { (d.x, q.x) } else { (d.y, q.y) };
+        if pitch[k] <= 0.0 || dk == 0.0 {
+            return f64::INFINITY;
+        }
+        ((cell[k] + 0.5 * step[k]) * pitch[k] - qk) / dk
+    };
+    let mut ts = t_start;
+    let tol = settings.tolerance;
+    for _ in 0..100_000 {
+        let (ex, ey) = (exit(cell, 0), exit(cell, 1));
+        let te = ex.min(ey).min(t_end).max(ts);
+        let (ga, gpa, _) = residual(cell, ts)?;
+        let (gb, gpb, _) = residual(cell, te)?;
+        // A bracket [lo, hi] of a crossing in this cell, if any.
+        let mut bracket = None;
+        if ga == 0.0 {
+            bracket = Some((ts, ts));
+        } else if ga.signum() != gb.signum() {
+            bracket = Some((ts, te));
+        } else if gpa != 0.0 && gpb != 0.0 && gpa.signum() != gpb.signum() {
+            // g has one sign at both ends but turns inside: find the turn
+            // (g' = 0) by bisection and test g's sign there.
+            let (mut lo, mut hi) = (ts, te);
+            for _ in 0..200 {
+                let mid = 0.5 * (lo + hi);
+                if mid <= lo || mid >= hi {
+                    break;
+                }
+                if residual(cell, mid)?.1.signum() == gpa.signum() {
+                    lo = mid;
+                } else {
+                    hi = mid;
+                }
+            }
+            let tm = 0.5 * (lo + hi);
+            let gm = residual(cell, tm)?.0;
+            if gm == 0.0 || gm.signum() != ga.signum() {
+                bracket = Some((ts, tm));
+            }
+        }
+        if let Some((mut lo, mut hi)) = bracket {
+            // Bracketed Newton: a step that leaves the bracket bisects.
+            let mut t = if ga == 0.0 { lo } else { 0.5 * (lo + hi) };
+            for _ in 0..4 * settings.max_iterations.max(1) {
+                let (g, gp, _) = residual(cell, t)?;
+                if g.abs() <= tol || hi - lo <= 4.0 * f64::EPSILON * t.abs().max(1.0) {
+                    // One last Newton correction, kept in the bracket.
+                    let next = t - g / gp;
+                    if gp != 0.0 && next.is_finite() {
+                        t = next.clamp(lo, hi);
+                    }
+                    let grad = residual(cell, t)?.2;
+                    return Ok(Hit {
+                        t_transfer: t0,
+                        t_surface: t,
+                        point: at(t),
+                        normal: Vec3::new(-grad[0], -grad[1], 1.0).normalized(),
+                    });
+                }
+                if g.signum() == ga.signum() {
+                    lo = t;
+                } else {
+                    hi = t;
+                }
+                let next = t - g / gp;
+                t = if gp != 0.0 && next > lo && next < hi {
+                    next
+                } else {
+                    0.5 * (lo + hi)
+                };
+            }
+            return Err(IntersectError::NoConvergence);
+        }
+        if te >= t_end {
+            // g changes sign across the slab, so a crossing exists: not
+            // finding one means the walk lost it to rounding.
+            return Err(IntersectError::NoConvergence);
+        }
+        if ex <= te {
+            cell[0] += step[0];
+        }
+        if ey <= te {
+            cell[1] += step[1];
+        }
+        ts = te;
+    }
+    Err(IntersectError::NoConvergence)
 }
 
 #[cfg(test)]

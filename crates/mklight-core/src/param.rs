@@ -742,12 +742,18 @@ macro_rules! parameter_slot {
         use Slot::*;
         use SurfaceShape::*;
         Some(match ($shape, $param) {
-            (Toroid { curvature_x, .. } | Biconic { curvature_x, .. }, CurvatureX) => {
-                Real(curvature_x)
-            }
-            (Toroid { curvature_y, .. } | Biconic { curvature_y, .. }, CurvatureY) => {
-                Real(curvature_y)
-            }
+            (
+                Toroid { curvature_x, .. }
+                | Biconic { curvature_x, .. }
+                | LensArray { curvature_x, .. },
+                CurvatureX,
+            ) => Real(curvature_x),
+            (
+                Toroid { curvature_y, .. }
+                | Biconic { curvature_y, .. }
+                | LensArray { curvature_y, .. },
+                CurvatureY,
+            ) => Real(curvature_y),
             (Biconic { conic_x, .. }, ConicX) => Real(conic_x),
             (Toroid { conic_y, .. } | Biconic { conic_y, .. }, ConicY) => Real(conic_y),
             (

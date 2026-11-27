@@ -1465,10 +1465,7 @@ fn structural_validation_cases() -> Vec<ValidationCase> {
                 b.y.angular_profile = AngularProfile::Uniform;
             }),
         ),
-        case(
-            "laser beam of width zero",
-            &beam(&|b| b.x.width_mm = 0.0),
-        ),
+        case("laser beam of width zero", &beam(&|b| b.x.width_mm = 0.0)),
         case(
             "laser beam with a negative order",
             &beam(&|b| b.y.order = -1.0),

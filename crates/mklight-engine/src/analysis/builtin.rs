@@ -288,6 +288,7 @@ impl Analysis for SystemSummary {
                         "biconic",
                         "xy_polynomial",
                         "zernike_sag",
+                        "lens_array",
                         "paraxial",
                         "coordinate_break",
                     ],

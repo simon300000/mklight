@@ -310,8 +310,41 @@ fn domain_radius(shape: &SurfaceShape) -> f64 {
             conic_y,
             ..
         } => conic(curvature_x, conic_x).min(conic(curvature_y, conic_y)),
+        // Validation keeps every lenslet real out to its cell's corner.
+        SurfaceShape::LensArray { .. } => f64::INFINITY,
         _ => conic(shape.curvature(), shape.conic()),
     }
+}
+
+/// `n` section heights from `−c` to `c`; on a lens array also every
+/// lenslet centre and boundary along the section, so the profile shows each
+/// lenslet's vertex and the cusps between them.
+fn profile_heights(shape: &SurfaceShape, section: LayoutSection, c: f64, n: usize) -> Vec<f64> {
+    let mut ys = linspace(-c, c, n);
+    if let SurfaceShape::LensArray {
+        pitch_x, pitch_y, ..
+    } = *shape
+    {
+        let pitch = match section {
+            LayoutSection::Yz => pitch_y,
+            LayoutSection::Xz => pitch_x,
+        };
+        // At most 2000 lenslets across, 8 points on each.
+        if pitch > 0.0 && c / pitch < 1000.0 {
+            let k = (c / pitch).ceil() as i64 + 1;
+            for i in -k..=k {
+                for q in 0..8 {
+                    let y = (i as f64 + q as f64 / 8.0 - 0.5) * pitch;
+                    if y.abs() < c {
+                        ys.push(y);
+                    }
+                }
+            }
+            ys.sort_by(f64::total_cmp);
+            ys.dedup();
+        }
+    }
+    ys
 }
 
 fn sag(shape: &SurfaceShape, x: f64, y: f64) -> f64 {
@@ -473,7 +506,7 @@ pub(crate) fn layout_with(
         };
         let c = clear[j];
         if !no_effect {
-            let pts = linspace(-c, c, np)
+            let pts = profile_heights(&s.shape, section, c, np)
                 .into_iter()
                 .map(|y| vertices.section(j, y, c, section))
                 .collect();

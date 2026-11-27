@@ -108,6 +108,16 @@ fn bound(s: &SurfaceShape, r: f64) -> f64 {
                 + even(x_asphere, r)
                 + even(y_asphere, r)
         }
+        // The largest lenslet sag, at a cell corner (or at r, unsegmented).
+        SurfaceShape::LensArray {
+            pitch_x,
+            pitch_y,
+            curvature_x,
+            curvature_y,
+        } => {
+            let h = |p: f64| if p > 0. { (0.5 * p).min(r) } else { r };
+            curvature_x.abs() * h(*pitch_x).powi(2) + curvature_y.abs() * h(*pitch_y).powi(2)
+        }
         SurfaceShape::XYPolynomial {
             curvature,
             conic,

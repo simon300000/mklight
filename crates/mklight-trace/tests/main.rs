@@ -10,6 +10,7 @@ mod analytic;
 mod extended_surfaces;
 mod generate_from;
 mod geometry;
+mod lens_array;
 mod model_boundary;
 mod packets;
 mod polarization;

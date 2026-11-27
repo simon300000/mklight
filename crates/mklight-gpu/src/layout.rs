@@ -443,6 +443,11 @@ fn pack_geometry(
 ) -> MkResult<()> {
     use SurfaceShape::*;
     let shape = without_overlay(shape);
+    if shape.cpu_only() {
+        return Err(MkError::Unsupported(what(
+            "lens arrays are traced on the CPU reference only",
+        )));
+    }
     if shape.is_legacy() {
         return pack_legacy(p, shape, bounding, what);
     }
@@ -546,6 +551,7 @@ fn pack_geometry(
             }));
             (trimmed(&phase.coefficients).to_vec(), vec![])
         }
+        LensArray { .. } => unreachable!("rejected above"),
         SagOverlay { .. }
         | Plane
         | Conic { .. }

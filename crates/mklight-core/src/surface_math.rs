@@ -336,6 +336,52 @@ fn add_irregularity(overlay: &SurfaceShape, base: Jet, x: Jet, y: Jet) -> Jet {
         + (s * s - s) * (spherical * wave * 2.0)
 }
 
+/// The lenslet of a lens array that holds the coordinate `v` along an axis
+/// of pitch `pitch` (0 = unsegmented): its index `i` (centre `i·pitch`)
+/// and `v` relative to that centre. A point exactly on a boundary belongs
+/// to the cell on its positive side (half-open cells `[(i−½)p, (i+½)p)`).
+#[inline]
+pub fn lens_array_cell(pitch: f64, v: f64) -> (f64, f64) {
+    if pitch <= 0.0 {
+        return (0.0, v);
+    }
+    let i = (v / pitch + 0.5).floor();
+    (i, v - i * pitch)
+}
+
+/// Sag of one lenslet of a lens array about its centre, `(u, v)` local to
+/// it: the conic-free biconic `(c_x u² + c_y v²)/(1 + √(1 − c_x²u² − c_y²v²))`.
+fn lenslet_jet(cx: f64, cy: f64, u: Jet, v: Jet) -> Option<Jet> {
+    let arg = u * u * (-cx * cx) + v * v * (-cy * cy) + 1.0;
+    if arg.v < 0.0 {
+        return None;
+    }
+    Some((u * u * cx + v * v * cy) / (arg.sqrt() + 1.0))
+}
+
+/// Sag, gradient and Hessian of lenslet `cell` of a lens array at the
+/// global point `(x, y)`, which may lie outside that cell (the lenslet's
+/// surface continued). `None` outside the lenslet's real domain.
+pub fn lens_array_lenslet(
+    shape: &SurfaceShape,
+    cell: [f64; 2],
+    x: f64,
+    y: f64,
+) -> Option<SagDerivatives> {
+    let SurfaceShape::LensArray {
+        pitch_x,
+        pitch_y,
+        curvature_x,
+        curvature_y,
+    } = *shape
+    else {
+        return None;
+    };
+    let u = Jet::variable(x - cell[0] * pitch_x, 0);
+    let v = Jet::variable(y - cell[1] * pitch_y, 1);
+    lenslet_jet(curvature_x, curvature_y, u, v).map(Jet::result)
+}
+
 fn sag_jet(shape: &SurfaceShape, x: Jet, y: Jet) -> Option<Jet> {
     use SurfaceShape::*;
     let r2 = x * x + y * y;
@@ -460,6 +506,19 @@ fn sag_jet(shape: &SurfaceShape, x: Jet, y: Jet) -> Option<Jet> {
         } => {
             let (u, v, s) = normalized(x, y, *norm_radius)?;
             conic(*curvature, *k, r2)? + zernike(coefficients, *ordering, u, v, s)
+        }
+        LensArray {
+            pitch_x,
+            pitch_y,
+            curvature_x,
+            curvature_y,
+        } => {
+            // The lenslet holding the point; the cell offset is a constant,
+            // so the derivatives are the lenslet's own.
+            let (_, u) = lens_array_cell(*pitch_x, x.v);
+            let (_, v) = lens_array_cell(*pitch_y, y.v);
+            let (u, v) = (Jet { v: u, ..x }, Jet { v, ..y });
+            lenslet_jet(*curvature_x, *curvature_y, u, v)?
         }
     })
 }
@@ -612,6 +671,8 @@ pub fn shape_symmetry(shape: &SurfaceShape) -> Symmetry {
     use SurfaceShape::*;
     match shape {
         Toroid { .. } | Biconic { .. } if exact_conic(shape).is_none() => Symmetry::Meridional,
+        // Lenslets centred on the vertex: symmetric under x → −x and y → −y.
+        LensArray { .. } => Symmetry::Meridional,
         XYPolynomial { coefficients, .. } => {
             if xy_is_rotational(coefficients) {
                 Symmetry::Rotational

@@ -347,6 +347,11 @@ fn first_order_warnings(sys: &ResolvedSystem) -> Vec<String> {
         if mklight_core::surface_math::vertex_curvatures(&s.shape)[1] != 0.0 {
             warnings.push(format!("surface {i}: mixed xy power; x/y are diagonal projections, not independent focal lengths"));
         }
+        if s.shape.cpu_only() {
+            warnings.push(format!(
+                "surface {i}: lens array; first order follows the lenslet on the axis"
+            ));
+        }
         if let SurfaceShape::OddAsphere { coefficients, .. } = &s.shape
             && coefficients.first().is_some_and(|a| *a != 0.0)
         {

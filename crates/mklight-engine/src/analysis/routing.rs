@@ -191,6 +191,10 @@ pub(crate) fn request_key(
     *h.finalize().as_bytes()
 }
 
+/// The fallback reason of a system with a CPU-only shape.
+pub(crate) const LENS_ARRAY_NOTE: &str =
+    "the system has a lens array, which only the CPU reference traces";
+
 pub(crate) fn run(
     analysis: &dyn Analysis,
     input: &AnalysisInput<'_>,
@@ -251,6 +255,17 @@ pub(crate) fn run(
     };
     if cpu {
         fallback(note.into(), true);
+        return analysis.run(&reference, settings, ctx);
+    }
+    // Shapes without a device kernel (a lens array): the reference, by rule.
+    if input
+        .snapshot
+        .system()
+        .surfaces
+        .iter()
+        .any(|s| s.shape.cpu_only())
+    {
+        fallback(LENS_ARRAY_NOTE.into(), true);
         return analysis.run(&reference, settings, ctx);
     }
     let key = request_key(

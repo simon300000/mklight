@@ -751,10 +751,13 @@ fn relax_fixed_boundaries(
 /// The curvature parameters of a surface, with labels: x and y for toroids
 /// and biconics, whose legacy curvature path is only the y curvature.
 fn curvature_params(sys: &OpticalSystem, i: usize) -> Vec<(ParamPath, String)> {
-    use mklight_core::SurfaceShape::{Biconic, Toroid};
+    use mklight_core::SurfaceShape::{Biconic, LensArray, Toroid};
     use mklight_core::param::ShapeParameter::{CurvatureX, CurvatureY};
     let surface = sys.surfaces[i].id;
-    if matches!(sys.surfaces[i].shape, Toroid { .. } | Biconic { .. }) {
+    if matches!(
+        sys.surfaces[i].shape,
+        Toroid { .. } | Biconic { .. } | LensArray { .. }
+    ) {
         [(CurvatureX, "x"), (CurvatureY, "y")]
             .map(|(parameter, axis)| {
                 (
