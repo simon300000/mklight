@@ -222,7 +222,7 @@ pub struct Grid {
 }
 
 impl Grid {
-    fn pitch(&self) -> [f64; 2] {
+    pub fn pitch(&self) -> [f64; 2] {
         [
             (self.x_range[1] - self.x_range[0]) / self.n[0] as f64,
             (self.y_range[1] - self.y_range[0]) / self.n[1] as f64,
@@ -1000,27 +1000,8 @@ pub fn beam_profile(
     let max_pixel_fluence = fluence.iter().copied().fold(f64::NAN, f64::max);
     // Peak fluence: the whole sample, and each batch for the σ.
     let half = [PEAK_WINDOW * mx.fwhm, PEAK_WINDOW * my.fwhm];
-    let peak_of = |x: &[f64], y: &[f64], e: &[f64], m: Option<[bool; 2]>| {
-        separable_peak(x, y, e, [ux, uy], half, &profiles, m)
-    };
-    let (peak_fluence, plateau_model) = peak_of(&px, &py, w, None);
-    let batch_peaks: Vec<f64> = (0..BATCHES)
-        .into_par_iter()
-        .map(|b| {
-            let (mut bx, mut by, mut bw) = (Vec::new(), Vec::new(), Vec::new());
-            for k in (0..px.len()).filter(|&k| rays.index[k] as usize % BATCHES == b) {
-                bx.push(px[k]);
-                by.push(py[k]);
-                bw.push(w[k] * BATCHES as f64);
-            }
-            peak_of(&bx, &by, &bw, Some(plateau_model)).0
-        })
-        .collect();
-    let peak_fluence_sigma = {
-        let m = batch_peaks.iter().sum::<f64>() / BATCHES as f64;
-        let var = batch_peaks.iter().map(|v| (v - m).powi(2)).sum::<f64>() / (BATCHES - 1) as f64;
-        (var / BATCHES as f64).sqrt()
-    };
+    let (peak_fluence, peak_fluence_sigma) =
+        peak_estimate(&px, &py, w, &rays.index, [ux, uy], half, &profiles);
     if rays.counts.arrived == 0 {
         warnings.push("no ray reaches the plane".into());
     }
@@ -1055,24 +1036,93 @@ pub fn beam_profile(
 }
 
 /// |t| of a marginal profile's curvature up to which [`profile_peak`]
-/// takes its top as a plateau.
+/// takes a soft-edged top as a plateau.
 const PLATEAU_T: f64 = 2.0;
 
-/// The peak of a marginal profile for [`separable_peak`], and whether it
-/// was taken as a plateau. Where the profile's top (the central 70 % of the
-/// span where a moving average stays above [`PEAK_FIT_LEVEL`] of its
-/// maximum, as in [`profile_widths`]) shows a curvature within
-/// [`PLATEAU_T`] standard errors of zero, the mean over it (a plateau: the
-/// lowest noise, and a bias of at most about that many standard errors of
-/// the curvature correction); otherwise the [`profile_widths`] peak (a
-/// quadratic over the central half of that span). `plateau` forces the
-/// choice (the batches of a run follow the full sample's).
-pub fn profile_peak(v: &[f64], lo: f64, h: f64, plateau: Option<bool>) -> (f64, bool) {
+/// Degree of the polynomial fitted to a structured, sharp-edged top
+/// ([`peak_estimate`]).
+pub const MAX_TOP_DEGREE: usize = 4;
+
+/// How [`profile_peak`] modelled a marginal profile's top. The batches of a
+/// run reuse the full sample's model.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum TopModel {
+    /// The mean over cells `first..=last` (a soft-edged plateau).
+    Plateau { first: usize, last: usize },
+    /// The [`profile_widths`] peak (a peaked, soft-edged top).
+    Quadratic,
+    /// The maximum of the least-squares polynomial of `degree` over cells
+    /// `first..=last` (a sharp-edged top).
+    Polynomial {
+        first: usize,
+        last: usize,
+        degree: usize,
+    },
+}
+
+/// The peak of a marginal profile for [`separable_peak`] (the maximum of
+/// its noise-free top), and the model it used.
+///
+/// The top is the span where a moving average (about 1 % of the cells)
+/// stays above [`PEAK_FIT_LEVEL`] of its maximum, as in [`profile_widths`],
+/// less its shoulders.
+///
+/// * Soft edges (a margin of 1.5 × the larger 10–90 % edge width would
+///   leave less than the central 70 % of the span): where the central 70 %
+///   shows a curvature within [`PLATEAU_T`] standard errors of zero, its
+///   mean (a plateau: the lowest noise); otherwise the [`profile_widths`]
+///   peak (a quadratic over the central half).
+/// * Sharp edges: the span less that margin (and twice the averaging
+///   window) at each end, so the top reaches close to the edges, where a
+///   homogenised flat top can be highest (its marginal is a periodic sum
+///   of the beam's profile: bowl-shaped, domed or rippled). The maximum of
+///   the least-squares polynomial of degree [`MAX_TOP_DEGREE`] over it;
+///   [`peak_estimate`] decides between that and the top's mean (degree 0).
+///
+/// `model` forces the model.
+pub fn profile_peak(v: &[f64], lo: f64, h: f64, model: Option<TopModel>) -> (f64, TopModel) {
     let n = v.len();
-    let quadratic = profile_widths(v, lo, h).peak;
-    let q_only = (quadratic, false);
-    if n < 8 || plateau == Some(false) {
-        return q_only;
+    let quadratic = || (profile_widths(v, lo, h).peak, TopModel::Quadratic);
+    let model = match model {
+        Some(m) => m,
+        None => match top_model(v, lo, h) {
+            Some(m) => m,
+            None => return quadratic(),
+        },
+    };
+    match model {
+        TopModel::Quadratic => quadratic(),
+        TopModel::Plateau { first, last } if last < n && first < last => {
+            let cells = &v[first..=last];
+            (cells.iter().sum::<f64>() / cells.len() as f64, model)
+        }
+        TopModel::Polynomial {
+            first,
+            last,
+            degree,
+        } if last < n && last >= first + degree => {
+            let top = &v[first..=last];
+            let Some(c) = fit_polynomial(top, degree) else {
+                return quadratic();
+            };
+            // The maximum over the top, at the cell centres and three
+            // points between each two.
+            let len = top.len();
+            let peak = (0..=4 * (len - 1))
+                .map(|i| eval_polynomial(&c, scaled(i as f64 / 4.0, len)))
+                .fold(f64::NEG_INFINITY, f64::max);
+            (peak, model)
+        }
+        _ => quadratic(),
+    }
+}
+
+/// [`profile_peak`]'s choice of model for the profile `v`; `None` for the
+/// quadratic.
+fn top_model(v: &[f64], lo: f64, h: f64) -> Option<TopModel> {
+    let n = v.len();
+    if n < 8 {
+        return None;
     }
     let k = (n / 100).max(1);
     let smooth: Vec<f64> = (0..n)
@@ -1083,23 +1133,29 @@ pub fn profile_peak(v: &[f64], lo: f64, h: f64, plateau: Option<bool>) -> (f64, 
         .collect();
     let smax = smooth.iter().copied().fold(0.0, f64::max);
     let thr = PEAK_FIT_LEVEL * smax;
-    let (Some(a0), Some(b0)) = (
-        smooth.iter().position(|&y| y >= thr),
-        smooth.iter().rposition(|&y| y >= thr),
-    ) else {
-        return q_only;
-    };
+    let a0 = smooth.iter().position(|&y| y >= thr)?;
+    let b0 = smooth.iter().rposition(|&y| y >= thr)?;
     let q = 3 * (b0 - a0) / 20;
     let (a, b) = (a0 + q, b0 - q);
+    // Sharp edges: the top reaches to within the margin of them.
+    let edge = profile_widths(v, lo, h).edge_10_90;
+    let e = edge[0].max(edge[1]) / h;
+    if e.is_finite() {
+        let margin = ((1.5 * e).ceil() as usize).max(2 * k + 2);
+        if a0 + margin < a && b0 - margin > b {
+            return Some(TopModel::Polynomial {
+                first: a0 + margin,
+                last: b0 - margin,
+                degree: MAX_TOP_DEGREE,
+            });
+        }
+    }
     if b < a + 8 {
-        return q_only;
+        return None;
     }
+    // Soft edges: a plateau unless the central 70 % is significantly
+    // curved (least squares y = c0 + c1 u + c2 u², t of c2).
     let cells = (b - a + 1) as f64;
-    let mean = v[a..=b].iter().sum::<f64>() / cells;
-    if plateau == Some(true) {
-        return (mean, true);
-    }
-    // Least squares y = c0 + c1 u + c2 u² over a…b; t of c2.
     let c = 0.5 * (a + b) as f64;
     let mut m = [[0.0f64; 3]; 3];
     let mut r = [0.0f64; 3];
@@ -1112,9 +1168,7 @@ pub fn profile_peak(v: &[f64], lo: f64, h: f64, plateau: Option<bool>) -> (f64, 
             }
         }
     }
-    let Some(coef) = solve(m.iter().map(|row| row.to_vec()).collect(), r.to_vec()) else {
-        return q_only;
-    };
+    let coef = solve(m.iter().map(|row| row.to_vec()).collect(), r.to_vec())?;
     let rss: f64 = v[a..=b]
         .iter()
         .enumerate()
@@ -1124,11 +1178,49 @@ pub fn profile_peak(v: &[f64], lo: f64, h: f64, plateau: Option<bool>) -> (f64, 
         })
         .sum();
     let s2 = rss / (cells - 3.0);
-    let mut e2 = vec![0.0; 3];
-    e2[2] = 1.0;
-    let d = solve(m.iter().map(|row| row.to_vec()).collect(), e2).map_or(f64::INFINITY, |x| x[2]);
+    let d = solve(
+        m.iter().map(|row| row.to_vec()).collect(),
+        vec![0.0, 0.0, 1.0],
+    )
+    .map_or(f64::INFINITY, |x| x[2]);
     let t = coef[2].abs() / (s2 * d).sqrt();
-    if t <= PLATEAU_T { (mean, true) } else { q_only }
+    (t <= PLATEAU_T).then_some(TopModel::Plateau { first: a, last: b })
+}
+
+/// Cell position `i` (0…len−1) mapped onto [−1, 1].
+fn scaled(i: f64, len: usize) -> f64 {
+    if len < 2 {
+        0.0
+    } else {
+        2.0 * i / (len - 1) as f64 - 1.0
+    }
+}
+
+fn eval_polynomial(c: &[f64], s: f64) -> f64 {
+    c.iter().rev().fold(0.0, |acc, a| acc * s + a)
+}
+
+/// Least-squares polynomial of `degree` through `y` at the scaled cell
+/// positions (coefficients of s⁰, s¹, …).
+fn fit_polynomial(y: &[f64], degree: usize) -> Option<Vec<f64>> {
+    let len = y.len();
+    let d = degree + 1;
+    let mut a = vec![vec![0.0; d]; d];
+    let mut r = vec![0.0; d];
+    for (i, &yi) in y.iter().enumerate() {
+        let s = scaled(i as f64, len);
+        let mut p = vec![1.0; d];
+        for j in 1..d {
+            p[j] = p[j - 1] * s;
+        }
+        for u in 0..d {
+            r[u] += p[u] * yi;
+            for w in 0..d {
+                a[u][w] += p[u] * p[w];
+            }
+        }
+    }
+    solve(a, r)
 }
 
 /// Half-widths of the window of [`separable_peak`], × FWHM per axis.
@@ -1168,10 +1260,10 @@ pub fn separable_peak(
     center: [f64; 2],
     half: [f64; 2],
     profiles: &Grid,
-    plateau: Option<[bool; 2]>,
-) -> (f64, [bool; 2]) {
+    models: Option<[TopModel; 2]>,
+) -> (f64, Option<[TopModel; 2]>) {
     if !(center[0].is_finite() && center[1].is_finite() && half[0] > 0.0 && half[1] > 0.0) {
-        return (f64::NAN, [false; 2]);
+        return (f64::NAN, None);
     }
     let inside = |v: f64, k: usize| (v - center[k]).abs() <= half[k];
     let (mut ew, mut ex, mut ey) = (0.0, 0.0, 0.0);
@@ -1198,15 +1290,130 @@ pub fn separable_peak(
             &histogram(p, e, lo, h[k], profiles.n[k]),
             lo,
             h[k],
-            plateau.map(|m| m[k]),
+            models.map(|m| m[k]),
         )
     };
     if !(ex > 0.0 && ey > 0.0) {
-        return (f64::NAN, [false; 2]);
+        return (f64::NAN, None);
     }
     let ((px, mx), (py, my)) = (pk(x, 0), pk(y, 1));
-    (ew / (ex * ey) * px * py * 100.0, [mx, my])
+    (ew / (ex * ey) * px * py * 100.0, Some([mx, my]))
 }
+
+/// Peak fluence (mJ/cm²) and its standard error: [`separable_peak`] of the
+/// whole sample, with the σ from the [`BATCHES`] batches of rays (ray index
+/// mod 8), all with the whole sample's [`TopModel`] per axis.
+///
+/// A sharp-edged top gets two candidate models per axis, its mean
+/// (degree 0) and the maximum of a degree-[`MAX_TOP_DEGREE`] polynomial.
+/// The polynomial's maximum follows the noise upwards, in proportion to
+/// it: by √8 times more in a batch (an eighth of the rays) than in the
+/// whole sample, so the batches' excess over the whole sample measures the
+/// bias and is removed (a jackknife-style correction). The polynomial is
+/// kept where its corrected maximum exceeds the mean by more than
+/// [`STRUCTURE_SIGMA`] of its standard errors (the top has structure: a
+/// homogenised field is often highest at its edges); otherwise the mean,
+/// which is exact for a flat plateau and the least noisy, and the excess
+/// of the polynomial's maximum over it is added to the σ in quadrature
+/// (structure too weak to resolve is uncertainty, not zero).
+pub fn peak_estimate(
+    x: &[f64],
+    y: &[f64],
+    e: &[f64],
+    index: &[u64],
+    center: [f64; 2],
+    half: [f64; 2],
+    profiles: &Grid,
+) -> (f64, f64) {
+    let h = profiles.pitch();
+    let lo = [profiles.x_range[0], profiles.y_range[0]];
+    // Window energies and marginal profiles of the whole sample (set 0)
+    // and of each batch (sets 1…8, weights × 8).
+    let sets: Vec<([f64; 3], [Vec<f64>; 2])> = (0..=BATCHES)
+        .into_par_iter()
+        .map(|set| {
+            let (mut px, mut py, mut pw) = (Vec::new(), Vec::new(), Vec::new());
+            let scale = if set == 0 { 1.0 } else { BATCHES as f64 };
+            for k in 0..x.len() {
+                if set == 0 || index[k] as usize % BATCHES == set - 1 {
+                    px.push(x[k]);
+                    py.push(y[k]);
+                    pw.push(e[k] * scale);
+                }
+            }
+            let inside = |v: f64, k: usize| (v - center[k]).abs() <= half[k];
+            let (mut ew, mut ex, mut ey) = (0.0, 0.0, 0.0);
+            for ((&xi, &yi), &wi) in px.iter().zip(&py).zip(&pw) {
+                let (a, b) = (inside(xi, 0), inside(yi, 1));
+                ex += if a { wi } else { 0.0 };
+                ey += if b { wi } else { 0.0 };
+                ew += if a && b { wi } else { 0.0 };
+            }
+            let hist = [0, 1].map(|k| {
+                let p = if k == 0 { &px } else { &py };
+                histogram(p, &pw, lo[k], h[k], profiles.n[k])
+            });
+            ([ew, ex, ey], hist)
+        })
+        .collect();
+    let nan = (f64::NAN, f64::NAN);
+    if !(center[0].is_finite() && center[1].is_finite() && half[0] > 0.0 && half[1] > 0.0) {
+        return nan;
+    }
+    let jackknife = (BATCHES as f64).sqrt() - 1.0;
+    let mean_sd = |v: &[f64]| {
+        let m = v.iter().sum::<f64>() / v.len() as f64;
+        let var = v.iter().map(|a| (a - m).powi(2)).sum::<f64>() / (v.len() - 1) as f64;
+        (m, (var / v.len() as f64).sqrt())
+    };
+    // Per axis: the marginal peak of the whole sample (bias-corrected) and
+    // of each batch.
+    // Per axis: the peak, the batches' peaks, and a relative uncertainty
+    // of the model choice.
+    let axis_peaks: [(f64, Vec<f64>, f64); 2] = [0, 1].map(|k| {
+        let full = &sets[0].1[k];
+        let peak = |v: &[f64], m: Option<TopModel>| profile_peak(v, lo[k], h[k], m);
+        let (p_full, model) = peak(full, None);
+        let batches = |m: TopModel| -> Vec<f64> {
+            sets[1..].iter().map(|s| peak(&s.1[k], Some(m)).0).collect()
+        };
+        match model {
+            TopModel::Polynomial { first, last, .. } => {
+                let flat = TopModel::Plateau { first, last };
+                let p_flat = peak(full, Some(flat)).0;
+                let b_poly = batches(model);
+                let (m_poly, s_poly) = mean_sd(&b_poly);
+                let corrected = p_full - (m_poly - p_full) / jackknife;
+                if corrected - p_flat > STRUCTURE_SIGMA * s_poly {
+                    (corrected, b_poly, 0.0)
+                } else {
+                    // Structure below the threshold may still be there:
+                    // the excess it would add counts as uncertainty.
+                    let excess = (corrected - p_flat).max(0.0) / p_flat;
+                    (p_flat, batches(flat), excess)
+                }
+            }
+            _ => (p_full, batches(model), 0.0),
+        }
+    });
+    let fluence = |s: &[f64; 3], px: f64, py: f64| {
+        if s[1] > 0.0 && s[2] > 0.0 {
+            s[0] / (s[1] * s[2]) * px * py * 100.0
+        } else {
+            f64::NAN
+        }
+    };
+    let peak = fluence(&sets[0].0, axis_peaks[0].0, axis_peaks[1].0);
+    let batch: Vec<f64> = (0..BATCHES)
+        .map(|b| fluence(&sets[b + 1].0, axis_peaks[0].1[b], axis_peaks[1].1[b]))
+        .collect();
+    let model = peak * axis_peaks[0].2.hypot(axis_peaks[1].2);
+    (peak, mean_sd(&batch).1.hypot(model))
+}
+
+/// Standard errors by which a sharp-edged top's polynomial maximum must
+/// exceed its mean for [`peak_estimate`] to take it.
+pub const STRUCTURE_SIGMA: f64 = 1.0;
 
 /// Solve `a·x = b` (Gaussian elimination with partial pivoting).
 fn solve(mut a: Vec<Vec<f64>>, mut b: Vec<f64>) -> Option<Vec<f64>> {
