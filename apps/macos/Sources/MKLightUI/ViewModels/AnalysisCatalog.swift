@@ -21,7 +21,8 @@ public enum AnalysisCatalog {
         "optimize": String(localized: "Optimize"), "tolerance": String(localized: "Tolerance"), "rng_stream": String(localized: "Random Stream"),
         "pupil_aberration": String(localized: "Pupil Aberration"), "relative_illumination_map": String(localized: "Relative Illumination Map"),
         "chief_ray_angle": String(localized: "Chief Ray Angle"), "glass_map": String(localized: "Glass Map"), "image_simulation": String(localized: "Image Simulation"),
-        "glass_substitution": String(localized: "Glass Substitution"),
+        "glass_substitution": String(localized: "Glass Substitution"), "beam_profile": String(localized: "Beam Profile"),
+        "beam_caustic": String(localized: "Beam Caustic"),
     ]
 
     /// Abbreviations for narrow panes (the full title stays in the help
@@ -51,15 +52,31 @@ public enum AnalysisCatalog {
         "system_transmission": "line.diagonal.arrow", "glass_info": "drop", "solves": "function",
         "pupil_aberration": "circle.dashed.inset.filled", "relative_illumination_map": "sun.max.circle",
         "chief_ray_angle": "arrow.down.right.circle", "glass_map": "chart.dots.scatter", "image_simulation": "photo",
+        "beam_profile": "square.grid.3x3.middle.filled", "beam_caustic": "arrow.up.and.down.and.sparkles",
     ]
 
     static let categoryTitles: [String: String] = [
         "model": String(localized: "System"), "materials": String(localized: "Materials"), "geometric": String(localized: "Geometric"), "wave": String(localized: "Wave Optics"),
         "radiometry": String(localized: "Radiometry"), "polarization": String(localized: "Polarization"), "ghost": String(localized: "Ghosts"), "stray": String(localized: "Stray Light"),
-        "optimization": String(localized: "Design"), "diagnostic": String(localized: "Diagnostics"),
+        "optimization": String(localized: "Design"), "diagnostic": String(localized: "Diagnostics"), "beam": String(localized: "Laser Beam"),
     ]
 
-    static let categoryOrder = ["geometric", "wave", "model", "radiometry", "polarization", "ghost", "stray", "materials"]
+    static let categoryOrder = ["geometric", "wave", "model", "radiometry", "polarization", "ghost", "stray", "beam", "materials"]
+
+    /// Settings the app also keeps in the collapsed Advanced group, besides
+    /// those the schema marks `x-advanced`: the sampling of the beam
+    /// analyses, whose defaults suit nearly every run.
+    static let advancedSettings: [String: Set<String>] = [
+        "beam_profile": ["rays", "bins"], "beam_caustic": ["rays"],
+    ]
+
+    /// Whether a setting belongs in the Advanced group.
+    public static func isAdvanced(_ f: SettingsField, analysis: String) -> Bool {
+        f.advanced || advancedSettings[analysis]?.contains(f.name) == true
+    }
+
+    /// The analyses that read the system's laser beam source.
+    public static func usesLaserBeam(_ analysis: String) -> Bool { analysis.hasPrefix("beam_") }
 
     /// Known analyses have short titles; others keep the engine's, in title case.
     public static func title(of d: AnalysisDescriptor) -> String { titles[d.name] ?? EngineText.translation(d.title) ?? titleCase(d.title) }

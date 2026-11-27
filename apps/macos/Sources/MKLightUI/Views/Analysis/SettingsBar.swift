@@ -17,14 +17,14 @@ struct SettingsBar: View {
         // The spectrum, the largest control, comes last on its own.
         let simple = fields.filter { control(of: $0) != .spectrum }
         let spectrum = fields.filter { control(of: $0) == .spectrum }
+        // Advanced settings (`x-advanced`) wait in a collapsed group.
+        let basic = simple.filter { !AnalysisCatalog.isAdvanced($0, analysis: pane.analysis) }
+        let advanced = simple.filter { AnalysisCatalog.isAdvanced($0, analysis: pane.analysis) }
         VStack(alignment: .leading, spacing: Space.m) {
-            Grid(alignment: .leadingFirstTextBaseline, horizontalSpacing: Space.m, verticalSpacing: Space.s) {
-                ForEach(simple) { f in
-                    GridRow {
-                        rowLabel(f)
-                        SettingControlView(field: f, control: control(of: f), slot: slot(f), context: context)
-                            .gridColumnAlignment(.leading)
-                    }
+            if !basic.isEmpty { grid(basic) }
+            if !advanced.isEmpty {
+                DisclosureGroup("Advanced") {
+                    grid(advanced).padding(.top, Space.xs)
                 }
             }
             ForEach(spectrum) { f in
@@ -35,6 +35,18 @@ struct SettingsBar: View {
             }
         }
         .controlSize(.small)
+    }
+
+    private func grid(_ fields: [SettingsField]) -> some View {
+        Grid(alignment: .leadingFirstTextBaseline, horizontalSpacing: Space.m, verticalSpacing: Space.s) {
+            ForEach(fields) { f in
+                GridRow {
+                    rowLabel(f)
+                    SettingControlView(field: f, control: control(of: f), slot: slot(f), context: context)
+                        .gridColumnAlignment(.leading)
+                }
+            }
+        }
     }
 
     private func rowLabel(_ f: SettingsField) -> some View {
@@ -139,9 +151,20 @@ struct SettingsBar: View {
 
     var surfaceOptions: [(Int, String)] {
         guard let s = system else { return [] }
+        if AnalysisCatalog.usesLaserBeam(pane.analysis) { return Self.beamSurfaceOptions(s, imageIsNull: descriptor.settingsFields.first { $0.name == "surface" }?.nullable ?? false) }
         return (1...max(s.imageIndex, 1)).map { i in
             (i, i == s.imageIndex ? String(localized: "surface.image", defaultValue: "Image", comment: "the image surface") : i == s.stop ? String(localized: "\(i) (stop)", locale: NumberDisplay.locale) : "\(i)" + (s.surfaces[i].label.isEmpty ? "" : " " + s.surfaces[i].label))
         }
+    }
+
+    /// The planes of the beam analyses: 0 is the laser's near field; the
+    /// image is `null` where the setting allows it (then not listed twice).
+    static func beamSurfaceOptions(_ s: OpticalSystem, imageIsNull: Bool) -> [(Int, String)] {
+        let last = imageIsNull ? s.imageIndex - 1 : s.imageIndex
+        let surfaces: [(Int, String)] = last < 1 ? [] : (1...last).map { i in
+            (i, i == s.imageIndex ? String(localized: "surface.image", defaultValue: "Image", comment: "the image surface") : "\(i)" + (s.surfaces[i].label.isEmpty ? "" : " " + s.surfaces[i].label))
+        }
+        return [(0, String(localized: "Near field"))] + surfaces
     }
 
     static func label(_ f: SettingsField) -> String {
@@ -228,7 +251,10 @@ struct SettingControlView: View {
         case .wavelengthIndex:
             IndexMenu(label: label, value: value, options: context.wavelengthOptions, nullTitle: f.name == "wavelength" ? String(localized: "Primary") : String(localized: "Auto"), set: { slot.set($0) })
         case .surfaceIndex:
-            IndexMenu(label: String(localized: "Surface"), value: value, options: context.surfaceOptions, nullTitle: nil, set: { slot.set($0) })
+            IndexMenu(
+                label: String(localized: "Surface"), value: value, options: context.surfaceOptions,
+                nullTitle: f.nullable && AnalysisCatalog.usesLaserBeam(context.analysis) ? String(localized: "surface.image", defaultValue: "Image", comment: "the image surface") : nil,
+                set: { slot.set($0) })
         case .picker:
             Picker(label, selection: Binding(get: { value ?? .null }, set: { slot.set($0) })) {
                 ForEach(f.enumValues, id: \.self) { v in Text(SettingsBar.title(v)).tag(v) }
