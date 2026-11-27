@@ -20,7 +20,7 @@ function Value({ e, testId }: { e: Estimate; testId?: string }) {
   return (
     <td className="whitespace-nowrap py-[1px] pl-3 text-right" data-testid={testId}>
       {mmText(e.value)}
-      {sigmaText(e.sigma) && <span className="ml-1 text-[10px] text-tertiary">{sigmaText(e.sigma)}</span>}
+      {sigmaText(e.sigma) && <span className="ml-1 text-[10px] text-tertiary @max-[360px]:hidden">{sigmaText(e.sigma)}</span>}
     </td>
   )
 }
@@ -30,7 +30,9 @@ function EdgeValue({ m, testId }: { m: AxisMetrics; testId?: string }) {
   const sigma = [lo.sigma, hi.sigma].filter((s): s is number => s !== null)
   return (
     <td className="whitespace-nowrap py-[1px] pl-3 text-right" data-testid={testId} title={sigma.length ? `${t('beam.metrics.edgeHelp')} ${t('beam.metrics.sigmaHelp')} ${sigma.map((s) => sig(s, 2)).join(' / ')}` : t('beam.metrics.edgeHelp')}>
-      {mmText(lo.value)} / {mmText(hi.value)}
+      {mmText(lo.value)}
+      <span className="@max-[360px]:hidden"> / </span>
+      <span className="@max-[360px]:block">{mmText(hi.value)}</span>
     </td>
   )
 }
@@ -69,7 +71,7 @@ export function BeamMetricsTable({ d, className }: { d: BeamProfileData; classNa
       <tbody>
         {METRIC_ROWS.map((k) => (
           <tr key={k} title={k === 'edge_10_90' ? undefined : t('beam.metrics.sigmaHelp')}>
-            <th scope="row" className="py-[1px] pr-1 text-left font-normal text-secondary">
+            <th scope="row" className="whitespace-nowrap py-[1px] pr-1 text-left font-normal text-secondary">
               {label(k)}
             </th>
             {k === 'edge_10_90' ? (
@@ -87,7 +89,7 @@ export function BeamMetricsTable({ d, className }: { d: BeamProfileData; classNa
         ))}
         {extra.map(([k, v, help, sigma], i) => (
           <tr key={k} title={help} className={cn(i === 0 && 'border-t border-separator/60')}>
-            <th scope="row" className={cn('pr-1 text-left font-normal text-secondary', i === 0 ? 'pt-1' : 'py-[1px]')}>
+            <th scope="row" className={cn('whitespace-nowrap pr-1 text-left font-normal text-secondary', i === 0 ? 'pt-1' : 'py-[1px]')}>
               {k}
             </th>
             <td colSpan={2} className={cn('whitespace-nowrap pl-3 text-right', i === 0 ? 'pt-1' : 'py-[1px]')}>
@@ -125,8 +127,8 @@ export function BeamProfileView(p: RendererProps) {
   if (!d.map) return <Empty title={t('beam.profile.noMap')} />
   return (
     <div className="absolute inset-0 flex flex-col gap-1.5 overflow-y-auto p-2.5" data-testid="beam-profile">
-      <div className="flex min-h-[180px] flex-[3] gap-3 @max-[520px]:flex-col">
-        <div className="min-h-[160px] min-w-0 flex-1">
+      <div className="flex flex-[3_0_auto] gap-3 @max-[520px]:flex-col">
+        <div className="min-h-[170px] min-w-0 flex-1 @max-[520px]:h-[140px] @max-[520px]:flex-none">
           <MapCanvas
             grid={d.map}
             cells
@@ -138,9 +140,11 @@ export function BeamProfileView(p: RendererProps) {
             label={t('beam.profile.map', { plane })}
           />
         </div>
-        <BeamMetricsTable d={d} className="shrink-0 self-start @max-[520px]:self-stretch" />
+        <div className="shrink-0 self-start overflow-x-auto @max-[520px]:self-stretch">
+          <BeamMetricsTable d={d} />
+        </div>
       </div>
-      <div className="flex min-h-[130px] flex-[2] flex-col">
+      <div className="flex flex-[2_0_150px] flex-col">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-secondary">
           <SegmentedOrMenu<Sections>
             label={t('beam.profile.sections')}

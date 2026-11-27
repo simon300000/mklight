@@ -83,7 +83,7 @@ describe('laser beam section', () => {
     expect(el.querySelectorAll('input')).toHaveLength(5)
     expect(el.querySelector('[aria-label="Width x"]')).not.toBeNull()
     expect(el.textContent).toMatch(/Uses the primary wavelength, 587\.6 nm\./)
-    expect(el.textContent).not.toMatch(/Tilt/)
+    expect(el.textContent).not.toMatch(/Tilt|Far field/)
     await act(async () => button('Advanced').click())
     expect(el.textContent).toMatch(/Tilt/)
     expect(el.textContent).not.toMatch(/Order/)

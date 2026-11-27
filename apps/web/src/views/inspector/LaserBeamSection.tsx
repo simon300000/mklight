@@ -44,7 +44,7 @@ function Row({ label, help, unit, children }: { label: string; help?: string; un
   )
 }
 
-const GRID = 'grid grid-cols-[minmax(0,0.9fr)_minmax(0,1fr)_minmax(0,1fr)_2.2rem] items-center gap-x-1.5 gap-y-1 text-[13px]'
+const GRID = 'grid grid-cols-[6.5rem_minmax(0,1fr)_minmax(0,1fr)_2.2rem] items-center gap-x-1.5 gap-y-1 text-[13px]'
 
 /** The optional laser beam source (`system.laser_beam`, docs/LASER_BEAM.md):
  *  off by default; when on, width, divergence and profile per axis and the
@@ -100,7 +100,8 @@ export function LaserBeamSection() {
       <Select
         key={ax}
         aria-label={t('beam.source.axisValue', { label, axis: ax })}
-        className="w-full"
+        // Compact, so the profile names fit a half-width column.
+        className="w-full [&>select]:pl-1 [&>select]:pr-[18px] [&>select]:text-[12px]"
         value={beam[ax][key]}
         onChange={(e) => edit(t('beam.source.undoEdit'), (s) => setBeamValue(s, key, e.target.value as LaserBeam['x'][K], ax))}
       >
@@ -159,7 +160,7 @@ export function LaserBeamSection() {
               {axisNumber('order', t('beam.source.order'), 'positive', superGaussian)}
             </Row>
           )}
-          <Row label={t('beam.source.angularProfile')}>{axisSelect('angular_profile', t('beam.source.angularProfile'), ANGULAR_PROFILES, angularTitle)}</Row>
+          <Row label={t('beam.source.angularProfile')} help={t('beam.source.angularProfileHelp')}>{axisSelect('angular_profile', t('beam.source.angularProfile'), ANGULAR_PROFILES, angularTitle)}</Row>
           <Row label={t('beam.source.offset')} help={t('beam.source.offsetHelp')} unit="mm">
             {axisNumber('offset_mm', t('beam.source.offset'), null)}
           </Row>
