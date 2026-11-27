@@ -141,6 +141,8 @@ describe('beam results', () => {
     const rows = [...el.querySelectorAll('tbody th')].map((th) => th.textContent)
     expect(rows).toEqual(['FWHM', '1/e²', '90 % energy', 'D4σ', 'Edge 10–90 %', 'Peak fluence', 'Plateau fluence', 'Uniformity (RMS)', 'Transmitted'])
     expect(el.textContent).toMatch(/705\.3 mJ\/cm²/)
+    expect(el.textContent).toMatch(/712\.4 mJ\/cm²± 1\.3/)
+    expect(el.textContent).not.toMatch(/854/)
     expect(el.textContent).toMatch(/4\.71 % ≈ σ/)
     expect(el.textContent).toMatch(/500 mJ \(100\.0 %\)/)
     await unmount()
