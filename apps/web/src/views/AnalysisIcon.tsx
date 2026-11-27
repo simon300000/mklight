@@ -4,6 +4,7 @@ import {
   ArrowLeftRight,
   BarChart3,
   Circle,
+  Crosshair,
   CircleDashed,
   CircleDot,
   Droplet,
@@ -20,6 +21,7 @@ import {
   Table,
   TrendingDown,
   Waves,
+  Zap,
   type LucideIcon,
 } from 'lucide-react'
 
@@ -33,6 +35,7 @@ const ICONS: Record<string, LucideIcon> = {
   ghost_paths: ArrowLeftRight, ghost_irradiance: Sparkle, stray_light: Lightbulb, polarization_pupil_map: Grid3x3,
   system_transmission: ArrowDownRight, glass_info: Droplet, solves: Sigma, pupil_aberration: CircleDashed,
   relative_illumination_map: Sun, chief_ray_angle: ArrowDownRight, glass_map: ScatterChart, image_simulation: Image,
+  beam_profile: Crosshair, beam_caustic: Zap,
 }
 
 export function AnalysisIcon({ name, className }: { name: string; className?: string }) {

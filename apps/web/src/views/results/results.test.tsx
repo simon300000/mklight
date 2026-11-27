@@ -22,6 +22,7 @@ import type { System } from '@/model/system'
 import { RENDERERS, ResultView, keyNumbers } from './index'
 import { FIXTURES as CURVE_FIXTURES, system as curveSystem } from '../analysis/curves/fixtures'
 import { FIXTURES as MAP_FIXTURES, system as mapSystem } from '../analysis/maps/fixtures'
+import { FIXTURES as BEAM_FIXTURES, system as beamSystem } from '../analysis/beam/fixtures'
 
 /** One fixture per dedicated renderer, with the system it was made for. */
 // The glass views (src/views/glassmap) from the recorded results.
@@ -37,6 +38,7 @@ const RENDERER_FIXTURES: [string, AnalysisResult, System][] = [
   ...GLASS_FIXTURES,
   ...Object.entries(CURVE_FIXTURES).map(([a, r]): [string, AnalysisResult, System] => [a, r, curveSystem]),
   ...MAP_FIXTURES.map(([a, r]): [string, AnalysisResult, System] => [a, r, mapSystem]),
+  ...BEAM_FIXTURES.map(([a, r]): [string, AnalysisResult, System] => [a, r, beamSystem]),
 ]
 
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true

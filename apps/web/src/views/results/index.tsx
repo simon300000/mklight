@@ -16,6 +16,7 @@ import { SpotGrid } from './SpotGrid'
 import { WavefrontView } from './Wavefront'
 import { CURVE_RENDERERS } from '../analysis/curves'
 import { MAP_RENDERERS } from '../analysis/maps'
+import { BEAM_RENDERERS } from '../analysis/beam'
 import type { KeyNumber, Renderers } from '../analysis/registry'
 import { GlassInfoResultView, GlassMapResultView } from '../glassmap/GlassMapView'
 
@@ -26,6 +27,7 @@ export type { KeyNumber }
 export const RENDERERS: Renderers = {
   ...CURVE_RENDERERS,
   ...MAP_RENDERERS,
+  ...BEAM_RENDERERS,
   glass_map: { accepts: (j) => Array.isArray(j.glasses), View: ({ result, system }) => <GlassMapResultView result={result} system={system} /> },
   glass_info: { View: ({ result, system }) => <GlassInfoResultView result={result} system={system} /> },
 }
