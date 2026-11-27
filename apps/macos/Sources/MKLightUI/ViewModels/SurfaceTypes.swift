@@ -23,6 +23,9 @@ public struct ShapeParam: Identifiable, Sendable {
     public var help: String = ""
     /// The `ParamPath` that makes it a variable, if it may be one.
     public var path: (@Sendable (SurfaceID) -> ParamPath)?
+    /// Shown after the title while the value is 0 (e.g. an unsegmented
+    /// lens-array axis).
+    public var zeroDetail: String = ""
     public var id: String { key }
 }
 
@@ -375,6 +378,19 @@ public enum SurfaceTypes {
             ],
             preview: .diffractive, orderEfficiency: true),
         SurfaceTypeDescriptor(
+            id: "lens_array", kind: .lensArray, title: String(localized: "Lens Array"), symbol: "circle.grid.3x3", group: .special,
+            summary: String(localized: "A rectangular grid of identical lenslets, the central one on the vertex. A cylindrical array has a pitch and radius in one axis only."),
+            sections: [
+                ParamSection(
+                    title: String(localized: "Lenslets"),
+                    params: [
+                        pitch("x"), pitch("y"),
+                        lensletRadius("x", .curvatureX), lensletRadius("y", .curvatureY),
+                    ],
+                    footer: String(localized: "A pitch of 0 leaves that axis unsegmented, and it is then flat (radius ∞)."))
+            ],
+            preview: .anamorphic),
+        SurfaceTypeDescriptor(
             id: "paraxial", kind: .paraxial, title: String(localized: "Ideal Lens"), symbol: "lines.measurement.horizontal", group: .special,
             summary: String(localized: "A thin, aberration-free lens of the given focal length."),
             sections: [
@@ -392,6 +408,26 @@ public enum SurfaceTypes {
             summary: String(localized: "Changes the coordinate frame only: decenters, then tilts (or the reverse)."), sections: [],
             placementFirst: true, preview: .coordinateBreak),
     ]
+
+    /// Lenslet spacing along `axis` ("x" or "y"); 0 = unsegmented.
+    static func pitch(_ axis: String) -> ShapeParam {
+        ShapeParam(
+            key: "pitch_\(axis)",
+            title: axis == "x" ? String(localized: "Pitch x") : String(localized: "Pitch y"), unit: "mm",
+            help: axis == "x"
+                ? String(localized: "Lenslet spacing along x; 0 leaves x unsegmented and flat.")
+                : String(localized: "Lenslet spacing along y; 0 leaves y unsegmented and flat."),
+            zeroDetail: String(localized: "unsegmented", comment: "a lens-array axis with pitch 0"))
+    }
+
+    /// Lenslet radius of curvature along `axis` (stored as curvature).
+    static func lensletRadius(_ axis: String, _ p: ShapeParameter) -> ShapeParam {
+        var r = radius(
+            "curvature_\(axis)", axis == "x" ? String(localized: "Radius x") : String(localized: "Radius y"),
+            path: { .shapeParam(surface: $0, parameter: p) })
+        r.help = String(localized: "Lenslet radius of curvature; ∞ for flat. Stored as curvature c = 1/R.")
+        return r
+    }
 
     static func conicAt(_ key: String) -> ShapeParam {
         var c = conic
@@ -458,7 +494,12 @@ public enum SurfaceTypes {
             return .object(o)
         }
         guard let changed = set(json(shape), key.split(separator: ".")[...]) else { return nil }
-        return try? changed.decode(SurfaceShape.self)
+        guard let new = try? changed.decode(SurfaceShape.self) else { return nil }
+        // An unsegmented lens-array axis must be flat: a pitch of 0 flattens it.
+        if case .lensArray(let px, let py, let cx, let cy) = new, key == "pitch_x" || key == "pitch_y" {
+            return .lensArray(pitchX: px, pitchY: py, curvatureX: px == 0 ? 0 : cx, curvatureY: py == 0 ? 0 : cy)
+        }
+        return new
     }
 
     /// Display value of a parameter (a radius for a curvature).
@@ -502,8 +543,7 @@ public enum SurfaceTypes {
     ) -> [(Double, Double)]? {
         guard h > 0, h.isFinite else { return nil }
         var out: [(Double, Double)] = []
-        for k in 0...samples {
-            let t = -h + 2 * h * Double(k) / Double(samples)
+        for t in ShapeSag.profilePositions(shape, halfWidth: h, axis: axis, samples: samples) {
             let z = axis == .y ? ShapeSag.sag(shape, x: 0, y: t) : ShapeSag.sag(shape, x: t, y: 0)
             guard let z, z.isFinite else { continue }
             out.append((t, z))
@@ -527,4 +567,13 @@ public enum SurfaceTypes {
 extension SurfaceShape {
     /// Toroids and biconics: different x and y sections.
     public var isAnamorphic: Bool { kind == .toroid || kind == .biconic }
+
+    /// The curved axis of a lens array whose lenslets are cylindrical (the
+    /// other axis flat), shown like a cylinder's; `nil` otherwise.
+    public var lensArrayPoweredAxis: CylinderAxis? {
+        guard case .lensArray(_, _, let cx, let cy) = geometry else { return nil }
+        if cy == 0 && cx != 0 { return .x }
+        if cx == 0 && cy != 0 { return .y }
+        return nil
+    }
 }

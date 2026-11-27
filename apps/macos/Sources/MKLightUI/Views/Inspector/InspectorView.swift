@@ -267,8 +267,9 @@ struct SurfaceInspector: View {
 
     @ViewBuilder private func paramField(_ p: ShapeParam) -> some View {
         let path = p.path?(surface.id)
+        let value = SurfaceTypes.displayValue(p, in: surface.shape)
         NumberField(
-            title: p.title, value: SurfaceTypes.displayValue(p, in: surface.shape), unit: p.unit, help: p.help,
+            title: p.title, detail: value == 0 ? p.zeroDetail : "", value: value, unit: p.unit, help: p.help,
             parse: { text in
                 switch SurfaceTypes.storedValue(p, text: text) {
                 case .success(let j): .success(j.doubleValue ?? 0)

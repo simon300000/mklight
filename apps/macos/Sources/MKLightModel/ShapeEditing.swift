@@ -5,6 +5,7 @@ extension SurfaceShape {
     /// identifiers; `typeName` is the JSON `type` tag.
     public enum Kind: String, CaseIterable, Sendable, Identifiable {
         case plane, conic, evenAsphere, oddAsphere, qCon, qBfs, diffractive, toroid, biconic, xyPolynomial, zernikeSag
+        case lensArray
         case paraxial, coordinateBreak
 
         public var id: String { rawValue }
@@ -22,6 +23,7 @@ extension SurfaceShape {
             case .biconic: String(localized: "Biconic")
             case .xyPolynomial: String(localized: "XY Polynomial")
             case .zernikeSag: String(localized: "Zernike Sag")
+            case .lensArray: String(localized: "Lens Array")
             case .paraxial: String(localized: "Paraxial")
             case .coordinateBreak: String(localized: "Coord Break")
             }
@@ -41,6 +43,7 @@ extension SurfaceShape {
             case .biconic: "biconic"
             case .xyPolynomial: "xy_polynomial"
             case .zernikeSag: "zernike_sag"
+            case .lensArray: "lens_array"
             case .paraxial: "paraxial"
             case .coordinateBreak: "coordinate_break"
             }
@@ -68,6 +71,7 @@ extension SurfaceShape {
         case .biconic: .biconic
         case .xyPolynomial: .xyPolynomial
         case .zernikeSag: .zernikeSag
+        case .lensArray: .lensArray
         case .sagOverlay(let base, _, _, _, _, _): base.kind
         case .paraxial: .paraxial
         case .coordinateBreak: .coordinateBreak
@@ -119,7 +123,7 @@ extension SurfaceShape {
     }
 
     /// Vertex curvature as the engine's `SurfaceShape::curvature()`: the y
-    /// curvature of a toroid or biconic, the base's for a diffractive
+    /// curvature of a toroid, biconic or lens array's lenslets, the base's for a diffractive
     /// surface, 0 for shapes without one.
     public var curvature: Double {
         switch self {
@@ -127,7 +131,7 @@ extension SurfaceShape {
             .qBfs(let c, _, _), .xyPolynomial(let c, _, _, _), .zernikeSag(let c, _, _, _, _):
             c
         case .diffractive(let base, _), .sagOverlay(let base, _, _, _, _, _): base.curvature
-        case .toroid(_, let cy, _, _), .biconic(_, let cy, _, _, _, _): cy
+        case .toroid(_, let cy, _, _), .biconic(_, let cy, _, _, _, _), .lensArray(_, _, _, let cy): cy
         default: 0
         }
     }
@@ -277,6 +281,15 @@ extension OpticalSystem {
         return w.indices.contains(wavelengths.primary) ? w[wavelengths.primary].um : 0.5875618
     }
 
+    /// The lens array a surface converts to: cylindrical lenslets in x on a
+    /// 1 mm pitch, of the old radius when it lies between 1 and 100 mm
+    /// (keeping its sign), else of 10 mm; y is unsegmented and flat.
+    static func defaultLensArray(curvature c: Double) -> SurfaceShape {
+        let r = c == 0 ? .infinity : abs(1 / c)
+        let cx = (1...100).contains(r) ? c : 0.1
+        return .lensArray(pitchX: 1, pitchY: 0, curvatureX: cx, curvatureY: 0)
+    }
+
     /// Changes a surface's shape type, keeping what carries over: curvature
     /// and conic where the new type has them (a toroid or biconic gets
     /// `c_x = c_y = c`), the normalisation radius between normalised types,
@@ -333,6 +346,7 @@ extension OpticalSystem {
                     }
                 case .xyPolynomial: .xyPolynomial(curvature: c, conic: k, normRadius: r, coefficients: [])
                 case .zernikeSag: .zernikeSag(curvature: c, conic: k, normRadius: r, ordering: .fringe, coefficients: [])
+                case .lensArray: Self.defaultLensArray(curvature: c)
                 case .paraxial:
                     if case .paraxial(let f) = old { .paraxial(focalLength: f) } else { .paraxial(focalLength: 100) }
                 case .coordinateBreak: .coordinateBreak

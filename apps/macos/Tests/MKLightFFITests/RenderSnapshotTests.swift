@@ -149,6 +149,24 @@ import Testing
         try await render("run-details-explicit", width: 400, RunDetails(output: explicit))
     }
 
+    /// The surface inspector of a cylindrical lens array (the homogeniser's
+    /// first array): type, lenslet pitches and radii, and the x profile of
+    /// its lenslets.
+    @Test func lensArrayInspector() async throws {
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        let system = try #require(SampleSystems.bundled("excimer_homogeniser"))
+        let doc = DesignDocument(system: system)
+        let w = Workspace(engine: try FFIEngine())
+        w.debounce = .zero
+        await w.loadEngineMetadata()
+        w.update(system: system, immediately: true)
+        while w.layout.output == nil { try await Task.sleep(for: .milliseconds(20)) }
+        let index = try #require(system.surfaces.firstIndex { $0.shape.kind == .lensArray })
+        try await render(
+            "inspector-lens-array", width: 320,
+            SurfaceInspector(design: doc, workspace: w, window: WindowState(), index: index).frame(height: 760))
+    }
+
     /// The tolerance editor and its results on the Double Gauss and the Cooke.
     @Test func tolerancePanel() async throws {
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)

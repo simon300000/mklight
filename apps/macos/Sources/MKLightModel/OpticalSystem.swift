@@ -389,6 +389,38 @@ extension OpticalSystem {
             finite("curvature_y", cy)
             finite("conic_y", ky)
             series("y_asphere", ya, CoefficientSet.maxAxisTerms)
+        case .lensArray(let px, let py, let cx, let cy):
+            var ok = true
+            for (a, pitch, c) in [("x", px, cx), ("y", py, cy)] {
+                // Both checks run, like the engine's `&`.
+                let finitePitch = finite("pitch_\(a)", pitch)
+                ok = finite("curvature_\(a)", c) && finitePitch && ok
+                if pitch < 0 {
+                    issue("invalid_lens_array", "\(path).pitch_\(a)", "must be ≥ 0 (got \(pitch))")
+                    ok = false
+                } else if pitch == 0 && c != 0 {
+                    issue(
+                        "invalid_lens_array", "\(path).pitch_\(a)",
+                        "an unsegmented axis (pitch 0) must be flat: set curvature_\(a) to 0")
+                    ok = false
+                }
+            }
+            if ok && px == 0 && py == 0 {
+                issue("invalid_lens_array", "\(path).pitch_x", "a lens array needs a pitch in x or y")
+            } else if ok && cx * cy < 0 {
+                issue(
+                    "invalid_lens_array", "\(path).curvature_y",
+                    "lenslets must be convex or concave in both axes (saddle lenslets are not supported)")
+            } else if ok {
+                // The lenslet must be real out to its cell's corner.
+                let (hx, hy) = (0.5 * px, 0.5 * py)
+                let arg = 1 - (cx * hx) * (cx * hx) - (cy * hy) * (cy * hy)
+                if !(arg > 0) {
+                    issue(
+                        "invalid_lens_array", "\(path).curvature_x",
+                        "the lenslets are too strongly curved for their pitch: the sag is not real at the cell corner")
+                }
+            }
         case .biconic(let cx, let cy, let kx, let ky, let xa, let ya):
             finite("curvature_x", cx)
             finite("curvature_y", cy)

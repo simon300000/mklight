@@ -205,11 +205,11 @@ public struct ParaxialXYData: Sendable, Equatable {
 
 extension OpticalSystem {
     /// Whether any surface lacks rotational symmetry (toroid, biconic, XY
-    /// or Zernike freeform): first-order data then differs between x and y.
+    /// or Zernike freeform, lens array): first-order data then differs between x and y.
     /// Only a fallback for engines that do not report `symmetry`
     /// (`ParaxialXYData.isAnamorphic(_:system:)`).
     public var hasNonRotationalSurfaces: Bool {
-        surfaces.contains { [.toroid, .biconic, .xyPolynomial, .zernikeSag].contains($0.shape.kind) }
+        surfaces.contains { [.toroid, .biconic, .xyPolynomial, .zernikeSag, .lensArray].contains($0.shape.kind) }
     }
 }
 

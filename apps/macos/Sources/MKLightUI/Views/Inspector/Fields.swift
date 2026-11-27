@@ -50,11 +50,10 @@ struct NumberField: View {
                 }
             }
         } label: {
-            HStack(spacing: Space.xs) {
-                Text(title)
-                if !detail.isEmpty { Text(detail).foregroundStyle(.secondary).font(.callout) }
-            }
-            .help(help)
+            // One text, so a narrow column wraps between words, never
+            // inside the title or the detail.
+            (detail.isEmpty ? Text(title) : Text(title) + Text(verbatim: " ") + Text(detail).foregroundStyle(.secondary).font(.callout))
+                .help(help)
         }
         .overlay(alignment: .bottomTrailing) {
             if let error { Text(error).font(.caption2).foregroundStyle(.red).offset(y: 12) }

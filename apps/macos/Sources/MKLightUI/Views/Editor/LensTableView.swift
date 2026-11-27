@@ -176,9 +176,14 @@ struct LensTableView: View {
         Group {
             if shown.count > 1 {
                 // y and x sections side by side, each editable in place.
+                // Each at its own width, so a long value never runs over
+                // the short one's axis hint (`y ∞  x 55.9406`).
                 HStack(spacing: Space.s) {
-                    cell(row, shown[0], rows: rows)
-                    cell(row, shown[1], rows: rows)
+                    Spacer(minLength: 0)
+                    ForEach(shown, id: \.self) { c in
+                        cell(row, c, rows: rows)
+                            .fixedSize(horizontal: active != CellID(row: row.id, column: c), vertical: false)
+                    }
                 }
             } else {
                 cell(row, shown[0], rows: rows)
@@ -242,7 +247,7 @@ struct LensTableView: View {
 
     /// "Radius", or "Radius y" / "Radius x" on anamorphic surfaces.
     private func variableTitle(_ c: LensColumn, _ s: Surface) -> String {
-        guard s.shape.isAnamorphic else { return c.title }
+        guard s.shape.isAnamorphic || s.shape.kind == .lensArray else { return c.title }
         switch c {
         case .radius: return String(localized: "Radius y")
         case .conic: return String(localized: "Conic y")
@@ -557,6 +562,9 @@ private struct LensCell: View {
 
     private func hintHelp(_ hint: String) -> String {
         let radius = column.base == .radius
+        if row.kind == .lensArray {
+            return String(localized: "The lenslets' radius in \(hint) (∞: flat in \(hint))", locale: NumberDisplay.locale)
+        }
         if row.isFlatSection(column) {
             return radius ? String(localized: "The \(hint) section's radius: flat (this cylinder has power in the other section)", locale: NumberDisplay.locale)
                 : String(localized: "The \(hint) section's conic: flat (this cylinder has power in the other section)", locale: NumberDisplay.locale)

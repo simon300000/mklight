@@ -69,7 +69,49 @@ public enum ShapeSag {
         case .zernikeSag(let c, let k, let rn, let ordering, let a):
             guard let b = conic(c, k, s), normalised(s, rn) != nil else { return nil }
             return b + zernikeDeparture(a, ordering: ordering, x / rn, y / rn)
+        case .lensArray(let px, let py, let cx, let cy):
+            // SURFACES §11: the lenslet holding the point, about its centre.
+            let u = lensArrayCell(pitch: px, x).offset, v = lensArrayCell(pitch: py, y).offset
+            let w = 1 - cx * cx * u * u - cy * cy * v * v
+            guard w >= 0 else { return nil }
+            return (cx * u * u + cy * v * v) / (1 + w.squareRoot())
         }
+    }
+
+    /// The lenslet of a lens array holding coordinate `v` along an axis of
+    /// pitch `pitch` (0 = unsegmented): its index `i` (centre `i·pitch`) and
+    /// `v` relative to that centre. A point on a boundary belongs to the
+    /// cell on its positive side (half-open cells, the engine's
+    /// `lens_array_cell`).
+    public static func lensArrayCell(pitch: Double, _ v: Double) -> (index: Double, offset: Double) {
+        guard pitch > 0 else { return (0, v) }
+        let i = (v / pitch + 0.5).rounded(.down)
+        return (i, v - i * pitch)
+    }
+
+    /// Section positions from `−h` to `h`: `n + 1` even samples, and on a
+    /// lens array also 8 per lenslet from its lower boundary (so every
+    /// lenslet vertex and the cusps between lenslets are drawn, as the
+    /// engine's layout samples them), at most 2000 lenslets across.
+    public static func profilePositions(
+        _ shape: SurfaceShape, halfWidth h: Double, axis: SurfaceShape.CylinderAxis, samples n: Int
+    ) -> [Double] {
+        var ts = (0...n).map { -h + 2 * h * Double($0) / Double(n) }
+        if case .lensArray(let px, let py, _, _) = shape.geometry {
+            let p = axis == .x ? px : py
+            if p > 0 && h / p < 1000 {
+                let k = Int((h / p).rounded(.up)) + 1
+                for i in -k...k {
+                    for q in 0..<8 {
+                        let t = (Double(i) + Double(q) / 8 - 0.5) * p
+                        if abs(t) < h { ts.append(t) }
+                    }
+                }
+                ts.sort()
+                ts = ts.reduce(into: []) { out, t in if out.last != t { out.append(t) } }
+            }
+        }
+        return ts
     }
 
     /// The sag minus its base conic: what the freeform terms add.

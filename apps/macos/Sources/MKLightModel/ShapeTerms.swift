@@ -241,8 +241,12 @@ extension SurfaceShape {
         }
         if case .sagOverlay(let base, _, _, _, _, _) = self { return base.shapeParameter(p) }
         return switch (self, p) {
-        case (.toroid(let cx, _, _, _), .curvatureX), (.biconic(let cx, _, _, _, _, _), .curvatureX): cx
-        case (.toroid(_, let cy, _, _), .curvatureY), (.biconic(_, let cy, _, _, _, _), .curvatureY): cy
+        case (.toroid(let cx, _, _, _), .curvatureX), (.biconic(let cx, _, _, _, _, _), .curvatureX),
+            (.lensArray(_, _, let cx, _), .curvatureX):
+            cx
+        case (.toroid(_, let cy, _, _), .curvatureY), (.biconic(_, let cy, _, _, _, _), .curvatureY),
+            (.lensArray(_, _, _, let cy), .curvatureY):
+            cy
         case (.biconic(_, _, let kx, _, _, _), .conicX): kx
         case (.toroid(_, _, let ky, _), .conicY), (.biconic(_, _, _, let ky, _, _), .conicY): ky
         case (.qCon(_, _, let r, _), .normRadius), (.qBfs(_, let r, _), .normRadius),
@@ -299,6 +303,9 @@ extension SurfaceShape {
             default: ky = v
             }
             self = .biconic(curvatureX: cx, curvatureY: cy, conicX: kx, conicY: ky, xAsphere: xa, yAsphere: ya)
+        case .lensArray(let px, let py, var cx, var cy):
+            if p == .curvatureX { cx = v } else { cy = v }
+            self = .lensArray(pitchX: px, pitchY: py, curvatureX: cx, curvatureY: cy)
         case .qCon(let c, let k, _, let a): self = .qCon(curvature: c, conic: k, normRadius: v, coefficients: a)
         case .qBfs(let c, _, let a): self = .qBfs(curvature: c, normRadius: v, coefficients: a)
         case .xyPolynomial(let c, let k, _, let a):

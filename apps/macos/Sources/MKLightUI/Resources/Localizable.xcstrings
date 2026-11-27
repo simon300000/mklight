@@ -2518,6 +2518,26 @@
         }
       }
     },
+    "A pitch of 0 leaves that axis unsegmented, and it is then flat (radius ∞)." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "节距为 0 时该轴不分段，且为平面（曲率半径 ∞）。"
+          }
+        }
+      }
+    },
+    "A rectangular grid of identical lenslets, the central one on the vertex. A cylindrical array has a pitch and radius in one axis only." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "由相同微透镜组成的矩形阵列，中心微透镜位于顶点。柱面阵列只在一个轴上有节距和曲率半径。"
+          }
+        }
+      }
+    },
     "A rectangular multimode beam, such as an excimer laser's, for the Beam Profile and Beam Caustic analyses." : {
       "localizations" : {
         "zh-Hans" : {
@@ -8427,7 +8447,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "远场分布"
+            "value" : "远场"
           }
         }
       }
@@ -11075,6 +11095,16 @@
         }
       }
     },
+    "Lens Array" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "微透镜阵列"
+          }
+        }
+      }
+    },
     "Lens Data" : {
       "localizations" : {
         "zh-Hans" : {
@@ -11101,6 +11131,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "镜头数据"
+          }
+        }
+      }
+    },
+    "Lenslet radius of curvature; ∞ for flat. Stored as curvature c = 1/R." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "微透镜曲率半径；平面为 ∞。以曲率 c = 1/R 存储。"
+          }
+        }
+      }
+    },
+    "Lenslet spacing along x; 0 leaves x unsegmented and flat." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "微透镜沿 x 的节距；为 0 时 x 不分段且为平面。"
+          }
+        }
+      }
+    },
+    "Lenslet spacing along y; 0 leaves y unsegmented and flat." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "微透镜沿 y 的节距；为 0 时 y 不分段且为平面。"
+          }
+        }
+      }
+    },
+    "Lenslets" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "微透镜"
           }
         }
       }
@@ -12655,7 +12725,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "近场的半高全宽。"
+            "value" : "近场半高全宽。"
           }
         }
       }
@@ -14425,6 +14495,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "去除平移（和倾斜）"
+          }
+        }
+      }
+    },
+    "Pitch x" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "节距 x"
+          }
+        }
+      }
+    },
+    "Pitch y" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "节距 y"
           }
         }
       }
@@ -19475,6 +19565,16 @@
         }
       }
     },
+    "The lenslets' radius in %@ (∞: flat in %@)" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "微透镜在 %1$@ 方向的曲率半径（∞：%2$@ 方向为平面）"
+          }
+        }
+      }
+    },
     "The mean square RMS spot radius over the chosen fields and wavelengths, by their weights." : {
       "localizations" : {
         "zh-Hans" : {
@@ -23096,6 +23196,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "不限"
+          }
+        }
+      }
+    },
+    "unsegmented" : {
+      "comment" : "a lens-array axis with pitch 0",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不分段"
           }
         }
       }

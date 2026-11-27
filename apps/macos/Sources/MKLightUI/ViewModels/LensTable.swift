@@ -6,9 +6,9 @@ import MKLightModel
 /// Type-specific parameters live in the surface inspector.
 ///
 /// `radiusX` and `conicX` are the x sections of anamorphic surfaces
-/// (toroid, biconic, cylinder): they have no column of their own but sit
-/// beside the y section in the Radius and Conic cells, so both sections
-/// show and edit in place.
+/// (toroid, biconic, cylinder) and of a lens array's lenslets: they have no
+/// column of their own but sit beside the y section in the Radius and Conic
+/// cells, so both sections show and edit in place.
 public enum LensColumn: String, CaseIterable, Identifiable, Sendable {
     case surface, type, comment, radius, radiusX, thickness, material, semiDiameter, conic, conicX
 
@@ -59,6 +59,15 @@ public enum LensColumn: String, CaseIterable, Identifiable, Sendable {
     /// path addresses the y section), `radiusX` and `conicX` its x
     /// section's (a toroid's x section has no conic).
     public func param(for surface: Surface) -> ParamPath? {
+        if surface.shape.kind == .lensArray {
+            // The lenslet radii: shape parameters only (no `curvature` path).
+            switch self {
+            case .radius: return .shapeParam(surface: surface.id, parameter: .curvatureY)
+            case .radiusX: return .shapeParam(surface: surface.id, parameter: .curvatureX)
+            case .conic, .conicX: return nil
+            default: return param(surface.id)
+            }
+        }
         guard surface.shape.isAnamorphic else { return self == .radiusX || self == .conicX ? nil : param(surface.id) }
         switch self {
         case .radiusX: return .shapeParam(surface: surface.id, parameter: .curvatureX)
@@ -192,6 +201,15 @@ public struct LensRow: Identifiable, Equatable, Sendable {
                 hints[.radius] = "y"
                 hints[.radiusX] = "x"
                 hints[.conic] = "y"
+            } else if case .lensArray(_, _, let cx, let cy) = sf.shape {
+                // The lenslet radii, y then x like the anamorphic sections.
+                for (c, v) in [(LensColumn.radius, RadiusDisplay.radius(fromCurvature: cy)), (.radiusX, RadiusDisplay.radius(fromCurvature: cx))] {
+                    cells[c] = RowFormat.compact(v)
+                    exact[c] = NumberDisplay.exact(v)
+                    editable.insert(c)
+                }
+                hints[.radius] = "y"
+                hints[.radiusX] = "x"
             } else if hasCurvature {
                 cells[.radius] = RowFormat.length(sf.shape.radius)
                 exact[.radius] = NumberDisplay.exact(sf.shape.radius)
@@ -253,7 +271,8 @@ public struct LensRow: Identifiable, Equatable, Sendable {
             return LensRow(
                 id: sf.id, index: i, role: role, kind: sf.shape.kind, typeTitle: Self.typeTitle(sf.shape),
                 isMirror: sf.interaction == .reflect, cells: cells, exact: exact, editable: editable, markers: markers,
-                semiDiameterIsAuto: sf.semiDiameter == .auto, hints: hints, notes: notes, poweredAxis: sf.shape.cylinderAxis)
+                semiDiameterIsAuto: sf.semiDiameter == .auto, hints: hints, notes: notes,
+                poweredAxis: sf.shape.cylinderAxis ?? sf.shape.lensArrayPoweredAxis)
         }
     }
 
@@ -272,7 +291,9 @@ public struct LensRow: Identifiable, Equatable, Sendable {
     public func edit(_ column: LensColumn, text: String) -> Result<LensEdit, LensValueParser.Failure>? {
         switch column {
         case .comment: return .success(.setLabel(id, text))
-        case .radiusX where kind == .toroid || kind == .biconic:
+        case .radius where kind == .lensArray:
+            return LensValueParser.curvature(fromRadiusText: text).map { .setShapeParameter(id, .curvatureY, $0) }
+        case .radiusX where kind == .toroid || kind == .biconic || kind == .lensArray:
             return LensValueParser.curvature(fromRadiusText: text).map { .setShapeParameter(id, .curvatureX, $0) }
         case .conic where kind == .toroid || kind == .biconic:
             return LensValueParser.finite(text).map { .setShapeParameter(id, .conicY, $0) }
