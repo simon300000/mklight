@@ -89,7 +89,7 @@ export interface Sample {
 }
 
 /** The engine's samples (`samples::catalog()`, the apps' shared
- *  samples.json): its lens samples followed by its laser beam samples. */
+ *  samples.json), the laser beam samples last. */
 export const SAMPLES: Sample[] = samplesData as unknown as Sample[]
 
 /** Samples with a laser beam source are listed under "Laser Beam". */

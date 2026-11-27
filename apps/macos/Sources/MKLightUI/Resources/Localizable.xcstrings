@@ -8447,7 +8447,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "远场"
+            "value" : "远场分布"
           }
         }
       }
@@ -12725,7 +12725,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "近场半高全宽。"
+            "value" : "近场的半高全宽。"
           }
         }
       }
