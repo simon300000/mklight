@@ -4,6 +4,7 @@
 
 import type { Json, JsonObject } from '@/engine/types'
 import samplesData from '@samples'
+import beamSamplesData from './beamSamples.json'
 import type { System } from './system'
 import { t } from '@/i18n'
 
@@ -88,10 +89,18 @@ export interface Sample {
   system: System
 }
 
-export const SAMPLES: Sample[] = samplesData as unknown as Sample[]
+/** The engine's lens samples (`samples::all()`, the apps' shared
+ *  samples.json) followed by its laser beam samples (`samples::beams()`).
+ *  beamSamples.json holds the `system` of `mklight new --sample excimer_30m`
+ *  and `--sample excimer_relay`, until the shared samples.json carries them. */
+export const SAMPLES: Sample[] = [...(samplesData as unknown as Sample[]), ...(beamSamplesData as unknown as Sample[])]
+
+/** Samples with a laser beam source are listed under "Laser Beam". */
+export const isBeamSample = (s: Sample) => !!s.system.laser_beam
 
 /** Samples with extended surface types are listed under "Surface Types". */
 export function isSurfaceTypeSample(s: Sample): boolean {
+  if (isBeamSample(s)) return false
   const basic = new Set(['plane', 'conic', 'sphere', 'even_asphere', 'coordinate_break'])
   return s.system.surfaces.some((x) => !basic.has(x.shape.type))
 }

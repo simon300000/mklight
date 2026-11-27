@@ -13,22 +13,26 @@ export function Section({
   footer,
   accessory,
   testId,
+  container,
 }: {
   title?: string
-  children: React.ReactNode
+  /** The section's rows; none draws only the header (an "Add…" action). */
+  children?: React.ReactNode
   footer?: React.ReactNode
   accessory?: React.ReactNode
   testId?: string
+  /** A container for container queries (`@max-[…]:`) of its rows. */
+  container?: boolean
 }) {
   return (
-    <section className="mb-3" data-testid={testId}>
+    <section className={cn('mb-3', container && '@container')} data-testid={testId}>
       {(title || accessory) && (
         <div className="mb-1 flex min-h-6 items-center justify-between px-1">
           {title && <h3 className="text-[12px] font-semibold text-secondary">{title}</h3>}
           {accessory}
         </div>
       )}
-      <div className="rounded-lg bg-content px-2.5 py-1.5 shadow-[0_0_0_0.5px_var(--separator)]">{children}</div>
+      {children != null && children !== false && <div className="rounded-lg bg-content px-2.5 py-1.5 shadow-[0_0_0_0.5px_var(--separator)]">{children}</div>}
       {footer && <p className="mt-1 px-1 text-[11px] text-secondary">{footer}</p>}
     </section>
   )

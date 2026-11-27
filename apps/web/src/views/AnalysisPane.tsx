@@ -1,4 +1,4 @@
-import { AlertTriangle, ChevronDown, Cpu, Ellipsis, Play, RefreshCw, Settings2, Square, X, Zap } from 'lucide-react'
+import { AlertTriangle, ChevronDown, Cpu, Ellipsis, Play, Plus, RefreshCw, Settings2, Square, X, Zap } from 'lucide-react'
 import { Component, useMemo, useState, type ReactNode } from 'react'
 import type { AnalysisResult, JsonObject } from '@/engine/types'
 import { Button } from '@/components/ui/button'
@@ -17,6 +17,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { Tip } from '@/components/ui/tooltip'
 import { engineText, t as tt, useT } from '@/i18n'
 import { analysisShortTitle, analysisTitle, categoryTitle, groupedAnalyses } from '@/model/catalog'
+import { addLaserBeam, hasLaserBeam, isBeamAnalysis } from '@/model/beam'
 import { useDocument } from '@/state/document'
 import { command } from '@/state/commands'
 import { useView } from '@/state/view'
@@ -72,6 +73,7 @@ export function AnalysisPane({ pane }: { pane: Pane }) {
   const running = run?.status === 'running'
   const result = run?.result
   const title = analysisTitle(pane.analysis, d)
+  const noBeam = isBeamAnalysis(pane.analysis) && !hasLaserBeam(system)
   const shortTitle = analysisShortTitle(pane.analysis)
   const setOwn = (patch: JsonObject) => ws.updatePane(pane.key, { settings: { ...pane.settings, ...patch } })
   const setUi = (patch: JsonObject) => {
@@ -243,14 +245,15 @@ export function AnalysisPane({ pane }: { pane: Pane }) {
         />
       )}
       <div className="relative min-h-0 flex-1">
-        {result && (
+        {noBeam && <NoLaserBeam />}
+        {!noBeam && result && (
           <div className={cn('absolute inset-0', stale && !running && 'pointer-events-none opacity-50 blur-[1.5px] saturate-50', running && stale && 'updating')}>
             <RenderGuard resetKey={result}>
               <ResultView analysis={pane.analysis} result={result} system={system} settings={settings} onSettingsChange={setOwn} ui={pane.ui} onUiChange={setUi} />
             </RenderGuard>
           </div>
         )}
-        {stale && !running && (
+        {!noBeam && stale && !running && (
           <div className="absolute inset-0 flex items-center justify-center p-4">
             <div className="glass-popover flex flex-col items-center gap-2 rounded-2xl px-5 py-3 text-center" data-testid="stale-card">
               <span className="font-medium">{t('analysis.pane.designChanged')}</span>
@@ -260,7 +263,7 @@ export function AnalysisPane({ pane }: { pane: Pane }) {
             </div>
           </div>
         )}
-        {run?.status === 'failed' && (
+        {!noBeam && run?.status === 'failed' && (
           <div className="absolute inset-x-0 bottom-0 m-3 rounded-lg border border-separator bg-content p-3 text-[12px]" role="alert">
             <p className="mb-1 font-medium text-danger">{t('analysis.pane.failedTitle', { title })}</p>
             <p className="select-text whitespace-pre-wrap text-secondary">{(run.error ?? '').split('\n').map((l) => engineText(l)).join('\n')}</p>
@@ -269,7 +272,7 @@ export function AnalysisPane({ pane }: { pane: Pane }) {
             </Button>
           </div>
         )}
-        {!result && run?.status !== 'failed' && (
+        {!noBeam && !result && run?.status !== 'failed' && (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-secondary">
             {running ? (
               <span>{t('analysis.pane.computing', { percent: Math.round((run?.progress ?? 0) * 100) })}</span>
@@ -440,6 +443,28 @@ export function RunDetails({ result, settings, onRemedy }: { result: AnalysisRes
       )}
       <Button size="sm" variant="ghost" className="mt-2 -ml-2" onClick={() => void navigator.clipboard?.writeText(JSON.stringify(result.runInfo, null, 2))}>
         {t('analysis.pane.copyRunInfo')}
+      </Button>
+    </div>
+  )
+}
+
+/** A beam analysis of a system without a laser beam source: say so and offer to add one. */
+function NoLaserBeam() {
+  const t = useT()
+  const edit = useDocument((s) => s.edit)
+  return (
+    <div className="absolute inset-0 flex flex-col items-center justify-center gap-1 p-4 text-center" data-testid="no-laser-beam">
+      <span className="text-[13px] font-medium">{t('beam.empty.title')}</span>
+      <span className="max-w-sm text-[12px] text-secondary">{t('beam.empty.detail')}</span>
+      <Button
+        variant="prominent"
+        className="mt-2 rounded-full"
+        onClick={() => {
+          edit(t('beam.source.undoAdd'), addLaserBeam)
+          useView.getState().setPage('system')
+        }}
+      >
+        <Plus /> {t('beam.source.add')}
       </Button>
     </div>
   )

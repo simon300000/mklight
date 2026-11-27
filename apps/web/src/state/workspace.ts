@@ -16,6 +16,7 @@ import type {
   ModelSnapshot,
 } from '@/engine/types'
 import { EngineError } from '@/engine/types'
+import { hasLaserBeam, isBeamAnalysis } from '@/model/beam'
 import type { System } from '@/model/system'
 import { backendRequest, usePreferences } from './preferences'
 
@@ -330,6 +331,17 @@ export const useWorkspace = create<WorkspaceState>()((set, get) => {
       const req = requestFor(key)
       if (!engine || !snapshot || !req) return
       jobs.get(key)?.cancel()
+      // A beam analysis of a system without a laser beam: the pane shows
+      // "Add Laser Beam Source" instead of the engine's error.
+      if (isBeamAnalysis(req.analysis) && !hasLaserBeam(snapshot.system as System)) {
+        jobs.delete(key)
+        set((s) => {
+          const runs = { ...s.runs }
+          delete runs[key]
+          return { runs }
+        })
+        return
+      }
       const rk = requestKey(req.analysis, req.settings)
       let job: AnalysisJob
       try {

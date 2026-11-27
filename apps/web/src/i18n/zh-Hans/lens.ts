@@ -188,6 +188,8 @@ export const lens: Translation['lens'] = {
     removeRow: '移除第 {n} 行',
     defaults: '默认值',
     noSettings: '此分析没有设置。',
+    advanced: '高级',
+    imageSurface: '像面',
     spectrum: '光谱',
     sensorLimit: '传感器 CRA 限制',
     sensorImageRadius: '像面半径（mm）',

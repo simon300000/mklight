@@ -5,7 +5,7 @@
 import type { AnalysisDescriptor } from '@/engine/types'
 import { currentLanguage, engineText, tMaybe } from '@/i18n'
 
-const CATEGORY_ORDER = ['geometric', 'wave', 'model', 'radiometry', 'polarization', 'ghost', 'stray', 'materials']
+const CATEGORY_ORDER = ['geometric', 'wave', 'model', 'radiometry', 'polarization', 'ghost', 'stray', 'beam', 'materials']
 
 /** Analyses that are design jobs or internal; not offered as panes. */
 const NOT_PANES = new Set(['convert_spec', 'optimize', 'tolerance', 'glass_substitution', 'merit_evaluation', 'rng_stream', 'layout'])

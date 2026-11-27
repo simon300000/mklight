@@ -44,6 +44,8 @@ export const analysis: Translation['analysis'] = {
     glass_map: '玻璃图',
     image_simulation: '图像仿真',
     glass_substitution: '玻璃替换',
+    beam_profile: '光束轮廓',
+    beam_caustic: '光束焦散',
   },
   shortTitles: {
     first_order: '一阶特性',
@@ -80,6 +82,7 @@ export const analysis: Translation['analysis'] = {
     stray: '杂散光',
     optimization: '设计',
     diagnostic: '诊断',
+    beam: '激光光束',
   },
   surfaceTypes: {
     plane: '平面',

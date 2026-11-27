@@ -4,6 +4,7 @@
 
 import { del as idbDel, get as idbGet, set as idbSet } from 'idb-keyval'
 import type { Json, JsonObject } from '@/engine/types'
+import { hasLaserBeam } from '@/model/beam'
 import { readProject, writeProject, projectFromSystem, type Project, SAMPLES, ProjectError } from '@/model/project'
 import { newSystem, clone, type System } from '@/model/system'
 import { useDocument, type DocumentFile } from './document'
@@ -106,6 +107,12 @@ const DEFAULT_PANES: Pane[] = [
   { key: 'pane-fan', analysis: 'ray_fan', settings: {}, auto: true, settingsOpen: false },
 ]
 
+/** Default panes of a design with a laser beam source: its profile and caustic. */
+const BEAM_PANES: Pane[] = [
+  { key: 'pane-beam', analysis: 'beam_profile', settings: {}, auto: true, settingsOpen: false },
+  { key: 'pane-caustic', analysis: 'beam_caustic', settings: {}, auto: true, settingsOpen: false },
+]
+
 function openProject(project: Project, file: DocumentFile | null, opts?: { dirty?: boolean; keepPanes?: boolean }) {
   // A design job's run or result belongs to the design it was started on.
   endTolerancePreview()
@@ -117,7 +124,7 @@ function openProject(project: Project, file: DocumentFile | null, opts?: { dirty
   else if (!opts?.keepPanes) {
     // Views without an arrangement open in the standard one.
     v.set({ layoutMode: 'yz', stretch: 1, stretchChosen: false })
-    const panes = DEFAULT_PANES.map((p) => ({ ...p }))
+    const panes = (hasLaserBeam(project.system) ? BEAM_PANES : DEFAULT_PANES).map((p) => ({ ...p }))
     useArrangement.getState().replace(A.standard(panes.map((p) => p.key)))
     useWorkspace.getState().setPanes(panes)
     useWorkspace.getState().setLayoutSettings({ section: 'yz', include_3d: false })

@@ -9,7 +9,7 @@ const engineReady = (page: Page) =>
 /** Catalog keys or unfilled placeholders that leaked into the page. */
 async function leaks(page: Page): Promise<string[]> {
   const text = await page.locator('body').innerText()
-  const keys = text.match(/\b(?:common|app|lens|inspector|analysis|maps|glass|optimize|tolerance)\.[a-z]\w*(?:\.\w+)*/g) ?? []
+  const keys = text.match(/\b(?:common|app|lens|inspector|analysis|maps|glass|optimize|tolerance|beam)\.[a-z]\w*(?:\.\w+)*/g) ?? []
   const holes = text.match(/\{[a-zA-Z]\w*\}/g) ?? []
   return [...keys, ...holes]
 }
