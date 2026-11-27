@@ -80,8 +80,9 @@ impl Default for BeamProfileSettings {
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(default, deny_unknown_fields)]
 pub struct BeamCausticSettings {
-    /// Surface after which the beam propagates freely (0 = the near field).
-    pub surface: usize,
+    /// Surface after which the beam propagates freely; `None` = the image,
+    /// 0 = the near field.
+    pub surface: Option<usize>,
     /// First and last distance after the surface (mm).
     pub start_mm: f64,
     pub end_mm: f64,
@@ -94,7 +95,7 @@ pub struct BeamCausticSettings {
 impl Default for BeamCausticSettings {
     fn default() -> Self {
         BeamCausticSettings {
-            surface: 0,
+            surface: None,
             start_mm: 0.0,
             end_mm: 50_000.0,
             steps: 26,
@@ -281,6 +282,9 @@ pub struct CausticPoint {
     pub distance_mm: f64,
     pub x: AxisMetrics,
     pub y: AxisMetrics,
+    /// Monte Carlo standard errors of `x` and `y`.
+    pub sigma_x: AxisMetrics,
+    pub sigma_y: AxisMetrics,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -599,6 +603,59 @@ pub fn profile_widths(v: &[f64], lo: f64, h: f64) -> ProfileWidths {
         vmax
     };
     let x = |i: f64| lo + (i + 0.5) * h;
+    // Refine a crossing `c` (cell index) of level `l` by a least-squares
+    // quadratic through the cells around it: the window grows (up to 2 % of
+    // the cells each side) while the smoothed profile at its ends stays
+    // within ±15 % of the peak of the level, so it averages the cells' noise
+    // where the profile is gently sloped and stays narrow on a steep edge;
+    // the quadratic follows the edge's curvature.
+    let refine = |c: f64, l: f64| -> f64 {
+        let mmax = (n / 50).max(2);
+        let near =
+            |j: isize| j >= 0 && (j as usize) < n && (smooth[j as usize] - l).abs() <= 0.15 * peak;
+        let (i0, i1) = (c.floor() as isize, c.ceil() as isize);
+        let mut m = 0;
+        while m < mmax && near(i0 - m as isize - 1) && near(i1 + m as isize + 1) {
+            m += 1;
+        }
+        if m < 2 {
+            return c;
+        }
+        let (a, b) = ((i0 - m as isize) as usize, (i1 + m as isize) as usize);
+        let mut mm = [[0.0f64; 3]; 3];
+        let mut rr = [0.0f64; 3];
+        for (j, &y) in v.iter().enumerate().take(b + 1).skip(a) {
+            let t = j as f64 - c;
+            let p = [1.0, t, t * t];
+            for u in 0..3 {
+                rr[u] += p[u] * y;
+                for w in 0..3 {
+                    mm[u][w] += p[u] * p[w];
+                }
+            }
+        }
+        let Some([q0, q1, q2]) = solve3(mm, rr) else {
+            return c;
+        };
+        // The root of q0 − l + q1 t + q2 t² nearest 0.
+        let (aa, bb, cc) = (q2, q1, q0 - l);
+        let t = if aa.abs() < 1e-12 * bb.abs() {
+            -cc / bb
+        } else {
+            let d = bb * bb - 4.0 * aa * cc;
+            if d < 0.0 {
+                return c;
+            }
+            let sq = d.sqrt();
+            let (r1, r2) = ((-bb + sq) / (2.0 * aa), (-bb - sq) / (2.0 * aa));
+            if r1.abs() < r2.abs() { r1 } else { r2 }
+        };
+        if t.is_finite() && t.abs() <= m as f64 {
+            c + t
+        } else {
+            c
+        }
+    };
     let left = |level: f64| -> f64 {
         let l = level * peak;
         let i = v.iter().position(|&y| y >= l).unwrap_or(n);
@@ -606,7 +663,7 @@ pub fn profile_widths(v: &[f64], lo: f64, h: f64) -> ProfileWidths {
             return f64::NAN;
         }
         let f = (l - v[i - 1]) / (v[i] - v[i - 1]);
-        x(i as f64 - 1.0 + f)
+        x(refine(i as f64 - 1.0 + f, l))
     };
     let right = |level: f64| -> f64 {
         let l = level * peak;
@@ -615,7 +672,7 @@ pub fn profile_widths(v: &[f64], lo: f64, h: f64) -> ProfileWidths {
             return f64::NAN;
         }
         let f = (v[i] - l) / (v[i] - v[i + 1]);
-        x(i as f64 + f)
+        x(refine(i as f64 + f, l))
     };
     let width = |level: f64| right(level) - left(level);
     ProfileWidths {
@@ -700,16 +757,54 @@ fn auto_range(p: &[f64], w: &[f64]) -> [f64; 2] {
 }
 
 /// Per-axis metrics of `(px, py)` over profile grids, without maps.
-fn plane_metrics(px: &[f64], py: &[f64], w: &[f64], n: usize) -> (AxisMetrics, AxisMetrics) {
+/// Marginal-profile cells per axis for `rays` rays: `0.25·√rays`, 64 …
+/// 1024 (250 cells for 10⁶ rays, about 4000 rays per cell on a flat top).
+/// Far fewer rays per cell make the outermost level crossings lean outwards
+/// on noise.
+pub fn profile_cells(rays: usize) -> usize {
+    ((0.25 * (rays as f64).sqrt()).round() as usize).clamp(64, 1024)
+}
+
+/// Per-axis metrics of `(px, py)` (weights `w`, ray indices `index`) on
+/// auto-ranged profiles of `n` cells, and their batch standard errors.
+fn plane_metrics(px: &[f64], py: &[f64], w: &[f64], index: &[u64], n: usize) -> [AxisMetrics; 4] {
     if px.is_empty() {
-        return (AxisMetrics::NAN, AxisMetrics::NAN);
+        return [AxisMetrics::NAN; 4];
     }
-    let one = |p: &[f64]| {
-        let r = auto_range(p, w);
-        let h = (r[1] - r[0]) / n as f64;
-        axis_metrics(p, w, r[0], h, n).0
+    let (rx, ry) = (auto_range(px, w), auto_range(py, w));
+    let one = |p: &[f64], ww: &[f64], r: [f64; 2]| {
+        axis_metrics(p, ww, r[0], (r[1] - r[0]) / n as f64, n).0
     };
-    (one(px), one(py))
+    let batches: Vec<(AxisMetrics, AxisMetrics)> = (0..BATCHES)
+        .map(|b| {
+            let (mut bx, mut by, mut bw) = (Vec::new(), Vec::new(), Vec::new());
+            for k in (0..px.len()).filter(|&k| index[k] as usize % BATCHES == b) {
+                bx.push(px[k]);
+                by.push(py[k]);
+                bw.push(w[k]);
+            }
+            (one(&bx, &bw, rx), one(&by, &bw, ry))
+        })
+        .collect();
+    [
+        one(px, w, rx),
+        one(py, w, ry),
+        batch_sigma(batches.iter().map(|m| m.0)),
+        batch_sigma(batches.iter().map(|m| m.1)),
+    ]
+}
+
+/// Standard errors of the mean of batch metrics.
+fn batch_sigma(batches: impl Iterator<Item = AxisMetrics>) -> AxisMetrics {
+    let vals: Vec<[f64; 7]> = batches.map(|m| m.values()).collect();
+    let nb = vals.len() as f64;
+    let mut out = [0.0; 7];
+    for (k, o) in out.iter_mut().enumerate() {
+        let m = vals.iter().map(|v| v[k]).sum::<f64>() / nb;
+        let var = vals.iter().map(|v| (v[k] - m).powi(2)).sum::<f64>() / (nb - 1.0);
+        *o = (var / nb).sqrt();
+    }
+    AxisMetrics::from_values(out)
 }
 
 // ---------------------------------------------------------------------------
@@ -1157,7 +1252,8 @@ pub fn beam_caustic(
     if s.steps == 0 {
         return Err(MkError::InvalidParam("steps must be ≥ 1".into()));
     }
-    let rays = trace_beam(tracer, &beam, s.surface, s.rays, s.seed, ctx)?;
+    let surface = s.surface.unwrap_or(sys.surfaces.len() - 1);
+    let rays = trace_beam(tracer, &beam, surface, s.rays, s.seed, ctx)?;
     let distances: Vec<f64> = (0..s.steps)
         .map(|k| {
             if s.steps == 1 {
@@ -1167,18 +1263,19 @@ pub fn beam_caustic(
             }
         })
         .collect();
-    // Profile bins: about 40 rays per cell for a flat beam, 64 … 1024.
-    let n = (rays.counts.arrived / 40).clamp(64, 1024);
+    let n = profile_cells(rays.counts.arrived);
     let points: Vec<MkResult<CausticPoint>> = distances
         .par_iter()
         .map(|&d| {
             ctx.check()?;
             let (px, py) = rays.on_plane(d);
-            let (x, y) = plane_metrics(&px, &py, &rays.energy, n);
+            let [x, y, sigma_x, sigma_y] = plane_metrics(&px, &py, &rays.energy, &rays.index, n);
             Ok(CausticPoint {
                 distance_mm: d,
                 x,
                 y,
+                sigma_x,
+                sigma_y,
             })
         })
         .collect();
@@ -1187,17 +1284,16 @@ pub fn beam_caustic(
     if rays.counts.arrived == 0 {
         warnings.push("no ray reaches the surface".into());
     }
-    if s.surface < sys.surfaces.len() - 1 {
+    if surface < sys.surfaces.len() - 1 {
         warnings.push(format!(
-            "free propagation after surface {}: the surfaces after it are ignored",
-            s.surface
+            "free propagation after surface {surface}: the surfaces after it are ignored"
         ));
     }
     let energy = rays.energy(&beam);
     ctx.report(1.0, "");
     Ok(BeamCaustic {
         run_info: run_info(timer, tracer, "beam_caustic", s, Some(s.seed), warnings),
-        surface: s.surface,
+        surface,
         wavelength_um: sys.wavelengths_um[sys.primary_wavelength],
         rays: rays.counts,
         energy,
