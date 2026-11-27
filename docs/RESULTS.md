@@ -483,7 +483,7 @@ Result (`result` in the envelope):
 | `surfaces[].shape` | object |  | The model's SurfaceShape. |
 | `surfaces[].thickness` | nf | mm | To the next vertex ("inf" for an object at infinity). |
 | `surfaces[].to_next_is_axial` | boolean |  |  |
-| `surfaces[].type` | string |  | one of `"plane"`, `"sphere"`, `"conic"`, `"even_asphere"`, `"odd_asphere"`, `"q_con"`, `"q_bfs"`, `"diffractive"`, `"toroid"`, `"biconic"`, `"xy_polynomial"`, `"zernike_sag"`, `"paraxial"`, `"coordinate_break"` |
+| `surfaces[].type` | string |  | one of `"plane"`, `"sphere"`, `"conic"`, `"even_asphere"`, `"odd_asphere"`, `"q_con"`, `"q_bfs"`, `"diffractive"`, `"toroid"`, `"biconic"`, `"xy_polynomial"`, `"zernike_sag"`, `"lens_array"`, `"paraxial"`, `"coordinate_break"` |
 | `surfaces[].vd_after` | nf? |  |  |
 | `symmetry` | string |  | one of `"rotational"`, `"meridional"`, `"none"`; System geometry symmetry. |
 | `warnings` | array<string> |  |  |
