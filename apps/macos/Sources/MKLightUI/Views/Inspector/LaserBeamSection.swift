@@ -9,7 +9,6 @@ struct LaserBeamSection: View {
     let system: OpticalSystem
     /// Applies an undoable change to the system.
     let edit: (String, (inout OpticalSystem) -> Void) -> Void
-    @State private var showsAdvanced = false
 
     var body: some View {
         Section {
@@ -18,7 +17,7 @@ struct LaserBeamSection: View {
                 NumberField(
                     title: String(localized: "Pulse energy"), value: beam.pulseEnergyMJ, unit: "mJ", parse: LensValueParser.positive
                 ) { v in change(String(localized: "Change Pulse Energy")) { $0.pulseEnergyMJ = v } }
-                DisclosureGroup("Advanced", isExpanded: $showsAdvanced) {
+                DisclosureGroup("Advanced") {
                     advancedGrid(beam)
                     NumberField(
                         title: String(localized: "Repetition rate"), value: beam.repetitionRateHz, unit: "Hz",

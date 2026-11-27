@@ -130,6 +130,15 @@ public enum BeamFormat {
         return number(mJcm2, sigma: sigma) + " mJ/cm²"
     }
 
+    /// A fluence with its standard error: `705.3 ± 0.9 mJ/cm²`; without a
+    /// finite error, the fluence alone.
+    public static func fluenceEstimate(_ e: Estimate) -> String {
+        guard e.value.isFinite, let s = e.sigma, s.isFinite else { return fluence(e.value, sigma: e.sigma) }
+        let joules = abs(e.value) >= 10_000
+        let (v, sv) = joules ? (e.value / 1000, s / 1000) : (e.value, s)
+        return number(v, sigma: sv) + " " + (sigma(sv, of: v) ?? "") + (joules ? " J/cm²" : " mJ/cm²")
+    }
+
     public static func energy(_ mJ: Double) -> String {
         guard mJ.isFinite else { return "—" }
         return number(mJ) + " mJ"
@@ -254,10 +263,10 @@ public struct BeamProfileData: Sendable {
     public var summary: [(String, String)] {
         var out: [(String, String)] = []
         if let p = plateauFluence, p.value.isFinite {
-            out.append((String(localized: "Plateau fluence"), BeamFormat.fluence(p.value, sigma: p.sigma)))
+            out.append((String(localized: "Plateau fluence"), BeamFormat.fluenceEstimate(p)))
         }
         if let p = peakFluence, p.value.isFinite {
-            out.append((String(localized: "Peak fluence"), BeamFormat.fluence(p.value, sigma: p.sigma)))
+            out.append((String(localized: "Peak fluence"), BeamFormat.fluenceEstimate(p)))
         }
         if let rms = uniformityRMS, rms.isFinite { out.append((String(localized: "Uniformity RMS"), Fmt.percent(rms))) }
         if let pv = uniformityPV, pv.isFinite { out.append((String(localized: "Uniformity P–V"), Fmt.percent(pv))) }

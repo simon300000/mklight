@@ -83,7 +83,8 @@ import Testing
                 output: Self.profile(
                     peak: .object(["value": .number(712.4), "sigma": .number(1.3)]), extra: ["max_pixel_fluence": .number(860)])))
         #expect(object.peakFluence == Estimate(value: 712.4, sigma: 1.3) && object.maxPixelFluence == 860)
-        let sibling = try #require(BeamProfileData(output: Self.profile(peak: .number(712.4), extra: ["sigma_peak_fluence": .number(1.3)])))
+        let sibling = try #require(BeamProfileData(output: Self.profile(peak: .number(712.4), extra: ["peak_fluence_sigma": .number(1.3)])))
+        #expect(Dictionary(uniqueKeysWithValues: sibling.summary)["Peak fluence"] == "712 ± 1 mJ/cm²")
         #expect(sibling.peakFluence == Estimate(value: 712.4, sigma: 1.3))
         #expect(BeamProfileData(output: Self.profile(extra: ["x": .string("?")])) == nil)
     }
@@ -94,6 +95,9 @@ import Testing
         #expect(BeamFormat.number(705.3) == "705.3" && BeamFormat.number(5.9962) == "5.996")
         #expect(BeamFormat.fluence(14_830, sigma: 120) == "14.8 J/cm²")
         #expect(BeamFormat.fluence(705.3) == "705.3 mJ/cm²")
+        #expect(BeamFormat.fluenceEstimate(Estimate(value: 712.43, sigma: 1.3)) == "712 ± 1 mJ/cm²")
+        #expect(BeamFormat.fluenceEstimate(Estimate(value: 705.31, sigma: 0.42)) == "705.3 ± 0.4 mJ/cm²")
+        #expect(BeamFormat.fluenceEstimate(Estimate(value: 14_830, sigma: 120)) == "14.8 ± 0.1 J/cm²")
         #expect(BeamFormat.distance(30_000) == "30 m" && BeamFormat.distance(500) == "500 mm")
         #expect(BeamFormat.sigma(.nan, of: 1) == nil)
     }
