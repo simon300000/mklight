@@ -190,6 +190,12 @@ BFL, NA, DOE, AGF, GPU, CPU, FFT, RGB, PNG, sRGB, CRA.
 | centroid | 质心 | |
 | 90 % energy width | 90 % 能量宽度 | |
 | Monte Carlo | 蒙特卡罗 | |
+| lens array (surface type), lenslet | 微透镜阵列, 微透镜 | |
+| pitch (of a lens array) | 节距 | |
+| unsegmented (axis of a lens array) | 不分段 | |
+| homogeniser, homogenised field | 匀化器, 匀化场 | |
+| condenser | 聚光镜 | |
+| mask, mask projection | 掩模, 掩模投影 | |
 
 ## Materials
 
