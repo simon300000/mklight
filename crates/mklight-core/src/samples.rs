@@ -597,8 +597,8 @@ fn beam_fields() -> FieldSet {
 /// Purpose: the beam analyses' free-space case. The default KrF beam
 /// (24 × 12 mm flat top, 1 × 3 mrad divergence, 500 mJ) leaves the laser
 /// at the object plane and reaches the image plane 30 m away, where it is
-/// about 24 + 30 = 54 mm by 12 + 90 = 102 mm (FWHM, roughly; the near
-/// field and the far field convolve). The stop at the image plane only
+/// about 34 × 98 mm FWHM: the near field convolved with the far field
+/// (30 × 90 mm FWHM at 30 m). The stop at the image plane only
 /// gives the lens analyses an aperture: the object-space NA is the
 /// half-angle of the larger divergence.
 pub fn excimer_free_propagation() -> OpticalSystem {

@@ -574,7 +574,13 @@ fn beam_analyses_on_the_beam_samples() {
         let r = run(&s, "beam_caustic", json!({"rays": 5_000, "steps": 5}));
         check_schema(&e, &r);
         assert_eq!(r.json["points"].as_array().unwrap().len(), 5);
-        for n in ["validate", "first_order", "spot_diagram", "layout", "footprint"] {
+        for n in [
+            "validate",
+            "first_order",
+            "spot_diagram",
+            "layout",
+            "footprint",
+        ] {
             let r = run(&s, n, Value::Null);
             check_schema(&e, &r);
         }

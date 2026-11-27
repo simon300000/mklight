@@ -160,6 +160,7 @@ print(r.run_info["snapshot_hash"])
   [Wave optics](docs/WAVE.md) · [Polarisation](docs/POLARIZATION.md)
 - **Ghosts and stray light:** [Ghosts](docs/GHOST.md) ·
   [Stray light](docs/STRAY.md)
+- **Laser beams:** [Laser beam source](docs/LASER_BEAM.md)
 - **Optimisation and tolerancing:** [Optimisation](docs/OPTIMIZATION.md)
 - **GPU and results:** [GPU](docs/GPU.md) · [Results](docs/RESULTS.md)
 - **Front ends:** [macOS app](docs/APP.md) · [Windows app](docs/WINDOWS.md) ·
