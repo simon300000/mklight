@@ -99,18 +99,16 @@ describe('advanced settings', () => {
     properties: {
       surface: { type: ['integer', 'null'], minimum: 0, default: null, description: 'Surface of the plane; null = the image, 0 = the near field.' },
       distance_mm: { type: 'number', default: 0, unit: 'mm' },
-      rays: { type: 'integer', default: 1000000 },
-      bins: { type: 'integer', default: 100 },
+      rays: { type: 'integer', default: 1000000, 'x-advanced': true },
+      bins: { type: 'integer', default: 100, 'x-advanced': true },
       half_size_mm: { type: ['array', 'null'], items: { type: 'number' }, default: null, unit: 'mm', 'x-advanced': true },
       seed: { type: 'integer', minimum: 0, default: 0, 'x-advanced': true },
     },
   } as JsonObject
 
-  it('marks x-advanced keys, and the beam analyses’ ray and pixel counts', () => {
+  it('takes the keys the engine marks x-advanced', () => {
     const p = schema.properties as Record<string, JsonObject>
-    expect(Object.keys(p).filter((k) => isAdvanced('beam_profile', k, p[k]))).toEqual(['rays', 'bins', 'half_size_mm', 'seed'])
-    expect(isAdvanced('spot_diagram', 'rays', p.rays)).toBe(false)
-    expect(isAdvanced('spot_diagram', 'seed', p.seed)).toBe(true)
+    expect(Object.keys(p).filter((k) => isAdvanced(p[k]))).toEqual(['rays', 'bins', 'half_size_mm', 'seed'])
   })
 
   it('collapses them under Advanced', async () => {

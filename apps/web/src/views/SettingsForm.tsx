@@ -621,8 +621,8 @@ export function SettingsForm({
   const all = Object.keys(props)
     .filter((k) => rank(k) < 9)
     .sort((a, b) => rank(a) - rank(b) || a.localeCompare(b))
-  const keys = all.filter((k) => !isAdvanced(name, k, props[k]))
-  const advanced = all.filter((k) => isAdvanced(name, k, props[k]))
+  const keys = all.filter((k) => !isAdvanced(props[k]))
+  const advanced = all.filter((k) => isAdvanced(props[k]))
   const control = (k: string) => <Control key={k} k={k} path={k} schema={props[k]} value={eff[k]} ctx={ctx} onChange={(v) => onChange(withSetting(value, k, v, defaults))} />
   return (
     <div className="@container max-h-[45%] shrink-0 overflow-y-auto border-b border-separator bg-window/60 px-3 py-2" data-testid="settings-form">
@@ -647,11 +647,8 @@ export function SettingsForm({
   )
 }
 
-/** Settings the engine marks `x-advanced`, and the beam analyses' ray
- *  and pixel counts (their accuracy controls, which rarely need changing):
- *  shown collapsed under "Advanced". */
-const ADVANCED: Record<string, string[]> = { beam_profile: ['rays', 'bins'], beam_caustic: ['rays'] }
-export const isAdvanced = (analysis: string, k: string, s: Schema | undefined) => s?.['x-advanced'] === true || !!ADVANCED[analysis]?.includes(k)
+/** Settings the engine marks `x-advanced`: shown collapsed under "Advanced". */
+export const isAdvanced = (s: Schema | undefined) => s?.['x-advanced'] === true
 
 /** The pane's own settings with `k` set; a removed spectrum is left out. */
 function withSetting(own: JsonObject, k: string, v: Json, defaults: JsonObject | null): JsonObject {

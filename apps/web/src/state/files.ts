@@ -107,10 +107,10 @@ const DEFAULT_PANES: Pane[] = [
   { key: 'pane-fan', analysis: 'ray_fan', settings: {}, auto: true, settingsOpen: false },
 ]
 
-/** Default panes of a design with a laser beam source: its profile and the spot diagram. */
+/** Default panes of a design with a laser beam source: its profile and caustic. */
 const BEAM_PANES: Pane[] = [
   { key: 'pane-beam', analysis: 'beam_profile', settings: {}, auto: true, settingsOpen: false },
-  { key: 'pane-spot', analysis: 'spot_diagram', settings: { through_focus: { min: null, max: null, steps: 3 } }, auto: true, settingsOpen: false },
+  { key: 'pane-caustic', analysis: 'beam_caustic', settings: {}, auto: true, settingsOpen: false },
 ]
 
 function openProject(project: Project, file: DocumentFile | null, opts?: { dirty?: boolean; keepPanes?: boolean }) {

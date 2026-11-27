@@ -39,9 +39,8 @@ test('beam profile of the excimer relay sample', async ({ page }) => {
 test('beam caustic of the free-propagation sample', async ({ page }) => {
   await page.goto('./?fresh&sample=excimer_30m')
   await expect(page.getByTestId('status-capsule')).toContainText('EFL', { timeout: 60_000 })
-  await page.getByRole('button', { name: 'Add Analysis' }).click()
-  await page.getByRole('menuitem', { name: 'Laser Beam' }).click()
-  await page.getByRole('menuitem', { name: 'Beam Caustic' }).click()
+  // A beam design opens with its profile and caustic.
+  await expect(page.getByTestId('pane-beam_profile')).toBeVisible()
   const pane = page.getByTestId('pane-beam_caustic')
   await expect(pane.getByTestId('key-numbers')).toContainText('Smallest X', { timeout: 90_000 })
   // FWHM by default (a segmented control, or a pop-up in a narrow pane).
