@@ -10786,6 +10786,68 @@
           "id": 15,
           "label": "",
           "shape": {
+            "type": "lens_array",
+            "pitch_x": 1.5,
+            "pitch_y": 0.0,
+            "curvature_x": 0.02,
+            "curvature_y": 0.0
+          },
+          "thickness": 4.0,
+          "material": {
+            "type": "catalog",
+            "catalog": null,
+            "name": "N-BK7"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": null,
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 16,
+          "label": "",
+          "shape": {
+            "type": "lens_array",
+            "pitch_x": 2.0,
+            "pitch_y": 1.0,
+            "curvature_x": -0.05,
+            "curvature_y": -0.05
+          },
+          "thickness": 4.0,
+          "material": {
+            "type": "air"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": null,
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 17,
+          "label": "",
+          "shape": {
             "type": "plane"
           },
           "thickness": 0.0,
@@ -11431,6 +11493,68 @@
         },
         {
           "id": 15,
+          "label": "",
+          "shape": {
+            "type": "lens_array",
+            "pitch_x": 1.5,
+            "pitch_y": 0.0,
+            "curvature_x": 0.02,
+            "curvature_y": 0.0
+          },
+          "thickness": 4.0,
+          "material": {
+            "type": "catalog",
+            "catalog": null,
+            "name": "N-BK7"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": null,
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 16,
+          "label": "",
+          "shape": {
+            "type": "lens_array",
+            "pitch_x": 2.0,
+            "pitch_y": 1.0,
+            "curvature_x": -0.05,
+            "curvature_y": -0.05
+          },
+          "thickness": 4.0,
+          "material": {
+            "type": "air"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": null,
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 17,
           "label": "",
           "shape": {
             "type": "plane"
@@ -12080,6 +12204,68 @@
           "id": 15,
           "label": "",
           "shape": {
+            "type": "lens_array",
+            "pitch_x": 1.5,
+            "pitch_y": 0.0,
+            "curvature_x": 0.02,
+            "curvature_y": 0.0
+          },
+          "thickness": 4.0,
+          "material": {
+            "type": "catalog",
+            "catalog": null,
+            "name": "N-BK7"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": null,
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 16,
+          "label": "",
+          "shape": {
+            "type": "lens_array",
+            "pitch_x": 2.0,
+            "pitch_y": 1.0,
+            "curvature_x": -0.05,
+            "curvature_y": -0.05
+          },
+          "thickness": 4.0,
+          "material": {
+            "type": "air"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": null,
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 17,
+          "label": "",
+          "shape": {
             "type": "plane"
           },
           "thickness": 0.0,
@@ -12725,6 +12911,68 @@
         },
         {
           "id": 15,
+          "label": "",
+          "shape": {
+            "type": "lens_array",
+            "pitch_x": 1.5,
+            "pitch_y": 0.0,
+            "curvature_x": 0.02,
+            "curvature_y": 0.0
+          },
+          "thickness": 4.0,
+          "material": {
+            "type": "catalog",
+            "catalog": null,
+            "name": "N-BK7"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": null,
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 16,
+          "label": "",
+          "shape": {
+            "type": "lens_array",
+            "pitch_x": 2.0,
+            "pitch_y": 1.0,
+            "curvature_x": -0.05,
+            "curvature_y": -0.05
+          },
+          "thickness": 4.0,
+          "material": {
+            "type": "air"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": null,
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 17,
           "label": "",
           "shape": {
             "type": "plane"
@@ -13374,6 +13622,68 @@
           "id": 15,
           "label": "",
           "shape": {
+            "type": "lens_array",
+            "pitch_x": 1.5,
+            "pitch_y": 0.0,
+            "curvature_x": 0.02,
+            "curvature_y": 0.0
+          },
+          "thickness": 4.0,
+          "material": {
+            "type": "catalog",
+            "catalog": null,
+            "name": "N-BK7"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": null,
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 16,
+          "label": "",
+          "shape": {
+            "type": "lens_array",
+            "pitch_x": 2.0,
+            "pitch_y": 1.0,
+            "curvature_x": -0.05,
+            "curvature_y": -0.05
+          },
+          "thickness": 4.0,
+          "material": {
+            "type": "air"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": null,
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 17,
+          "label": "",
+          "shape": {
             "type": "plane"
           },
           "thickness": 0.0,
@@ -14019,6 +14329,68 @@
         },
         {
           "id": 15,
+          "label": "",
+          "shape": {
+            "type": "lens_array",
+            "pitch_x": 1.5,
+            "pitch_y": 0.0,
+            "curvature_x": 0.02,
+            "curvature_y": 0.0
+          },
+          "thickness": 4.0,
+          "material": {
+            "type": "catalog",
+            "catalog": null,
+            "name": "N-BK7"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": null,
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 16,
+          "label": "",
+          "shape": {
+            "type": "lens_array",
+            "pitch_x": 2.0,
+            "pitch_y": 1.0,
+            "curvature_x": -0.05,
+            "curvature_y": -0.05
+          },
+          "thickness": 4.0,
+          "material": {
+            "type": "air"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": null,
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 17,
           "label": "",
           "shape": {
             "type": "plane"
@@ -14668,6 +15040,68 @@
           "id": 15,
           "label": "",
           "shape": {
+            "type": "lens_array",
+            "pitch_x": 1.5,
+            "pitch_y": 0.0,
+            "curvature_x": 0.02,
+            "curvature_y": 0.0
+          },
+          "thickness": 4.0,
+          "material": {
+            "type": "catalog",
+            "catalog": null,
+            "name": "N-BK7"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": null,
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 16,
+          "label": "",
+          "shape": {
+            "type": "lens_array",
+            "pitch_x": 2.0,
+            "pitch_y": 1.0,
+            "curvature_x": -0.05,
+            "curvature_y": -0.05
+          },
+          "thickness": 4.0,
+          "material": {
+            "type": "air"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": null,
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 17,
+          "label": "",
+          "shape": {
             "type": "plane"
           },
           "thickness": 0.0,
@@ -15313,6 +15747,68 @@
         },
         {
           "id": 15,
+          "label": "",
+          "shape": {
+            "type": "lens_array",
+            "pitch_x": 1.5,
+            "pitch_y": 0.0,
+            "curvature_x": 0.02,
+            "curvature_y": 0.0
+          },
+          "thickness": 4.0,
+          "material": {
+            "type": "catalog",
+            "catalog": null,
+            "name": "N-BK7"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": null,
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 16,
+          "label": "",
+          "shape": {
+            "type": "lens_array",
+            "pitch_x": 2.0,
+            "pitch_y": 1.0,
+            "curvature_x": -0.05,
+            "curvature_y": -0.05
+          },
+          "thickness": 4.0,
+          "material": {
+            "type": "air"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": null,
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 17,
           "label": "",
           "shape": {
             "type": "plane"
@@ -15962,6 +16458,68 @@
           "id": 15,
           "label": "",
           "shape": {
+            "type": "lens_array",
+            "pitch_x": 1.5,
+            "pitch_y": 0.0,
+            "curvature_x": 0.02,
+            "curvature_y": 0.0
+          },
+          "thickness": 4.0,
+          "material": {
+            "type": "catalog",
+            "catalog": null,
+            "name": "N-BK7"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": null,
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 16,
+          "label": "",
+          "shape": {
+            "type": "lens_array",
+            "pitch_x": 2.0,
+            "pitch_y": 1.0,
+            "curvature_x": -0.05,
+            "curvature_y": -0.05
+          },
+          "thickness": 4.0,
+          "material": {
+            "type": "air"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": null,
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 17,
+          "label": "",
+          "shape": {
             "type": "plane"
           },
           "thickness": 0.0,
@@ -16607,6 +17165,68 @@
         },
         {
           "id": 15,
+          "label": "",
+          "shape": {
+            "type": "lens_array",
+            "pitch_x": 1.5,
+            "pitch_y": 0.0,
+            "curvature_x": 0.02,
+            "curvature_y": 0.0
+          },
+          "thickness": 4.0,
+          "material": {
+            "type": "catalog",
+            "catalog": null,
+            "name": "N-BK7"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": null,
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 16,
+          "label": "",
+          "shape": {
+            "type": "lens_array",
+            "pitch_x": 2.0,
+            "pitch_y": 1.0,
+            "curvature_x": -0.05,
+            "curvature_y": -0.05
+          },
+          "thickness": 4.0,
+          "material": {
+            "type": "air"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": null,
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 17,
           "label": "",
           "shape": {
             "type": "plane"
@@ -17256,6 +17876,68 @@
           "id": 15,
           "label": "",
           "shape": {
+            "type": "lens_array",
+            "pitch_x": 1.5,
+            "pitch_y": 0.0,
+            "curvature_x": 0.02,
+            "curvature_y": 0.0
+          },
+          "thickness": 4.0,
+          "material": {
+            "type": "catalog",
+            "catalog": null,
+            "name": "N-BK7"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": null,
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 16,
+          "label": "",
+          "shape": {
+            "type": "lens_array",
+            "pitch_x": 2.0,
+            "pitch_y": 1.0,
+            "curvature_x": -0.05,
+            "curvature_y": -0.05
+          },
+          "thickness": 4.0,
+          "material": {
+            "type": "air"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": null,
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 17,
+          "label": "",
+          "shape": {
             "type": "plane"
           },
           "thickness": 0.0,
@@ -17901,6 +18583,68 @@
         },
         {
           "id": 15,
+          "label": "",
+          "shape": {
+            "type": "lens_array",
+            "pitch_x": 1.5,
+            "pitch_y": 0.0,
+            "curvature_x": 0.02,
+            "curvature_y": 0.0
+          },
+          "thickness": 4.0,
+          "material": {
+            "type": "catalog",
+            "catalog": null,
+            "name": "N-BK7"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": null,
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 16,
+          "label": "",
+          "shape": {
+            "type": "lens_array",
+            "pitch_x": 2.0,
+            "pitch_y": 1.0,
+            "curvature_x": -0.05,
+            "curvature_y": -0.05
+          },
+          "thickness": 4.0,
+          "material": {
+            "type": "air"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": null,
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 17,
           "label": "",
           "shape": {
             "type": "plane"
@@ -18550,6 +19294,68 @@
           "id": 15,
           "label": "",
           "shape": {
+            "type": "lens_array",
+            "pitch_x": 1.5,
+            "pitch_y": 0.0,
+            "curvature_x": 0.02,
+            "curvature_y": 0.0
+          },
+          "thickness": 4.0,
+          "material": {
+            "type": "catalog",
+            "catalog": null,
+            "name": "N-BK7"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": null,
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 16,
+          "label": "",
+          "shape": {
+            "type": "lens_array",
+            "pitch_x": 2.0,
+            "pitch_y": 1.0,
+            "curvature_x": -0.05,
+            "curvature_y": -0.05
+          },
+          "thickness": 4.0,
+          "material": {
+            "type": "air"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": null,
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 17,
+          "label": "",
+          "shape": {
             "type": "plane"
           },
           "thickness": 0.0,
@@ -19195,6 +20001,68 @@
         },
         {
           "id": 15,
+          "label": "",
+          "shape": {
+            "type": "lens_array",
+            "pitch_x": 1.5,
+            "pitch_y": 0.0,
+            "curvature_x": 0.02,
+            "curvature_y": 0.0
+          },
+          "thickness": 4.0,
+          "material": {
+            "type": "catalog",
+            "catalog": null,
+            "name": "N-BK7"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": null,
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 16,
+          "label": "",
+          "shape": {
+            "type": "lens_array",
+            "pitch_x": 2.0,
+            "pitch_y": 1.0,
+            "curvature_x": -0.05,
+            "curvature_y": -0.05
+          },
+          "thickness": 4.0,
+          "material": {
+            "type": "air"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": null,
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 17,
           "label": "",
           "shape": {
             "type": "plane"
@@ -19844,6 +20712,68 @@
           "id": 15,
           "label": "",
           "shape": {
+            "type": "lens_array",
+            "pitch_x": 1.5,
+            "pitch_y": 0.0,
+            "curvature_x": 0.02,
+            "curvature_y": 0.0
+          },
+          "thickness": 4.0,
+          "material": {
+            "type": "catalog",
+            "catalog": null,
+            "name": "N-BK7"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": null,
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 16,
+          "label": "",
+          "shape": {
+            "type": "lens_array",
+            "pitch_x": 2.0,
+            "pitch_y": 1.0,
+            "curvature_x": -0.05,
+            "curvature_y": -0.05
+          },
+          "thickness": 4.0,
+          "material": {
+            "type": "air"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": null,
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 17,
+          "label": "",
+          "shape": {
             "type": "plane"
           },
           "thickness": 0.0,
@@ -20489,6 +21419,68 @@
         },
         {
           "id": 15,
+          "label": "",
+          "shape": {
+            "type": "lens_array",
+            "pitch_x": 1.5,
+            "pitch_y": 0.0,
+            "curvature_x": 0.02,
+            "curvature_y": 0.0
+          },
+          "thickness": 4.0,
+          "material": {
+            "type": "catalog",
+            "catalog": null,
+            "name": "N-BK7"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": null,
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 16,
+          "label": "",
+          "shape": {
+            "type": "lens_array",
+            "pitch_x": 2.0,
+            "pitch_y": 1.0,
+            "curvature_x": -0.05,
+            "curvature_y": -0.05
+          },
+          "thickness": 4.0,
+          "material": {
+            "type": "air"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": null,
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 17,
           "label": "",
           "shape": {
             "type": "plane"
@@ -21138,6 +22130,68 @@
           "id": 15,
           "label": "",
           "shape": {
+            "type": "lens_array",
+            "pitch_x": 1.5,
+            "pitch_y": 0.0,
+            "curvature_x": 0.02,
+            "curvature_y": 0.0
+          },
+          "thickness": 4.0,
+          "material": {
+            "type": "catalog",
+            "catalog": null,
+            "name": "N-BK7"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": null,
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 16,
+          "label": "",
+          "shape": {
+            "type": "lens_array",
+            "pitch_x": 2.0,
+            "pitch_y": 1.0,
+            "curvature_x": -0.05,
+            "curvature_y": -0.05
+          },
+          "thickness": 4.0,
+          "material": {
+            "type": "air"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": null,
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 17,
+          "label": "",
+          "shape": {
             "type": "plane"
           },
           "thickness": 0.0,
@@ -21783,6 +22837,68 @@
         },
         {
           "id": 15,
+          "label": "",
+          "shape": {
+            "type": "lens_array",
+            "pitch_x": 1.5,
+            "pitch_y": 0.0,
+            "curvature_x": 0.02,
+            "curvature_y": 0.0
+          },
+          "thickness": 4.0,
+          "material": {
+            "type": "catalog",
+            "catalog": null,
+            "name": "N-BK7"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": null,
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 16,
+          "label": "",
+          "shape": {
+            "type": "lens_array",
+            "pitch_x": 2.0,
+            "pitch_y": 1.0,
+            "curvature_x": -0.05,
+            "curvature_y": -0.05
+          },
+          "thickness": 4.0,
+          "material": {
+            "type": "air"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": null,
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 17,
           "label": "",
           "shape": {
             "type": "plane"
@@ -22432,6 +23548,68 @@
           "id": 15,
           "label": "",
           "shape": {
+            "type": "lens_array",
+            "pitch_x": 1.5,
+            "pitch_y": 0.0,
+            "curvature_x": 0.02,
+            "curvature_y": 0.0
+          },
+          "thickness": 4.0,
+          "material": {
+            "type": "catalog",
+            "catalog": null,
+            "name": "N-BK7"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": null,
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 16,
+          "label": "",
+          "shape": {
+            "type": "lens_array",
+            "pitch_x": 2.0,
+            "pitch_y": 1.0,
+            "curvature_x": -0.05,
+            "curvature_y": -0.05
+          },
+          "thickness": 4.0,
+          "material": {
+            "type": "air"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": null,
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 17,
+          "label": "",
+          "shape": {
             "type": "plane"
           },
           "thickness": 0.0,
@@ -23077,6 +24255,68 @@
         },
         {
           "id": 15,
+          "label": "",
+          "shape": {
+            "type": "lens_array",
+            "pitch_x": 1.5,
+            "pitch_y": 0.0,
+            "curvature_x": 0.02,
+            "curvature_y": 0.0
+          },
+          "thickness": 4.0,
+          "material": {
+            "type": "catalog",
+            "catalog": null,
+            "name": "N-BK7"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": null,
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 16,
+          "label": "",
+          "shape": {
+            "type": "lens_array",
+            "pitch_x": 2.0,
+            "pitch_y": 1.0,
+            "curvature_x": -0.05,
+            "curvature_y": -0.05
+          },
+          "thickness": 4.0,
+          "material": {
+            "type": "air"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": null,
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 17,
           "label": "",
           "shape": {
             "type": "plane"
@@ -23726,6 +24966,68 @@
           "id": 15,
           "label": "",
           "shape": {
+            "type": "lens_array",
+            "pitch_x": 1.5,
+            "pitch_y": 0.0,
+            "curvature_x": 0.02,
+            "curvature_y": 0.0
+          },
+          "thickness": 4.0,
+          "material": {
+            "type": "catalog",
+            "catalog": null,
+            "name": "N-BK7"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": null,
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 16,
+          "label": "",
+          "shape": {
+            "type": "lens_array",
+            "pitch_x": 2.0,
+            "pitch_y": 1.0,
+            "curvature_x": -0.05,
+            "curvature_y": -0.05
+          },
+          "thickness": 4.0,
+          "material": {
+            "type": "air"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": null,
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 17,
+          "label": "",
+          "shape": {
             "type": "plane"
           },
           "thickness": 0.0,
@@ -24371,6 +25673,68 @@
         },
         {
           "id": 15,
+          "label": "",
+          "shape": {
+            "type": "lens_array",
+            "pitch_x": 1.5,
+            "pitch_y": 0.0,
+            "curvature_x": 0.02,
+            "curvature_y": 0.0
+          },
+          "thickness": 4.0,
+          "material": {
+            "type": "catalog",
+            "catalog": null,
+            "name": "N-BK7"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": null,
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 16,
+          "label": "",
+          "shape": {
+            "type": "lens_array",
+            "pitch_x": 2.0,
+            "pitch_y": 1.0,
+            "curvature_x": -0.05,
+            "curvature_y": -0.05
+          },
+          "thickness": 4.0,
+          "material": {
+            "type": "air"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": null,
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 17,
           "label": "",
           "shape": {
             "type": "plane"
@@ -25019,6 +26383,68 @@
           "id": 15,
           "label": "",
           "shape": {
+            "type": "lens_array",
+            "pitch_x": 1.5,
+            "pitch_y": 0.0,
+            "curvature_x": 0.02,
+            "curvature_y": 0.0
+          },
+          "thickness": 4.0,
+          "material": {
+            "type": "catalog",
+            "catalog": null,
+            "name": "N-BK7"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": null,
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 16,
+          "label": "",
+          "shape": {
+            "type": "lens_array",
+            "pitch_x": 2.0,
+            "pitch_y": 1.0,
+            "curvature_x": -0.05,
+            "curvature_y": -0.05
+          },
+          "thickness": 4.0,
+          "material": {
+            "type": "air"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": null,
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 17,
+          "label": "",
+          "shape": {
             "type": "plane"
           },
           "thickness": 0.0,
@@ -25663,6 +27089,68 @@
         },
         {
           "id": 15,
+          "label": "",
+          "shape": {
+            "type": "lens_array",
+            "pitch_x": 1.5,
+            "pitch_y": 0.0,
+            "curvature_x": 0.02,
+            "curvature_y": 0.0
+          },
+          "thickness": 4.0,
+          "material": {
+            "type": "catalog",
+            "catalog": null,
+            "name": "N-BK7"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": null,
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 16,
+          "label": "",
+          "shape": {
+            "type": "lens_array",
+            "pitch_x": 2.0,
+            "pitch_y": 1.0,
+            "curvature_x": -0.05,
+            "curvature_y": -0.05
+          },
+          "thickness": 4.0,
+          "material": {
+            "type": "air"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": null,
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 17,
           "label": "",
           "shape": {
             "type": "plane"
@@ -26311,6 +27799,68 @@
           "id": 15,
           "label": "",
           "shape": {
+            "type": "lens_array",
+            "pitch_x": 1.5,
+            "pitch_y": 0.0,
+            "curvature_x": 0.02,
+            "curvature_y": 0.0
+          },
+          "thickness": 4.0,
+          "material": {
+            "type": "catalog",
+            "catalog": null,
+            "name": "N-BK7"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": null,
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 16,
+          "label": "",
+          "shape": {
+            "type": "lens_array",
+            "pitch_x": 2.0,
+            "pitch_y": 1.0,
+            "curvature_x": -0.05,
+            "curvature_y": -0.05
+          },
+          "thickness": 4.0,
+          "material": {
+            "type": "air"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": null,
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 17,
+          "label": "",
+          "shape": {
             "type": "plane"
           },
           "thickness": 0.0,
@@ -26955,6 +28505,68 @@
         },
         {
           "id": 15,
+          "label": "",
+          "shape": {
+            "type": "lens_array",
+            "pitch_x": 1.5,
+            "pitch_y": 0.0,
+            "curvature_x": 0.02,
+            "curvature_y": 0.0
+          },
+          "thickness": 4.0,
+          "material": {
+            "type": "catalog",
+            "catalog": null,
+            "name": "N-BK7"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": null,
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 16,
+          "label": "",
+          "shape": {
+            "type": "lens_array",
+            "pitch_x": 2.0,
+            "pitch_y": 1.0,
+            "curvature_x": -0.05,
+            "curvature_y": -0.05
+          },
+          "thickness": 4.0,
+          "material": {
+            "type": "air"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": null,
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 17,
           "label": "",
           "shape": {
             "type": "plane"
@@ -27603,6 +29215,68 @@
           "id": 15,
           "label": "",
           "shape": {
+            "type": "lens_array",
+            "pitch_x": 1.5,
+            "pitch_y": 0.0,
+            "curvature_x": 0.02,
+            "curvature_y": 0.0
+          },
+          "thickness": 4.0,
+          "material": {
+            "type": "catalog",
+            "catalog": null,
+            "name": "N-BK7"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": null,
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 16,
+          "label": "",
+          "shape": {
+            "type": "lens_array",
+            "pitch_x": 2.0,
+            "pitch_y": 1.0,
+            "curvature_x": -0.05,
+            "curvature_y": -0.05
+          },
+          "thickness": 4.0,
+          "material": {
+            "type": "air"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": null,
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 17,
+          "label": "",
+          "shape": {
             "type": "plane"
           },
           "thickness": 0.0,
@@ -28247,6 +29921,68 @@
         },
         {
           "id": 15,
+          "label": "",
+          "shape": {
+            "type": "lens_array",
+            "pitch_x": 1.5,
+            "pitch_y": 0.0,
+            "curvature_x": 0.02,
+            "curvature_y": 0.0
+          },
+          "thickness": 4.0,
+          "material": {
+            "type": "catalog",
+            "catalog": null,
+            "name": "N-BK7"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": null,
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 16,
+          "label": "",
+          "shape": {
+            "type": "lens_array",
+            "pitch_x": 2.0,
+            "pitch_y": 1.0,
+            "curvature_x": -0.05,
+            "curvature_y": -0.05
+          },
+          "thickness": 4.0,
+          "material": {
+            "type": "air"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": null,
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 17,
           "label": "",
           "shape": {
             "type": "plane"
@@ -28895,6 +30631,68 @@
           "id": 15,
           "label": "",
           "shape": {
+            "type": "lens_array",
+            "pitch_x": 1.5,
+            "pitch_y": 0.0,
+            "curvature_x": 0.02,
+            "curvature_y": 0.0
+          },
+          "thickness": 4.0,
+          "material": {
+            "type": "catalog",
+            "catalog": null,
+            "name": "N-BK7"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": null,
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 16,
+          "label": "",
+          "shape": {
+            "type": "lens_array",
+            "pitch_x": 2.0,
+            "pitch_y": 1.0,
+            "curvature_x": -0.05,
+            "curvature_y": -0.05
+          },
+          "thickness": 4.0,
+          "material": {
+            "type": "air"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": null,
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 17,
+          "label": "",
+          "shape": {
             "type": "plane"
           },
           "thickness": 0.0,
@@ -29539,6 +31337,68 @@
         },
         {
           "id": 15,
+          "label": "",
+          "shape": {
+            "type": "lens_array",
+            "pitch_x": 1.5,
+            "pitch_y": 0.0,
+            "curvature_x": 0.02,
+            "curvature_y": 0.0
+          },
+          "thickness": 4.0,
+          "material": {
+            "type": "catalog",
+            "catalog": null,
+            "name": "N-BK7"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": null,
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 16,
+          "label": "",
+          "shape": {
+            "type": "lens_array",
+            "pitch_x": 2.0,
+            "pitch_y": 1.0,
+            "curvature_x": -0.05,
+            "curvature_y": -0.05
+          },
+          "thickness": 4.0,
+          "material": {
+            "type": "air"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": null,
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 17,
           "label": "",
           "shape": {
             "type": "plane"
@@ -30187,6 +32047,68 @@
           "id": 15,
           "label": "",
           "shape": {
+            "type": "lens_array",
+            "pitch_x": 1.5,
+            "pitch_y": 0.0,
+            "curvature_x": 0.02,
+            "curvature_y": 0.0
+          },
+          "thickness": 4.0,
+          "material": {
+            "type": "catalog",
+            "catalog": null,
+            "name": "N-BK7"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": null,
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 16,
+          "label": "",
+          "shape": {
+            "type": "lens_array",
+            "pitch_x": 2.0,
+            "pitch_y": 1.0,
+            "curvature_x": -0.05,
+            "curvature_y": -0.05
+          },
+          "thickness": 4.0,
+          "material": {
+            "type": "air"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": null,
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 17,
+          "label": "",
+          "shape": {
             "type": "plane"
           },
           "thickness": 0.0,
@@ -30831,6 +32753,68 @@
         },
         {
           "id": 15,
+          "label": "",
+          "shape": {
+            "type": "lens_array",
+            "pitch_x": 1.5,
+            "pitch_y": 0.0,
+            "curvature_x": 0.02,
+            "curvature_y": 0.0
+          },
+          "thickness": 4.0,
+          "material": {
+            "type": "catalog",
+            "catalog": null,
+            "name": "N-BK7"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": null,
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 16,
+          "label": "",
+          "shape": {
+            "type": "lens_array",
+            "pitch_x": 2.0,
+            "pitch_y": 1.0,
+            "curvature_x": -0.05,
+            "curvature_y": -0.05
+          },
+          "thickness": 4.0,
+          "material": {
+            "type": "air"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": null,
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 17,
           "label": "",
           "shape": {
             "type": "plane"
@@ -31479,6 +33463,68 @@
           "id": 15,
           "label": "",
           "shape": {
+            "type": "lens_array",
+            "pitch_x": 1.5,
+            "pitch_y": 0.0,
+            "curvature_x": 0.02,
+            "curvature_y": 0.0
+          },
+          "thickness": 4.0,
+          "material": {
+            "type": "catalog",
+            "catalog": null,
+            "name": "N-BK7"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": null,
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 16,
+          "label": "",
+          "shape": {
+            "type": "lens_array",
+            "pitch_x": 2.0,
+            "pitch_y": 1.0,
+            "curvature_x": -0.05,
+            "curvature_y": -0.05
+          },
+          "thickness": 4.0,
+          "material": {
+            "type": "air"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": null,
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 17,
+          "label": "",
+          "shape": {
             "type": "plane"
           },
           "thickness": 0.0,
@@ -32123,6 +34169,68 @@
         },
         {
           "id": 15,
+          "label": "",
+          "shape": {
+            "type": "lens_array",
+            "pitch_x": 1.5,
+            "pitch_y": 0.0,
+            "curvature_x": 0.02,
+            "curvature_y": 0.0
+          },
+          "thickness": 4.0,
+          "material": {
+            "type": "catalog",
+            "catalog": null,
+            "name": "N-BK7"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": null,
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 16,
+          "label": "",
+          "shape": {
+            "type": "lens_array",
+            "pitch_x": 2.0,
+            "pitch_y": 1.0,
+            "curvature_x": -0.05,
+            "curvature_y": -0.05
+          },
+          "thickness": 4.0,
+          "material": {
+            "type": "air"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": null,
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 17,
           "label": "",
           "shape": {
             "type": "plane"
@@ -32771,6 +34879,68 @@
           "id": 15,
           "label": "",
           "shape": {
+            "type": "lens_array",
+            "pitch_x": 1.5,
+            "pitch_y": 0.0,
+            "curvature_x": 0.02,
+            "curvature_y": 0.0
+          },
+          "thickness": 4.0,
+          "material": {
+            "type": "catalog",
+            "catalog": null,
+            "name": "N-BK7"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": null,
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 16,
+          "label": "",
+          "shape": {
+            "type": "lens_array",
+            "pitch_x": 2.0,
+            "pitch_y": 1.0,
+            "curvature_x": -0.05,
+            "curvature_y": -0.05
+          },
+          "thickness": 4.0,
+          "material": {
+            "type": "air"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": null,
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 17,
+          "label": "",
+          "shape": {
             "type": "plane"
           },
           "thickness": 0.0,
@@ -33415,6 +35585,68 @@
         },
         {
           "id": 15,
+          "label": "",
+          "shape": {
+            "type": "lens_array",
+            "pitch_x": 1.5,
+            "pitch_y": 0.0,
+            "curvature_x": 0.02,
+            "curvature_y": 0.0
+          },
+          "thickness": 4.0,
+          "material": {
+            "type": "catalog",
+            "catalog": null,
+            "name": "N-BK7"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": null,
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 16,
+          "label": "",
+          "shape": {
+            "type": "lens_array",
+            "pitch_x": 2.0,
+            "pitch_y": 1.0,
+            "curvature_x": -0.05,
+            "curvature_y": -0.05
+          },
+          "thickness": 4.0,
+          "material": {
+            "type": "air"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": null,
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 17,
           "label": "",
           "shape": {
             "type": "plane"
@@ -34063,6 +36295,68 @@
           "id": 15,
           "label": "",
           "shape": {
+            "type": "lens_array",
+            "pitch_x": 1.5,
+            "pitch_y": 0.0,
+            "curvature_x": 0.02,
+            "curvature_y": 0.0
+          },
+          "thickness": 4.0,
+          "material": {
+            "type": "catalog",
+            "catalog": null,
+            "name": "N-BK7"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": null,
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 16,
+          "label": "",
+          "shape": {
+            "type": "lens_array",
+            "pitch_x": 2.0,
+            "pitch_y": 1.0,
+            "curvature_x": -0.05,
+            "curvature_y": -0.05
+          },
+          "thickness": 4.0,
+          "material": {
+            "type": "air"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": null,
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 17,
+          "label": "",
+          "shape": {
             "type": "plane"
           },
           "thickness": 0.0,
@@ -34707,6 +37001,68 @@
         },
         {
           "id": 15,
+          "label": "",
+          "shape": {
+            "type": "lens_array",
+            "pitch_x": 1.5,
+            "pitch_y": 0.0,
+            "curvature_x": 0.02,
+            "curvature_y": 0.0
+          },
+          "thickness": 4.0,
+          "material": {
+            "type": "catalog",
+            "catalog": null,
+            "name": "N-BK7"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": null,
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 16,
+          "label": "",
+          "shape": {
+            "type": "lens_array",
+            "pitch_x": 2.0,
+            "pitch_y": 1.0,
+            "curvature_x": -0.05,
+            "curvature_y": -0.05
+          },
+          "thickness": 4.0,
+          "material": {
+            "type": "air"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": null,
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 17,
           "label": "",
           "shape": {
             "type": "plane"
@@ -35355,6 +37711,68 @@
           "id": 15,
           "label": "",
           "shape": {
+            "type": "lens_array",
+            "pitch_x": 1.5,
+            "pitch_y": 0.0,
+            "curvature_x": 0.02,
+            "curvature_y": 0.0
+          },
+          "thickness": 4.0,
+          "material": {
+            "type": "catalog",
+            "catalog": null,
+            "name": "N-BK7"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": null,
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 16,
+          "label": "",
+          "shape": {
+            "type": "lens_array",
+            "pitch_x": 2.0,
+            "pitch_y": 1.0,
+            "curvature_x": -0.05,
+            "curvature_y": -0.05
+          },
+          "thickness": 4.0,
+          "material": {
+            "type": "air"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": null,
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 17,
+          "label": "",
+          "shape": {
             "type": "plane"
           },
           "thickness": 0.0,
@@ -35998,6 +38416,68 @@
         },
         {
           "id": 15,
+          "label": "",
+          "shape": {
+            "type": "lens_array",
+            "pitch_x": 1.5,
+            "pitch_y": 0.0,
+            "curvature_x": 0.02,
+            "curvature_y": 0.0
+          },
+          "thickness": 4.0,
+          "material": {
+            "type": "catalog",
+            "catalog": null,
+            "name": "N-BK7"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": null,
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 16,
+          "label": "",
+          "shape": {
+            "type": "lens_array",
+            "pitch_x": 2.0,
+            "pitch_y": 1.0,
+            "curvature_x": -0.05,
+            "curvature_y": -0.05
+          },
+          "thickness": 4.0,
+          "material": {
+            "type": "air"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": null,
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 17,
           "label": "",
           "shape": {
             "type": "plane"
@@ -36645,6 +39125,68 @@
           "id": 15,
           "label": "",
           "shape": {
+            "type": "lens_array",
+            "pitch_x": 1.5,
+            "pitch_y": 0.0,
+            "curvature_x": 0.02,
+            "curvature_y": 0.0
+          },
+          "thickness": 4.0,
+          "material": {
+            "type": "catalog",
+            "catalog": null,
+            "name": "N-BK7"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": null,
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 16,
+          "label": "",
+          "shape": {
+            "type": "lens_array",
+            "pitch_x": 2.0,
+            "pitch_y": 1.0,
+            "curvature_x": -0.05,
+            "curvature_y": -0.05
+          },
+          "thickness": 4.0,
+          "material": {
+            "type": "air"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": null,
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 17,
+          "label": "",
+          "shape": {
             "type": "plane"
           },
           "thickness": 0.0,
@@ -37288,6 +39830,68 @@
         },
         {
           "id": 15,
+          "label": "",
+          "shape": {
+            "type": "lens_array",
+            "pitch_x": 1.5,
+            "pitch_y": 0.0,
+            "curvature_x": 0.02,
+            "curvature_y": 0.0
+          },
+          "thickness": 4.0,
+          "material": {
+            "type": "catalog",
+            "catalog": null,
+            "name": "N-BK7"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": null,
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 16,
+          "label": "",
+          "shape": {
+            "type": "lens_array",
+            "pitch_x": 2.0,
+            "pitch_y": 1.0,
+            "curvature_x": -0.05,
+            "curvature_y": -0.05
+          },
+          "thickness": 4.0,
+          "material": {
+            "type": "air"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": null,
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 17,
           "label": "",
           "shape": {
             "type": "plane"
@@ -37936,6 +40540,68 @@
           "id": 15,
           "label": "",
           "shape": {
+            "type": "lens_array",
+            "pitch_x": 1.5,
+            "pitch_y": 0.0,
+            "curvature_x": 0.02,
+            "curvature_y": 0.0
+          },
+          "thickness": 4.0,
+          "material": {
+            "type": "catalog",
+            "catalog": null,
+            "name": "N-BK7"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": null,
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 16,
+          "label": "",
+          "shape": {
+            "type": "lens_array",
+            "pitch_x": 2.0,
+            "pitch_y": 1.0,
+            "curvature_x": -0.05,
+            "curvature_y": -0.05
+          },
+          "thickness": 4.0,
+          "material": {
+            "type": "air"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": null,
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 17,
+          "label": "",
+          "shape": {
             "type": "plane"
           },
           "thickness": 0.0,
@@ -38580,6 +41246,68 @@
         },
         {
           "id": 15,
+          "label": "",
+          "shape": {
+            "type": "lens_array",
+            "pitch_x": 1.5,
+            "pitch_y": 0.0,
+            "curvature_x": 0.02,
+            "curvature_y": 0.0
+          },
+          "thickness": 4.0,
+          "material": {
+            "type": "catalog",
+            "catalog": null,
+            "name": "N-BK7"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": null,
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 16,
+          "label": "",
+          "shape": {
+            "type": "lens_array",
+            "pitch_x": 2.0,
+            "pitch_y": 1.0,
+            "curvature_x": -0.05,
+            "curvature_y": -0.05
+          },
+          "thickness": 4.0,
+          "material": {
+            "type": "air"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": null,
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 17,
           "label": "",
           "shape": {
             "type": "plane"
@@ -39227,6 +41955,68 @@
           "id": 15,
           "label": "",
           "shape": {
+            "type": "lens_array",
+            "pitch_x": 1.5,
+            "pitch_y": 0.0,
+            "curvature_x": 0.02,
+            "curvature_y": 0.0
+          },
+          "thickness": 4.0,
+          "material": {
+            "type": "catalog",
+            "catalog": null,
+            "name": "N-BK7"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": null,
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 16,
+          "label": "",
+          "shape": {
+            "type": "lens_array",
+            "pitch_x": 2.0,
+            "pitch_y": 1.0,
+            "curvature_x": -0.05,
+            "curvature_y": -0.05
+          },
+          "thickness": 4.0,
+          "material": {
+            "type": "air"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": null,
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 17,
+          "label": "",
+          "shape": {
             "type": "plane"
           },
           "thickness": 0.0,
@@ -39870,6 +42660,68 @@
         },
         {
           "id": 15,
+          "label": "",
+          "shape": {
+            "type": "lens_array",
+            "pitch_x": 1.5,
+            "pitch_y": 0.0,
+            "curvature_x": 0.02,
+            "curvature_y": 0.0
+          },
+          "thickness": 4.0,
+          "material": {
+            "type": "catalog",
+            "catalog": null,
+            "name": "N-BK7"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": null,
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 16,
+          "label": "",
+          "shape": {
+            "type": "lens_array",
+            "pitch_x": 2.0,
+            "pitch_y": 1.0,
+            "curvature_x": -0.05,
+            "curvature_y": -0.05
+          },
+          "thickness": 4.0,
+          "material": {
+            "type": "air"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": null,
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 17,
           "label": "",
           "shape": {
             "type": "plane"
@@ -40517,6 +43369,68 @@
           "id": 15,
           "label": "",
           "shape": {
+            "type": "lens_array",
+            "pitch_x": 1.5,
+            "pitch_y": 0.0,
+            "curvature_x": 0.02,
+            "curvature_y": 0.0
+          },
+          "thickness": 4.0,
+          "material": {
+            "type": "catalog",
+            "catalog": null,
+            "name": "N-BK7"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": null,
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 16,
+          "label": "",
+          "shape": {
+            "type": "lens_array",
+            "pitch_x": 2.0,
+            "pitch_y": 1.0,
+            "curvature_x": -0.05,
+            "curvature_y": -0.05
+          },
+          "thickness": 4.0,
+          "material": {
+            "type": "air"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": null,
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 17,
+          "label": "",
+          "shape": {
             "type": "plane"
           },
           "thickness": 0.0,
@@ -41160,6 +44074,68 @@
         },
         {
           "id": 15,
+          "label": "",
+          "shape": {
+            "type": "lens_array",
+            "pitch_x": 1.5,
+            "pitch_y": 0.0,
+            "curvature_x": 0.02,
+            "curvature_y": 0.0
+          },
+          "thickness": 4.0,
+          "material": {
+            "type": "catalog",
+            "catalog": null,
+            "name": "N-BK7"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": null,
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 16,
+          "label": "",
+          "shape": {
+            "type": "lens_array",
+            "pitch_x": 2.0,
+            "pitch_y": 1.0,
+            "curvature_x": -0.05,
+            "curvature_y": -0.05
+          },
+          "thickness": 4.0,
+          "material": {
+            "type": "air"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": null,
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 17,
           "label": "",
           "shape": {
             "type": "plane"
@@ -41807,6 +44783,68 @@
           "id": 15,
           "label": "",
           "shape": {
+            "type": "lens_array",
+            "pitch_x": 1.5,
+            "pitch_y": 0.0,
+            "curvature_x": 0.02,
+            "curvature_y": 0.0
+          },
+          "thickness": 4.0,
+          "material": {
+            "type": "catalog",
+            "catalog": null,
+            "name": "N-BK7"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": null,
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 16,
+          "label": "",
+          "shape": {
+            "type": "lens_array",
+            "pitch_x": 2.0,
+            "pitch_y": 1.0,
+            "curvature_x": -0.05,
+            "curvature_y": -0.05
+          },
+          "thickness": 4.0,
+          "material": {
+            "type": "air"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": null,
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 17,
+          "label": "",
+          "shape": {
             "type": "plane"
           },
           "thickness": 0.0,
@@ -42450,6 +45488,68 @@
         },
         {
           "id": 15,
+          "label": "",
+          "shape": {
+            "type": "lens_array",
+            "pitch_x": 1.5,
+            "pitch_y": 0.0,
+            "curvature_x": 0.02,
+            "curvature_y": 0.0
+          },
+          "thickness": 4.0,
+          "material": {
+            "type": "catalog",
+            "catalog": null,
+            "name": "N-BK7"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": null,
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 16,
+          "label": "",
+          "shape": {
+            "type": "lens_array",
+            "pitch_x": 2.0,
+            "pitch_y": 1.0,
+            "curvature_x": -0.05,
+            "curvature_y": -0.05
+          },
+          "thickness": 4.0,
+          "material": {
+            "type": "air"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": null,
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 17,
           "label": "",
           "shape": {
             "type": "plane"
@@ -53964,6 +57064,2393 @@
       "configurations": []
     },
     "error": "invalid model: [invalid_diffractive_base] surfaces[2].shape.base: expected plane, conic or even_asphere"
+  },
+  {
+    "name": "cylindrical lens array",
+    "system": {
+      "name": "cylindrical lens array",
+      "notes": "Classic three-element anastigmat, EFL ≈ 47.1 mm, F/4.7, image at the paraxial focus.",
+      "aperture": {
+        "type": "entrance_pupil_diameter",
+        "value": 10.0
+      },
+      "fields": {
+        "kind": "object_angle",
+        "fields": [
+          {
+            "x": 0.0,
+            "y": 0.0,
+            "weight": 1.0,
+            "vignetting": {
+              "vdx": 0.0,
+              "vdy": 0.0,
+              "vcx": 0.0,
+              "vcy": 0.0
+            }
+          },
+          {
+            "x": 0.0,
+            "y": 14.0,
+            "weight": 1.0,
+            "vignetting": {
+              "vdx": 0.0,
+              "vdy": 0.0,
+              "vcx": 0.0,
+              "vcy": 0.0
+            }
+          },
+          {
+            "x": 0.0,
+            "y": 20.0,
+            "weight": 1.0,
+            "vignetting": {
+              "vdx": 0.0,
+              "vdy": 0.0,
+              "vcx": 0.0,
+              "vcy": 0.0
+            }
+          }
+        ]
+      },
+      "wavelengths": {
+        "wavelengths": [
+          {
+            "um": 0.4861327,
+            "weight": 1.0
+          },
+          {
+            "um": 0.5875618,
+            "weight": 1.0
+          },
+          {
+            "um": 0.6562725,
+            "weight": 1.0
+          }
+        ],
+        "primary": 1
+      },
+      "surfaces": [
+        {
+          "id": 0,
+          "label": "",
+          "shape": {
+            "type": "plane"
+          },
+          "thickness": "inf",
+          "material": {
+            "type": "air"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": null,
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 1,
+          "label": "",
+          "shape": {
+            "type": "conic",
+            "curvature": 0.045426484276303865,
+            "conic": 0.0
+          },
+          "thickness": 3.25896,
+          "material": {
+            "type": "catalog",
+            "catalog": null,
+            "name": "N-SK16"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": "AR",
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 2,
+          "label": "",
+          "shape": {
+            "type": "lens_array",
+            "pitch_x": 2.0,
+            "pitch_y": 0.0,
+            "curvature_x": 0.02,
+            "curvature_y": 0.0
+          },
+          "thickness": 6.00755,
+          "material": {
+            "type": "air"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": "AR",
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 3,
+          "label": "",
+          "shape": {
+            "type": "conic",
+            "curvature": -0.04501811528959253,
+            "conic": 0.0
+          },
+          "thickness": 0.99997,
+          "material": {
+            "type": "catalog",
+            "catalog": null,
+            "name": "F2"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": "AR",
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 4,
+          "label": "",
+          "shape": {
+            "type": "conic",
+            "curvature": 0.04928069891858434,
+            "conic": 0.0
+          },
+          "thickness": 4.75041,
+          "material": {
+            "type": "air"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": "AR",
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 5,
+          "label": "STOP",
+          "shape": {
+            "type": "plane"
+          },
+          "thickness": 2.0,
+          "material": {
+            "type": "air"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": null,
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 6,
+          "label": "",
+          "shape": {
+            "type": "conic",
+            "curvature": 0.012549633801685667,
+            "conic": 0.0
+          },
+          "thickness": 2.95208,
+          "material": {
+            "type": "catalog",
+            "catalog": null,
+            "name": "N-SK16"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": "AR",
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 7,
+          "label": "",
+          "shape": {
+            "type": "conic",
+            "curvature": -0.05436162330330578,
+            "conic": 0.0
+          },
+          "thickness": 41.36144,
+          "material": {
+            "type": "air"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": "AR",
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 8,
+          "label": "",
+          "shape": {
+            "type": "plane"
+          },
+          "thickness": 0.0,
+          "material": {
+            "type": "air"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": null,
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        }
+      ],
+      "stop": 5,
+      "ray_aiming": {
+        "mode": "off"
+      },
+      "environment": {
+        "temperature_c": 20.0,
+        "pressure_atm": 1.0
+      },
+      "coatings": {
+        "AR": {
+          "type": "ideal",
+          "reflectance": 0.005,
+          "transmittance": 0.995
+        }
+      },
+      "mechanics": [],
+      "sensor": null,
+      "configurations": []
+    },
+    "error": null
+  },
+  {
+    "name": "spherical lens array",
+    "system": {
+      "name": "spherical lens array",
+      "notes": "Classic three-element anastigmat, EFL ≈ 47.1 mm, F/4.7, image at the paraxial focus.",
+      "aperture": {
+        "type": "entrance_pupil_diameter",
+        "value": 10.0
+      },
+      "fields": {
+        "kind": "object_angle",
+        "fields": [
+          {
+            "x": 0.0,
+            "y": 0.0,
+            "weight": 1.0,
+            "vignetting": {
+              "vdx": 0.0,
+              "vdy": 0.0,
+              "vcx": 0.0,
+              "vcy": 0.0
+            }
+          },
+          {
+            "x": 0.0,
+            "y": 14.0,
+            "weight": 1.0,
+            "vignetting": {
+              "vdx": 0.0,
+              "vdy": 0.0,
+              "vcx": 0.0,
+              "vcy": 0.0
+            }
+          },
+          {
+            "x": 0.0,
+            "y": 20.0,
+            "weight": 1.0,
+            "vignetting": {
+              "vdx": 0.0,
+              "vdy": 0.0,
+              "vcx": 0.0,
+              "vcy": 0.0
+            }
+          }
+        ]
+      },
+      "wavelengths": {
+        "wavelengths": [
+          {
+            "um": 0.4861327,
+            "weight": 1.0
+          },
+          {
+            "um": 0.5875618,
+            "weight": 1.0
+          },
+          {
+            "um": 0.6562725,
+            "weight": 1.0
+          }
+        ],
+        "primary": 1
+      },
+      "surfaces": [
+        {
+          "id": 0,
+          "label": "",
+          "shape": {
+            "type": "plane"
+          },
+          "thickness": "inf",
+          "material": {
+            "type": "air"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": null,
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 1,
+          "label": "",
+          "shape": {
+            "type": "conic",
+            "curvature": 0.045426484276303865,
+            "conic": 0.0
+          },
+          "thickness": 3.25896,
+          "material": {
+            "type": "catalog",
+            "catalog": null,
+            "name": "N-SK16"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": "AR",
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 2,
+          "label": "",
+          "shape": {
+            "type": "lens_array",
+            "pitch_x": 1.0,
+            "pitch_y": 1.0,
+            "curvature_x": 0.5,
+            "curvature_y": 0.5
+          },
+          "thickness": 6.00755,
+          "material": {
+            "type": "air"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": "AR",
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 3,
+          "label": "",
+          "shape": {
+            "type": "conic",
+            "curvature": -0.04501811528959253,
+            "conic": 0.0
+          },
+          "thickness": 0.99997,
+          "material": {
+            "type": "catalog",
+            "catalog": null,
+            "name": "F2"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": "AR",
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 4,
+          "label": "",
+          "shape": {
+            "type": "conic",
+            "curvature": 0.04928069891858434,
+            "conic": 0.0
+          },
+          "thickness": 4.75041,
+          "material": {
+            "type": "air"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": "AR",
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 5,
+          "label": "STOP",
+          "shape": {
+            "type": "plane"
+          },
+          "thickness": 2.0,
+          "material": {
+            "type": "air"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": null,
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 6,
+          "label": "",
+          "shape": {
+            "type": "conic",
+            "curvature": 0.012549633801685667,
+            "conic": 0.0
+          },
+          "thickness": 2.95208,
+          "material": {
+            "type": "catalog",
+            "catalog": null,
+            "name": "N-SK16"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": "AR",
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 7,
+          "label": "",
+          "shape": {
+            "type": "conic",
+            "curvature": -0.05436162330330578,
+            "conic": 0.0
+          },
+          "thickness": 41.36144,
+          "material": {
+            "type": "air"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": "AR",
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 8,
+          "label": "",
+          "shape": {
+            "type": "plane"
+          },
+          "thickness": 0.0,
+          "material": {
+            "type": "air"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": null,
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        }
+      ],
+      "stop": 5,
+      "ray_aiming": {
+        "mode": "off"
+      },
+      "environment": {
+        "temperature_c": 20.0,
+        "pressure_atm": 1.0
+      },
+      "coatings": {
+        "AR": {
+          "type": "ideal",
+          "reflectance": 0.005,
+          "transmittance": 0.995
+        }
+      },
+      "mechanics": [],
+      "sensor": null,
+      "configurations": []
+    },
+    "error": null
+  },
+  {
+    "name": "lens array with a negative pitch",
+    "system": {
+      "name": "lens array with a negative pitch",
+      "notes": "Classic three-element anastigmat, EFL ≈ 47.1 mm, F/4.7, image at the paraxial focus.",
+      "aperture": {
+        "type": "entrance_pupil_diameter",
+        "value": 10.0
+      },
+      "fields": {
+        "kind": "object_angle",
+        "fields": [
+          {
+            "x": 0.0,
+            "y": 0.0,
+            "weight": 1.0,
+            "vignetting": {
+              "vdx": 0.0,
+              "vdy": 0.0,
+              "vcx": 0.0,
+              "vcy": 0.0
+            }
+          },
+          {
+            "x": 0.0,
+            "y": 14.0,
+            "weight": 1.0,
+            "vignetting": {
+              "vdx": 0.0,
+              "vdy": 0.0,
+              "vcx": 0.0,
+              "vcy": 0.0
+            }
+          },
+          {
+            "x": 0.0,
+            "y": 20.0,
+            "weight": 1.0,
+            "vignetting": {
+              "vdx": 0.0,
+              "vdy": 0.0,
+              "vcx": 0.0,
+              "vcy": 0.0
+            }
+          }
+        ]
+      },
+      "wavelengths": {
+        "wavelengths": [
+          {
+            "um": 0.4861327,
+            "weight": 1.0
+          },
+          {
+            "um": 0.5875618,
+            "weight": 1.0
+          },
+          {
+            "um": 0.6562725,
+            "weight": 1.0
+          }
+        ],
+        "primary": 1
+      },
+      "surfaces": [
+        {
+          "id": 0,
+          "label": "",
+          "shape": {
+            "type": "plane"
+          },
+          "thickness": "inf",
+          "material": {
+            "type": "air"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": null,
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 1,
+          "label": "",
+          "shape": {
+            "type": "conic",
+            "curvature": 0.045426484276303865,
+            "conic": 0.0
+          },
+          "thickness": 3.25896,
+          "material": {
+            "type": "catalog",
+            "catalog": null,
+            "name": "N-SK16"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": "AR",
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 2,
+          "label": "",
+          "shape": {
+            "type": "lens_array",
+            "pitch_x": -1.0,
+            "pitch_y": 0.0,
+            "curvature_x": 0.02,
+            "curvature_y": 0.0
+          },
+          "thickness": 6.00755,
+          "material": {
+            "type": "air"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": "AR",
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 3,
+          "label": "",
+          "shape": {
+            "type": "conic",
+            "curvature": -0.04501811528959253,
+            "conic": 0.0
+          },
+          "thickness": 0.99997,
+          "material": {
+            "type": "catalog",
+            "catalog": null,
+            "name": "F2"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": "AR",
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 4,
+          "label": "",
+          "shape": {
+            "type": "conic",
+            "curvature": 0.04928069891858434,
+            "conic": 0.0
+          },
+          "thickness": 4.75041,
+          "material": {
+            "type": "air"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": "AR",
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 5,
+          "label": "STOP",
+          "shape": {
+            "type": "plane"
+          },
+          "thickness": 2.0,
+          "material": {
+            "type": "air"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": null,
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 6,
+          "label": "",
+          "shape": {
+            "type": "conic",
+            "curvature": 0.012549633801685667,
+            "conic": 0.0
+          },
+          "thickness": 2.95208,
+          "material": {
+            "type": "catalog",
+            "catalog": null,
+            "name": "N-SK16"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": "AR",
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 7,
+          "label": "",
+          "shape": {
+            "type": "conic",
+            "curvature": -0.05436162330330578,
+            "conic": 0.0
+          },
+          "thickness": 41.36144,
+          "material": {
+            "type": "air"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": "AR",
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 8,
+          "label": "",
+          "shape": {
+            "type": "plane"
+          },
+          "thickness": 0.0,
+          "material": {
+            "type": "air"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": null,
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        }
+      ],
+      "stop": 5,
+      "ray_aiming": {
+        "mode": "off"
+      },
+      "environment": {
+        "temperature_c": 20.0,
+        "pressure_atm": 1.0
+      },
+      "coatings": {
+        "AR": {
+          "type": "ideal",
+          "reflectance": 0.005,
+          "transmittance": 0.995
+        }
+      },
+      "mechanics": [],
+      "sensor": null,
+      "configurations": []
+    },
+    "error": "invalid model: [invalid_lens_array] surfaces[2].shape.pitch_x: must be ≥ 0 (got -1)"
+  },
+  {
+    "name": "lens array without a pitch",
+    "system": {
+      "name": "lens array without a pitch",
+      "notes": "Classic three-element anastigmat, EFL ≈ 47.1 mm, F/4.7, image at the paraxial focus.",
+      "aperture": {
+        "type": "entrance_pupil_diameter",
+        "value": 10.0
+      },
+      "fields": {
+        "kind": "object_angle",
+        "fields": [
+          {
+            "x": 0.0,
+            "y": 0.0,
+            "weight": 1.0,
+            "vignetting": {
+              "vdx": 0.0,
+              "vdy": 0.0,
+              "vcx": 0.0,
+              "vcy": 0.0
+            }
+          },
+          {
+            "x": 0.0,
+            "y": 14.0,
+            "weight": 1.0,
+            "vignetting": {
+              "vdx": 0.0,
+              "vdy": 0.0,
+              "vcx": 0.0,
+              "vcy": 0.0
+            }
+          },
+          {
+            "x": 0.0,
+            "y": 20.0,
+            "weight": 1.0,
+            "vignetting": {
+              "vdx": 0.0,
+              "vdy": 0.0,
+              "vcx": 0.0,
+              "vcy": 0.0
+            }
+          }
+        ]
+      },
+      "wavelengths": {
+        "wavelengths": [
+          {
+            "um": 0.4861327,
+            "weight": 1.0
+          },
+          {
+            "um": 0.5875618,
+            "weight": 1.0
+          },
+          {
+            "um": 0.6562725,
+            "weight": 1.0
+          }
+        ],
+        "primary": 1
+      },
+      "surfaces": [
+        {
+          "id": 0,
+          "label": "",
+          "shape": {
+            "type": "plane"
+          },
+          "thickness": "inf",
+          "material": {
+            "type": "air"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": null,
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 1,
+          "label": "",
+          "shape": {
+            "type": "conic",
+            "curvature": 0.045426484276303865,
+            "conic": 0.0
+          },
+          "thickness": 3.25896,
+          "material": {
+            "type": "catalog",
+            "catalog": null,
+            "name": "N-SK16"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": "AR",
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 2,
+          "label": "",
+          "shape": {
+            "type": "lens_array",
+            "pitch_x": 0.0,
+            "pitch_y": 0.0,
+            "curvature_x": 0.0,
+            "curvature_y": 0.0
+          },
+          "thickness": 6.00755,
+          "material": {
+            "type": "air"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": "AR",
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 3,
+          "label": "",
+          "shape": {
+            "type": "conic",
+            "curvature": -0.04501811528959253,
+            "conic": 0.0
+          },
+          "thickness": 0.99997,
+          "material": {
+            "type": "catalog",
+            "catalog": null,
+            "name": "F2"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": "AR",
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 4,
+          "label": "",
+          "shape": {
+            "type": "conic",
+            "curvature": 0.04928069891858434,
+            "conic": 0.0
+          },
+          "thickness": 4.75041,
+          "material": {
+            "type": "air"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": "AR",
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 5,
+          "label": "STOP",
+          "shape": {
+            "type": "plane"
+          },
+          "thickness": 2.0,
+          "material": {
+            "type": "air"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": null,
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 6,
+          "label": "",
+          "shape": {
+            "type": "conic",
+            "curvature": 0.012549633801685667,
+            "conic": 0.0
+          },
+          "thickness": 2.95208,
+          "material": {
+            "type": "catalog",
+            "catalog": null,
+            "name": "N-SK16"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": "AR",
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 7,
+          "label": "",
+          "shape": {
+            "type": "conic",
+            "curvature": -0.05436162330330578,
+            "conic": 0.0
+          },
+          "thickness": 41.36144,
+          "material": {
+            "type": "air"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": "AR",
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 8,
+          "label": "",
+          "shape": {
+            "type": "plane"
+          },
+          "thickness": 0.0,
+          "material": {
+            "type": "air"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": null,
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        }
+      ],
+      "stop": 5,
+      "ray_aiming": {
+        "mode": "off"
+      },
+      "environment": {
+        "temperature_c": 20.0,
+        "pressure_atm": 1.0
+      },
+      "coatings": {
+        "AR": {
+          "type": "ideal",
+          "reflectance": 0.005,
+          "transmittance": 0.995
+        }
+      },
+      "mechanics": [],
+      "sensor": null,
+      "configurations": []
+    },
+    "error": "invalid model: [invalid_lens_array] surfaces[2].shape.pitch_x: a lens array needs a pitch in x or y"
+  },
+  {
+    "name": "lens array curved along an unsegmented axis",
+    "system": {
+      "name": "lens array curved along an unsegmented axis",
+      "notes": "Classic three-element anastigmat, EFL ≈ 47.1 mm, F/4.7, image at the paraxial focus.",
+      "aperture": {
+        "type": "entrance_pupil_diameter",
+        "value": 10.0
+      },
+      "fields": {
+        "kind": "object_angle",
+        "fields": [
+          {
+            "x": 0.0,
+            "y": 0.0,
+            "weight": 1.0,
+            "vignetting": {
+              "vdx": 0.0,
+              "vdy": 0.0,
+              "vcx": 0.0,
+              "vcy": 0.0
+            }
+          },
+          {
+            "x": 0.0,
+            "y": 14.0,
+            "weight": 1.0,
+            "vignetting": {
+              "vdx": 0.0,
+              "vdy": 0.0,
+              "vcx": 0.0,
+              "vcy": 0.0
+            }
+          },
+          {
+            "x": 0.0,
+            "y": 20.0,
+            "weight": 1.0,
+            "vignetting": {
+              "vdx": 0.0,
+              "vdy": 0.0,
+              "vcx": 0.0,
+              "vcy": 0.0
+            }
+          }
+        ]
+      },
+      "wavelengths": {
+        "wavelengths": [
+          {
+            "um": 0.4861327,
+            "weight": 1.0
+          },
+          {
+            "um": 0.5875618,
+            "weight": 1.0
+          },
+          {
+            "um": 0.6562725,
+            "weight": 1.0
+          }
+        ],
+        "primary": 1
+      },
+      "surfaces": [
+        {
+          "id": 0,
+          "label": "",
+          "shape": {
+            "type": "plane"
+          },
+          "thickness": "inf",
+          "material": {
+            "type": "air"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": null,
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 1,
+          "label": "",
+          "shape": {
+            "type": "conic",
+            "curvature": 0.045426484276303865,
+            "conic": 0.0
+          },
+          "thickness": 3.25896,
+          "material": {
+            "type": "catalog",
+            "catalog": null,
+            "name": "N-SK16"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": "AR",
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 2,
+          "label": "",
+          "shape": {
+            "type": "lens_array",
+            "pitch_x": 2.0,
+            "pitch_y": 0.0,
+            "curvature_x": 0.02,
+            "curvature_y": 0.01
+          },
+          "thickness": 6.00755,
+          "material": {
+            "type": "air"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": "AR",
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 3,
+          "label": "",
+          "shape": {
+            "type": "conic",
+            "curvature": -0.04501811528959253,
+            "conic": 0.0
+          },
+          "thickness": 0.99997,
+          "material": {
+            "type": "catalog",
+            "catalog": null,
+            "name": "F2"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": "AR",
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 4,
+          "label": "",
+          "shape": {
+            "type": "conic",
+            "curvature": 0.04928069891858434,
+            "conic": 0.0
+          },
+          "thickness": 4.75041,
+          "material": {
+            "type": "air"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": "AR",
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 5,
+          "label": "STOP",
+          "shape": {
+            "type": "plane"
+          },
+          "thickness": 2.0,
+          "material": {
+            "type": "air"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": null,
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 6,
+          "label": "",
+          "shape": {
+            "type": "conic",
+            "curvature": 0.012549633801685667,
+            "conic": 0.0
+          },
+          "thickness": 2.95208,
+          "material": {
+            "type": "catalog",
+            "catalog": null,
+            "name": "N-SK16"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": "AR",
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 7,
+          "label": "",
+          "shape": {
+            "type": "conic",
+            "curvature": -0.05436162330330578,
+            "conic": 0.0
+          },
+          "thickness": 41.36144,
+          "material": {
+            "type": "air"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": "AR",
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 8,
+          "label": "",
+          "shape": {
+            "type": "plane"
+          },
+          "thickness": 0.0,
+          "material": {
+            "type": "air"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": null,
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        }
+      ],
+      "stop": 5,
+      "ray_aiming": {
+        "mode": "off"
+      },
+      "environment": {
+        "temperature_c": 20.0,
+        "pressure_atm": 1.0
+      },
+      "coatings": {
+        "AR": {
+          "type": "ideal",
+          "reflectance": 0.005,
+          "transmittance": 0.995
+        }
+      },
+      "mechanics": [],
+      "sensor": null,
+      "configurations": []
+    },
+    "error": "invalid model: [invalid_lens_array] surfaces[2].shape.pitch_y: an unsegmented axis (pitch 0) must be flat: set curvature_y to 0"
+  },
+  {
+    "name": "lens array of saddle lenslets",
+    "system": {
+      "name": "lens array of saddle lenslets",
+      "notes": "Classic three-element anastigmat, EFL ≈ 47.1 mm, F/4.7, image at the paraxial focus.",
+      "aperture": {
+        "type": "entrance_pupil_diameter",
+        "value": 10.0
+      },
+      "fields": {
+        "kind": "object_angle",
+        "fields": [
+          {
+            "x": 0.0,
+            "y": 0.0,
+            "weight": 1.0,
+            "vignetting": {
+              "vdx": 0.0,
+              "vdy": 0.0,
+              "vcx": 0.0,
+              "vcy": 0.0
+            }
+          },
+          {
+            "x": 0.0,
+            "y": 14.0,
+            "weight": 1.0,
+            "vignetting": {
+              "vdx": 0.0,
+              "vdy": 0.0,
+              "vcx": 0.0,
+              "vcy": 0.0
+            }
+          },
+          {
+            "x": 0.0,
+            "y": 20.0,
+            "weight": 1.0,
+            "vignetting": {
+              "vdx": 0.0,
+              "vdy": 0.0,
+              "vcx": 0.0,
+              "vcy": 0.0
+            }
+          }
+        ]
+      },
+      "wavelengths": {
+        "wavelengths": [
+          {
+            "um": 0.4861327,
+            "weight": 1.0
+          },
+          {
+            "um": 0.5875618,
+            "weight": 1.0
+          },
+          {
+            "um": 0.6562725,
+            "weight": 1.0
+          }
+        ],
+        "primary": 1
+      },
+      "surfaces": [
+        {
+          "id": 0,
+          "label": "",
+          "shape": {
+            "type": "plane"
+          },
+          "thickness": "inf",
+          "material": {
+            "type": "air"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": null,
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 1,
+          "label": "",
+          "shape": {
+            "type": "conic",
+            "curvature": 0.045426484276303865,
+            "conic": 0.0
+          },
+          "thickness": 3.25896,
+          "material": {
+            "type": "catalog",
+            "catalog": null,
+            "name": "N-SK16"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": "AR",
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 2,
+          "label": "",
+          "shape": {
+            "type": "lens_array",
+            "pitch_x": 1.0,
+            "pitch_y": 1.0,
+            "curvature_x": 0.1,
+            "curvature_y": -0.1
+          },
+          "thickness": 6.00755,
+          "material": {
+            "type": "air"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": "AR",
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 3,
+          "label": "",
+          "shape": {
+            "type": "conic",
+            "curvature": -0.04501811528959253,
+            "conic": 0.0
+          },
+          "thickness": 0.99997,
+          "material": {
+            "type": "catalog",
+            "catalog": null,
+            "name": "F2"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": "AR",
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 4,
+          "label": "",
+          "shape": {
+            "type": "conic",
+            "curvature": 0.04928069891858434,
+            "conic": 0.0
+          },
+          "thickness": 4.75041,
+          "material": {
+            "type": "air"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": "AR",
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 5,
+          "label": "STOP",
+          "shape": {
+            "type": "plane"
+          },
+          "thickness": 2.0,
+          "material": {
+            "type": "air"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": null,
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 6,
+          "label": "",
+          "shape": {
+            "type": "conic",
+            "curvature": 0.012549633801685667,
+            "conic": 0.0
+          },
+          "thickness": 2.95208,
+          "material": {
+            "type": "catalog",
+            "catalog": null,
+            "name": "N-SK16"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": "AR",
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 7,
+          "label": "",
+          "shape": {
+            "type": "conic",
+            "curvature": -0.05436162330330578,
+            "conic": 0.0
+          },
+          "thickness": 41.36144,
+          "material": {
+            "type": "air"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": "AR",
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 8,
+          "label": "",
+          "shape": {
+            "type": "plane"
+          },
+          "thickness": 0.0,
+          "material": {
+            "type": "air"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": null,
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        }
+      ],
+      "stop": 5,
+      "ray_aiming": {
+        "mode": "off"
+      },
+      "environment": {
+        "temperature_c": 20.0,
+        "pressure_atm": 1.0
+      },
+      "coatings": {
+        "AR": {
+          "type": "ideal",
+          "reflectance": 0.005,
+          "transmittance": 0.995
+        }
+      },
+      "mechanics": [],
+      "sensor": null,
+      "configurations": []
+    },
+    "error": "invalid model: [invalid_lens_array] surfaces[2].shape.curvature_y: lenslets must be convex or concave in both axes (saddle lenslets are not supported)"
+  },
+  {
+    "name": "lens array too curved for its pitch",
+    "system": {
+      "name": "lens array too curved for its pitch",
+      "notes": "Classic three-element anastigmat, EFL ≈ 47.1 mm, F/4.7, image at the paraxial focus.",
+      "aperture": {
+        "type": "entrance_pupil_diameter",
+        "value": 10.0
+      },
+      "fields": {
+        "kind": "object_angle",
+        "fields": [
+          {
+            "x": 0.0,
+            "y": 0.0,
+            "weight": 1.0,
+            "vignetting": {
+              "vdx": 0.0,
+              "vdy": 0.0,
+              "vcx": 0.0,
+              "vcy": 0.0
+            }
+          },
+          {
+            "x": 0.0,
+            "y": 14.0,
+            "weight": 1.0,
+            "vignetting": {
+              "vdx": 0.0,
+              "vdy": 0.0,
+              "vcx": 0.0,
+              "vcy": 0.0
+            }
+          },
+          {
+            "x": 0.0,
+            "y": 20.0,
+            "weight": 1.0,
+            "vignetting": {
+              "vdx": 0.0,
+              "vdy": 0.0,
+              "vcx": 0.0,
+              "vcy": 0.0
+            }
+          }
+        ]
+      },
+      "wavelengths": {
+        "wavelengths": [
+          {
+            "um": 0.4861327,
+            "weight": 1.0
+          },
+          {
+            "um": 0.5875618,
+            "weight": 1.0
+          },
+          {
+            "um": 0.6562725,
+            "weight": 1.0
+          }
+        ],
+        "primary": 1
+      },
+      "surfaces": [
+        {
+          "id": 0,
+          "label": "",
+          "shape": {
+            "type": "plane"
+          },
+          "thickness": "inf",
+          "material": {
+            "type": "air"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": null,
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 1,
+          "label": "",
+          "shape": {
+            "type": "conic",
+            "curvature": 0.045426484276303865,
+            "conic": 0.0
+          },
+          "thickness": 3.25896,
+          "material": {
+            "type": "catalog",
+            "catalog": null,
+            "name": "N-SK16"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": "AR",
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 2,
+          "label": "",
+          "shape": {
+            "type": "lens_array",
+            "pitch_x": 2.0,
+            "pitch_y": 2.0,
+            "curvature_x": 0.8,
+            "curvature_y": 0.8
+          },
+          "thickness": 6.00755,
+          "material": {
+            "type": "air"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": "AR",
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 3,
+          "label": "",
+          "shape": {
+            "type": "conic",
+            "curvature": -0.04501811528959253,
+            "conic": 0.0
+          },
+          "thickness": 0.99997,
+          "material": {
+            "type": "catalog",
+            "catalog": null,
+            "name": "F2"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": "AR",
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 4,
+          "label": "",
+          "shape": {
+            "type": "conic",
+            "curvature": 0.04928069891858434,
+            "conic": 0.0
+          },
+          "thickness": 4.75041,
+          "material": {
+            "type": "air"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": "AR",
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 5,
+          "label": "STOP",
+          "shape": {
+            "type": "plane"
+          },
+          "thickness": 2.0,
+          "material": {
+            "type": "air"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": null,
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 6,
+          "label": "",
+          "shape": {
+            "type": "conic",
+            "curvature": 0.012549633801685667,
+            "conic": 0.0
+          },
+          "thickness": 2.95208,
+          "material": {
+            "type": "catalog",
+            "catalog": null,
+            "name": "N-SK16"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": "AR",
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 7,
+          "label": "",
+          "shape": {
+            "type": "conic",
+            "curvature": -0.05436162330330578,
+            "conic": 0.0
+          },
+          "thickness": 41.36144,
+          "material": {
+            "type": "air"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": "AR",
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 8,
+          "label": "",
+          "shape": {
+            "type": "plane"
+          },
+          "thickness": 0.0,
+          "material": {
+            "type": "air"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": null,
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        }
+      ],
+      "stop": 5,
+      "ray_aiming": {
+        "mode": "off"
+      },
+      "environment": {
+        "temperature_c": 20.0,
+        "pressure_atm": 1.0
+      },
+      "coatings": {
+        "AR": {
+          "type": "ideal",
+          "reflectance": 0.005,
+          "transmittance": 0.995
+        }
+      },
+      "mechanics": [],
+      "sensor": null,
+      "configurations": []
+    },
+    "error": "invalid model: [invalid_lens_array] surfaces[2].shape.curvature_x: the lenslets are too strongly curved for their pitch: the sag is not real at the cell corner"
   },
   {
     "name": "model glass index above 1",
