@@ -17,6 +17,7 @@ import { seriesColor, useDark, wavelengthColor } from '@/lib/theme'
 import { sig } from '@/model/format'
 import { NumberInput } from '../SettingsForm'
 import { FormRow, NumberRow, Section, TextInput } from './Form'
+import { LaserBeamSection } from './LaserBeamSection'
 
 const PRESET_KEYS: Record<string, string> = {
   'F, d, C (visible)': 'fdc',
@@ -279,6 +280,8 @@ export function SystemPage() {
           ))}
         </div>
       </Section>
+
+      <LaserBeamSection />
 
       <Section title={t('inspector.system.environment')}>
         <NumberRow

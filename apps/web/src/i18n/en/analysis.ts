@@ -43,6 +43,8 @@ export const analysis = {
     glass_map: 'Glass Map',
     image_simulation: 'Image Simulation',
     glass_substitution: 'Glass Substitution',
+    beam_profile: 'Beam Profile',
+    beam_caustic: 'Beam Caustic',
   },
   shortTitles: {
     first_order: 'First Order',
@@ -79,6 +81,7 @@ export const analysis = {
     stray: 'Stray Light',
     optimization: 'Design',
     diagnostic: 'Diagnostics',
+    beam: 'Laser Beam',
   },
   surfaceTypes: {
     plane: 'Plane',

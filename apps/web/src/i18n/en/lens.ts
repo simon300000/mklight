@@ -188,6 +188,7 @@ export const lens = {
     removeRow: 'Remove row {n}',
     defaults: 'Defaults',
     noSettings: 'This analysis has no settings.',
+    advanced: 'Advanced',
     spectrum: 'Spectrum',
     sensorLimit: 'Sensor CRA limit',
     sensorImageRadius: 'Image radius (mm)',

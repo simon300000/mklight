@@ -2,7 +2,7 @@ import { FolderOpen, History, Plus, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog'
-import { isSurfaceTypeSample, SAMPLES, type Sample } from '@/model/project'
+import { isBeamSample, isSurfaceTypeSample, SAMPLES, type Sample } from '@/model/project'
 import { discardRecovery, newDocument, openFromPicker, openSample, recover } from '@/state/files'
 import { useView } from '@/state/view'
 import { useWorkspace } from '@/state/workspace'
@@ -142,7 +142,8 @@ export function Welcome() {
   const t = useT()
   const open = useView((s) => s.welcomeOpen)
   const set = useView((s) => s.set)
-  const basic = SAMPLES.filter((s) => !isSurfaceTypeSample(s))
+  const basic = SAMPLES.filter((s) => !isSurfaceTypeSample(s) && !isBeamSample(s))
+  const beams = SAMPLES.filter(isBeamSample)
   const extended = SAMPLES.filter(isSurfaceTypeSample)
   return (
     <Dialog open={open} onOpenChange={(o) => set({ welcomeOpen: o })}>
@@ -170,6 +171,12 @@ export function Welcome() {
           <h3 className="mb-2 mt-5 text-[12px] font-semibold text-secondary">{t('app.welcome.surfaceTypes')}</h3>
           <div className="grid grid-cols-[repeat(auto-fill,minmax(212px,1fr))] gap-3">
             {extended.map((s) => (
+              <SampleCard key={s.id} sample={s} />
+            ))}
+          </div>
+          <h3 className="mb-2 mt-5 text-[12px] font-semibold text-secondary">{t('beam.source.title')}</h3>
+          <div className="grid grid-cols-[repeat(auto-fill,minmax(212px,1fr))] gap-3">
+            {beams.map((s) => (
               <SampleCard key={s.id} sample={s} />
             ))}
           </div>
