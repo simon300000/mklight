@@ -313,13 +313,16 @@ public struct BeamCausticData: Sendable {
     }
 
     /// The smallest width of an axis and where it is (the waist), if inside
-    /// the range rather than at one of its ends.
+    /// the range and clearly (10 %) narrower than at both ends: a dip of
+    /// sampling noise on a slowly growing beam is no waist.
     public func waist(_ w: BeamAxisMetrics.Width, axis: BeamAxis.Axis) -> (distanceMM: Double, width: Double)? {
         let v = points.compactMap { p -> (Double, Double)? in
             guard let m = (axis == .x ? p.x : p.y).value(w), m.isFinite else { return nil }
             return (p.distanceMM, m)
         }
-        guard let k = v.indices.min(by: { v[$0].1 < v[$1].1 }), k > 0, k < v.count - 1 else { return nil }
+        guard let k = v.indices.min(by: { v[$0].1 < v[$1].1 }), k > 0, k < v.count - 1,
+            let first = v.first, let last = v.last, v[k].1 < 0.9 * min(first.1, last.1)
+        else { return nil }
         return v[k]
     }
 }

@@ -4059,6 +4059,16 @@
         }
       }
     },
+    "Bins" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "像素数"
+          }
+        }
+      }
+    },
     "Blackbody" : {
       "localizations" : {
         "zh-Hans" : {
@@ -7356,6 +7366,16 @@
         }
       }
     },
+    "Distance" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "距离"
+          }
+        }
+      }
+    },
     "Distance (%@)" : {
       "localizations" : {
         "zh-Hans" : {
@@ -7912,6 +7932,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "包围能量"
+          }
+        }
+      }
+    },
+    "End" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "终止"
           }
         }
       }
@@ -9926,6 +9956,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "网格畸变，最大 %@%"
+          }
+        }
+      }
+    },
+    "Half size" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "半尺寸"
           }
         }
       }
@@ -18191,6 +18231,16 @@
         }
       }
     },
+    "Start" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "起始"
+          }
+        }
+      }
+    },
     "Start a custom merit from the operands the default generates for this design" : {
       "localizations" : {
         "zh-Hans" : {
@@ -18237,6 +18287,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "状态 %lld"
+          }
+        }
+      }
+    },
+    "Steps" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "步数"
           }
         }
       }

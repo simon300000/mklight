@@ -108,5 +108,34 @@ import Testing
         #expect(c.curves(.fwhm).x.map(\.0) == [0, 25, 50] && c.curves(.fwhm).y.map(\.1) == [12, 50, 90])
         #expect(c.waist(.fwhm, axis: .x)?.distanceMM == 25_000)
         #expect(c.waist(.fwhm, axis: .y) == nil, "a waist at an end of the range is not one")
+        // A shallow dip (sampling noise) is not a waist either.
+        let flat: [JSONValue] = [0, 8_000, 50_000].enumerated().map { k, d in
+            .object(["distance_mm": .number(Double(d)), "x": Self.metrics([24, 23.8, 50][k]), "y": Self.metrics(12)])
+        }
+        let noisy = try #require(BeamCausticData(output: MapReaderTests.output("beam_caustic", json: .object(["points": .array(flat)]), buffers: [])))
+        #expect(noisy.waist(.fwhm, axis: .x) == nil)
+    }
+
+    /// Adding, changing and removing the beam are ordinary undoable edits;
+    /// undoing the addition leaves no `laser_beam` key behind.
+    @MainActor @Test func beamEditsUndo() throws {
+        let doc = DesignDocument(system: SampleSystems.cookeTriplet())
+        let undo = UndoManager()
+        undo.groupsByEvent = false
+        let plain = doc.system
+        undo.beginUndoGrouping()
+        doc.edit("Add Laser Beam Source", undoManager: undo) { $0.laserBeam = .default }
+        undo.endUndoGrouping()
+        undo.beginUndoGrouping()
+        doc.edit("Change Beam Width", undoManager: undo) { $0.laserBeam?[.x].widthMM = 20 }
+        undo.endUndoGrouping()
+        #expect(doc.system.laserBeam?.x.widthMM == 20)
+        undo.undo()
+        #expect(doc.system.laserBeam == .default)
+        undo.undo()
+        #expect(doc.system == plain)
+        #expect(!String(decoding: try MKLightJSON.encode(doc.system), as: UTF8.self).contains("laser_beam"))
+        undo.redo()
+        #expect(doc.system.laserBeam == .default)
     }
 }

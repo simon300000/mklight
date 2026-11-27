@@ -27,23 +27,32 @@ struct BeamProfileView: View {
     var body: some View {
         GeometryReader { geo in
             let wide = geo.size.width > 620
-            let sectionsHeight = min(max(geo.size.height * 0.3, 110), 170)
-            VStack(alignment: .leading, spacing: Space.m) {
-                if wide {
+            if wide {
+                // Map and metrics side by side, the sections below.
+                VStack(alignment: .leading, spacing: Space.m) {
                     HStack(alignment: .top, spacing: Space.l) {
                         mapWithBar
-                        BeamMetricsPanel(data: data).frame(width: 270)
+                        ScrollView { BeamMetricsPanel(data: data) }.frame(width: 270)
                     }
-                } else {
-                    mapWithBar
+                    sections.frame(height: min(max(geo.size.height * 0.3, 110), 170))
                 }
-                sections.frame(height: sectionsHeight)
-                if !wide {
-                    ScrollView { BeamMetricsPanel(data: data) }.frame(maxHeight: 220)
+                .padding(Space.m)
+            } else {
+                // A narrow pane scrolls: map, sections, metrics.
+                ScrollView {
+                    VStack(alignment: .leading, spacing: Space.m) {
+                        mapWithBar.frame(height: min(max((geo.size.width - 90) / aspect + 50, 160), 340))
+                        sections.frame(height: 150)
+                        BeamMetricsPanel(data: data)
+                    }
+                    .padding(Space.m)
                 }
             }
-            .padding(Space.m)
         }
+    }
+
+    private var aspect: CGFloat {
+        CGFloat((map.xRange.upperBound - map.xRange.lowerBound) / max(map.yRange.upperBound - map.yRange.lowerBound, 1e-9))
     }
 
     private var mapWithBar: some View {
@@ -203,15 +212,9 @@ struct BeamCausticView: View {
                 .labelsHidden()
                 .fixedSize()
                 .help(metric.help)
-                LegendItem(color: BeamAxisColor.x, label: "X")
-                LegendItem(color: BeamAxisColor.y, label: "Y")
-                Spacer()
-                ForEach(BeamAxis.Axis.allCases, id: \.self) { a in
-                    if let w = data.waist(metric, axis: a) {
-                        Text(String(localized: "\(a.rawValue.uppercased()) waist \(BeamFormat.number(w.width)) mm at \(BeamFormat.distance(w.distanceMM))", locale: NumberDisplay.locale))
-                            .font(.caption).foregroundStyle(.secondary)
-                    }
-                }
+                LegendItem(color: BeamAxisColor.x, label: "X").fixedSize()
+                LegendItem(color: BeamAxisColor.y, label: "Y").fixedSize()
+                Spacer(minLength: 0)
             }
             LineChart(
                 series: [
@@ -220,6 +223,15 @@ struct BeamCausticView: View {
                 ],
                 xLabel: String(localized: "Distance (\(unit))", locale: NumberDisplay.locale),
                 yLabel: String(localized: "\(metric.title) (mm)", locale: NumberDisplay.locale), zeroLine: true)
+            // The narrowest point of each axis inside the range, if any.
+            let waists = BeamAxis.Axis.allCases.compactMap { a in
+                data.waist(metric, axis: a).map {
+                    String(localized: "\(a.rawValue.uppercased()) waist \(BeamFormat.number($0.width)) mm at \(BeamFormat.distance($0.distanceMM))", locale: NumberDisplay.locale)
+                }
+            }
+            if !waists.isEmpty {
+                Text(waists.joined(separator: " · ")).font(.caption).foregroundStyle(.secondary).lineLimit(1).truncationMode(.tail)
+            }
         }
         .padding(Space.m)
     }
@@ -234,7 +246,7 @@ struct NoLaserBeamView: View {
 
     var body: some View {
         ContentUnavailableView {
-            Label("No Laser Beam Source", systemImage: "rays")
+            Label("No Laser Beam Source", systemImage: "light.beacon.max")
         } description: {
             Text("Beam analyses trace the design's laser beam. Add one to the system to see its profile.")
         } actions: {
