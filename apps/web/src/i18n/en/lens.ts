@@ -189,6 +189,7 @@ export const lens = {
     defaults: 'Defaults',
     noSettings: 'This analysis has no settings.',
     advanced: 'Advanced',
+    imageSurface: 'Image',
     spectrum: 'Spectrum',
     sensorLimit: 'Sensor CRA limit',
     sensorImageRadius: 'Image radius (mm)',

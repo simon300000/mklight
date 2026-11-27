@@ -3,6 +3,7 @@ import { useState, type ReactNode } from 'react'
 import type { AnalysisResult, Json, JsonObject } from '@/engine/types'
 import { engineText, t as tr, tMaybe, useT, engineEnum } from '@/i18n'
 import { Button } from '@/components/ui/button'
+import { Disclosure } from '@/components/ui/disclosure'
 import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { Select } from '@/components/ui/select'
@@ -325,7 +326,9 @@ function Control({ k, path, schema, value, ctx, onChange, nested }: { k: string;
       return (
         <Row label={label} help={help}>
           <Select aria-label={label} className="w-full" value={typeof value === 'number' ? String(value) : ''} onChange={(e) => onChange(e.target.value === '' ? null : Number(e.target.value))}>
-            {(nullable || typeof value !== 'number') && <option value="">{c.domain === 'wavelengths' ? t('lens.settings.primary') : t('lens.settings.auto')}</option>}
+            {(nullable || typeof value !== 'number') && (
+              <option value="">{c.domain === 'wavelengths' ? t('lens.settings.primary') : c.domain === 'surfaces' && /null = the image/.test(String(schema.description ?? '')) ? t('lens.settings.imageSurface') : t('lens.settings.auto')}</option>
+            )}
             {items.map((item, i) => (
               <option key={i} value={i}>
                 {item}
@@ -615,16 +618,22 @@ export function SettingsForm({
     if (c.kind === 'group' || c.kind === 'variants') return 3
     return 2
   }
-  const keys = Object.keys(props)
+  const all = Object.keys(props)
     .filter((k) => rank(k) < 9)
     .sort((a, b) => rank(a) - rank(b) || a.localeCompare(b))
+  const keys = all.filter((k) => !isAdvanced(name, k, props[k]))
+  const advanced = all.filter((k) => isAdvanced(name, k, props[k]))
+  const control = (k: string) => <Control key={k} k={k} path={k} schema={props[k]} value={eff[k]} ctx={ctx} onChange={(v) => onChange(withSetting(value, k, v, defaults))} />
   return (
     <div className="@container max-h-[45%] shrink-0 overflow-y-auto border-b border-separator bg-window/60 px-3 py-2" data-testid="settings-form">
       <div className="rounded-lg bg-content px-2.5 py-1.5 shadow-[0_0_0_0.5px_var(--separator)]">
-        {keys.length === 0 && <p className="py-1 text-secondary">{t('lens.settings.noSettings')}</p>}
-        {keys.map((k) => (
-          <Control key={k} k={k} path={k} schema={props[k]} value={eff[k]} ctx={ctx} onChange={(v) => onChange(withSetting(value, k, v, defaults))} />
-        ))}
+        {all.length === 0 && <p className="py-1 text-secondary">{t('lens.settings.noSettings')}</p>}
+        {keys.map(control)}
+        {advanced.length > 0 && (
+          <Disclosure label={t('lens.settings.advanced')} testId="settings-advanced">
+            {advanced.map(control)}
+          </Disclosure>
+        )}
       </div>
       <div className="mt-2 flex justify-end gap-2">
         <Button size="sm" onClick={() => onChange({})}>
@@ -637,6 +646,12 @@ export function SettingsForm({
     </div>
   )
 }
+
+/** Settings the engine marks `x-advanced`, and the beam analyses' ray
+ *  and pixel counts (their accuracy controls, which rarely need changing):
+ *  shown collapsed under "Advanced". */
+const ADVANCED: Record<string, string[]> = { beam_profile: ['rays', 'bins'], beam_caustic: ['rays'] }
+export const isAdvanced = (analysis: string, k: string, s: Schema | undefined) => s?.['x-advanced'] === true || !!ADVANCED[analysis]?.includes(k)
 
 /** The pane's own settings with `k` set; a removed spectrum is left out. */
 function withSetting(own: JsonObject, k: string, v: Json, defaults: JsonObject | null): JsonObject {
