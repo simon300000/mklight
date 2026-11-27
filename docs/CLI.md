@@ -73,7 +73,8 @@ capabilities, and the number of registered/available analyses.
 Creates a project from a built-in sample (`mklight_core::samples`:
 `singlet`, `achromat`, `cooke_triplet`, `double_gauss`, `newtonian`,
 `petzval_asphere`, `relay`, `hybrid_doe`, `anamorphic`, `biconic`, `toroid`,
-`q_con`, `q_bfs`, `odd_asphere`, `xy_freeform`, `zernike_sag`) or, without
+`q_con`, `q_bfs`, `odd_asphere`, `xy_freeform`, `zernike_sag`, and the laser
+beam samples `excimer_30m`, `excimer_relay`) or, without
 `--sample`, the minimal empty system.
 Saved atomically through the session (metadata stamped). Refuses to replace
 an existing file unless `--force`.

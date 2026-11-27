@@ -29,7 +29,7 @@ pub fn new(ctx: &Ctx, a: &NewArgs) -> CliResult<Report> {
     let system = match &a.sample {
         None => OpticalSystem::new_empty(),
         Some(name) => {
-            let all = samples::all();
+            let all = samples::catalog();
             let names: Vec<&str> = all.iter().map(|s| s.0).collect();
             all.iter()
                 .find(|s| s.0.eq_ignore_ascii_case(name))

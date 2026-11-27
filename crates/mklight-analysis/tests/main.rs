@@ -5,6 +5,7 @@
 mod common;
 
 mod aim_designs;
+mod beam;
 mod bench;
 mod curvature;
 mod extended;

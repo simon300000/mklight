@@ -197,7 +197,8 @@ impl LaserBeam {
     /// Average power (W) for the pulse energy and repetition rate; `None`
     /// when no rate is given.
     pub fn average_power_w(&self) -> Option<f64> {
-        (self.repetition_rate_hz > 0.0).then(|| self.pulse_energy_mj * 1e-3 * self.repetition_rate_hz)
+        (self.repetition_rate_hz > 0.0)
+            .then_some(self.pulse_energy_mj * 1e-3 * self.repetition_rate_hz)
     }
 }
 
@@ -315,7 +316,10 @@ mod tests {
             let want = 25.0 * gamma_fn(3.0 / order)
                 / (gamma_fn(1.0 / order) * std::f64::consts::LN_2.powf(2.0 / order));
             let got = s2 / n as f64;
-            assert!((got / want - 1.0).abs() < 0.01, "order {order}: {got} vs {want}");
+            assert!(
+                (got / want - 1.0).abs() < 0.01,
+                "order {order}: {got} vs {want}"
+            );
         }
     }
 
@@ -330,6 +334,9 @@ mod tests {
         // Flat top 24 × 12 mm at 500 mJ: 500/2.88 = 173.6 mJ/cm² over the
         // effective area, which for order 20 is 0.991 509² of W_x·W_y.
         let f = b.near_field_peak_fluence();
-        assert!((f - 500.0 / 2.88 / 0.991_509f64.powi(2)).abs() < 1e-3, "{f}");
+        assert!(
+            (f - 500.0 / 2.88 / 0.991_509f64.powi(2)).abs() < 1e-3,
+            "{f}"
+        );
     }
 }

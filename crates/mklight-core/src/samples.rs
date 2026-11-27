@@ -8,8 +8,8 @@
 //! in `mklight-trace` check this.
 
 use crate::model::{
-    ApertureSpec, Field, FieldKind, FieldSet, Interaction, MaterialRef, OpticalSystem, Placement,
-    Surface, SurfaceShape, WavelengthSet,
+    ApertureSpec, Field, FieldKind, FieldSet, Interaction, LaserBeam, MaterialRef, OpticalSystem,
+    Placement, SemiDiameter, Surface, SurfaceShape, Wavelength, WavelengthSet,
 };
 
 fn s(id: u64, label: &str, shape: SurfaceShape, thickness: f64, material: MaterialRef) -> Surface {
@@ -550,6 +550,134 @@ pub fn zernike_sag() -> OpticalSystem {
     )
 }
 
+/// The laser beam samples (`docs/LASER_BEAM.md`), with short identifiers.
+/// They are kept apart from [`all`], whose lens fixtures every solver's
+/// test suite sweeps.
+pub fn beams() -> Vec<(&'static str, OpticalSystem)> {
+    vec![
+        ("excimer_30m", excimer_free_propagation()),
+        ("excimer_relay", excimer_relay()),
+    ]
+}
+
+/// [`all`] followed by [`beams`]: every sample a front end offers by name.
+pub fn catalog() -> Vec<(&'static str, OpticalSystem)> {
+    let mut v = all();
+    v.extend(beams());
+    v
+}
+
+/// The KrF excimer wavelength, 248 nm, as the only wavelength.
+fn krf() -> WavelengthSet {
+    WavelengthSet {
+        wavelengths: vec![Wavelength {
+            um: 0.248,
+            weight: 1.0,
+        }],
+        primary: 0,
+    }
+}
+
+/// Field points at the near-field centre, the ends of its half-axes and
+/// its corner, for the default 24 × 12 mm beam.
+fn beam_fields() -> FieldSet {
+    FieldSet {
+        kind: FieldKind::ObjectHeight,
+        fields: vec![
+            Field::new(0.0, 0.0),
+            Field::new(0.0, 6.0),
+            Field::new(12.0, 0.0),
+            Field::new(12.0, 6.0),
+        ],
+    }
+}
+
+/// Excimer beam, 30 m free propagation.
+///
+/// Purpose: the beam analyses' free-space case. The default KrF beam
+/// (24 × 12 mm flat top, 1 × 3 mrad divergence, 500 mJ) leaves the laser
+/// at the object plane and reaches the image plane 30 m away, where it is
+/// about 24 + 30 = 54 mm by 12 + 90 = 102 mm (FWHM, roughly; the near
+/// field and the far field convolve). The stop at the image plane only
+/// gives the lens analyses an aperture: the object-space NA is the
+/// half-angle of the larger divergence.
+pub fn excimer_free_propagation() -> OpticalSystem {
+    let mut sys = system(
+        "Excimer beam, 30 m free propagation",
+        "KrF 248 nm, 24 x 12 mm flat-top near field, 1 x 3 mrad divergence, 500 mJ.",
+    );
+    sys.wavelengths = krf();
+    sys.aperture = ApertureSpec::ObjectSpaceNa { value: 0.0015 };
+    sys.fields = beam_fields();
+    sys.surfaces = vec![
+        s(0, "laser exit", SurfaceShape::Plane, 30_000.0, air()),
+        s(1, "STOP", SurfaceShape::Plane, 0.0, air()),
+        image(2),
+    ];
+    sys.stop = 1;
+    sys.laser_beam = Some(LaserBeam::default());
+    sys
+}
+
+/// Excimer beam delivery: a 4f relay imaging the near field at −0.5× onto
+/// a workpiece about 3 m from the laser.
+///
+/// Purpose: the beam analyses through optics (refraction, fixed
+/// apertures, an intermediate focus). Provenance: designed here with
+/// paraxial optics at 248 nm for two fused-silica plano-convex lenses of
+/// f₁ = 1000 mm (R = 508.55 mm, curved side to the laser) and f₂ = 500 mm
+/// (R = 254.28 mm, curved side to the workpiece), 8 mm thick: the near field
+/// 1000 mm before L1 is at its front focus, the lens separation makes the
+/// pair afocal (telecentric), and the workpiece is at the paraxial image,
+/// so the 24 × 12 mm near field is imaged as 12 × 6 mm (inverted) and the
+/// divergence doubles. The stop is at the common (Fourier) focus, where the
+/// far field forms a 1 × 3 mm spot of very high fluence. Clear apertures
+/// Ø50 and Ø40 mm.
+pub fn excimer_relay() -> OpticalSystem {
+    let mut sys = system(
+        "Excimer beam delivery, 4f relay",
+        "KrF 248 nm, fused-silica 4f relay f1 = 1000 mm, f2 = 500 mm, -0.5x image of the near field on the workpiece.",
+    );
+    sys.wavelengths = krf();
+    sys.aperture = ApertureSpec::ObjectSpaceNa { value: 0.0015 };
+    sys.fields = beam_fields();
+    let silica = || glass("FUSED_SILICA");
+    let fixed = |mut s: Surface, r: f64| {
+        s.semi_diameter = SemiDiameter::Fixed { value: r };
+        s
+    };
+    sys.surfaces = vec![
+        s(0, "laser exit", SurfaceShape::Plane, 1000.0, air()),
+        fixed(s(1, "L1 front", sph(508.55), 8.0, silica()), 25.0),
+        fixed(
+            s(2, "L1 rear", SurfaceShape::Plane, RELAY_L1_BFD, air()),
+            25.0,
+        ),
+        s(3, "STOP", SurfaceShape::Plane, RELAY_STOP_TO_L2, air()),
+        fixed(s(4, "L2 front", SurfaceShape::Plane, 8.0, silica()), 20.0),
+        fixed(
+            s(
+                5,
+                "L2 rear",
+                sph(-254.28),
+                EXCIMER_RELAY_IMAGE_DISTANCE,
+                air(),
+            ),
+            20.0,
+        ),
+        image(6),
+    ];
+    sys.stop = 3;
+    sys.laser_beam = Some(LaserBeam::default());
+    sys
+}
+/// L1's paraxial back focal distance at 248 nm, `f − t/n`.
+const RELAY_L1_BFD: f64 = 994.695_5;
+/// Makes L1–L2 afocal: the vertex gap 1489.401529 mm less the BFD.
+const RELAY_STOP_TO_L2: f64 = 1_489.401_529 - RELAY_L1_BFD;
+/// The paraxial image of the near field after L2 at 248 nm.
+pub const EXCIMER_RELAY_IMAGE_DISTANCE: f64 = 500.008_783;
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -557,7 +685,7 @@ mod tests {
     #[test]
     fn samples_validate_and_use_builtin_glasses() {
         let lib = crate::materials::MaterialLibrary::with_builtin();
-        for (name, sys) in all() {
+        for (name, sys) in catalog() {
             sys.validate().unwrap_or_else(|e| panic!("{name}: {e}"));
             for surf in &sys.surfaces {
                 if let MaterialRef::Catalog { name: g, .. } = &surf.material {

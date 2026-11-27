@@ -170,6 +170,27 @@ BFL, NA, DOE, AGF, GPU, CPU, FFT, RGB, PNG, sRGB, CRA.
 | pixel pitch | 像元间距 | |
 | chief ray angle (CRA) | 主光线角 (CRA) | |
 
+## Laser beams
+
+| English | 简体中文 | Note |
+|---|---|---|
+| laser beam (source) | 激光光束（源） | |
+| beam profile | 光束轮廓 | the analysis |
+| beam caustic | 光束焦散 | the analysis; in prose also 光斑尺寸随距离变化 |
+| near field, far field | 近场, 远场 | |
+| flat-top | 平顶 | |
+| super-Gaussian (order) | 超高斯（阶数） | |
+| Gaussian | 高斯 | |
+| divergence (full angle) | 发散角（全角） | |
+| pointing | 指向 | |
+| fluence | 能量密度 | mJ/cm² |
+| pulse energy, repetition rate, average power | 脉冲能量, 重复频率, 平均功率 | |
+| uniformity, plateau | 均匀度, 平台 | |
+| edge width (10–90 %) | 边缘宽度（10–90 %） | |
+| centroid | 质心 | |
+| 90 % energy width | 90 % 能量宽度 | |
+| Monte Carlo | 蒙特卡罗 | |
+
 ## Materials
 
 | English | 简体中文 | Note |

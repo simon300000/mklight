@@ -31,12 +31,12 @@ use crate::job::{PyAnalysisResult, PyJob};
 
 /// Look up a sample system by its identifier (see `mklight.samples()`).
 pub fn sample_system(name: &str) -> Result<OpticalSystem, String> {
-    samples::all()
+    samples::catalog()
         .into_iter()
         .find(|(n, _)| *n == name)
         .map(|(_, s)| s)
         .ok_or_else(|| {
-            let names: Vec<_> = samples::all().into_iter().map(|(n, _)| n).collect();
+            let names: Vec<_> = samples::catalog().into_iter().map(|(n, _)| n).collect();
             format!("unknown sample '{name}' (known: {})", names.join(", "))
         })
 }

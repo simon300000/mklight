@@ -12,6 +12,7 @@
 //! | `ghost` | `ghost_paths`, `ghost_irradiance` (`mklight-ghost`) |
 //! | `stray` | `stray_light` (`mklight-stray`, partitioned against the ghost solver) |
 //! | `radiometry` | `system_transmission`, `polarization_pupil_map` (`mklight-trace`) |
+//! | `beam` | `beam_profile`, `beam_caustic` (`mklight_analysis::beam`, laser beam source) |
 //! | `solves` | `solves` (dry run of `Session::apply_solves`) |
 //!
 //! Each analysis publishes a settings schema with defaults and a result
@@ -22,6 +23,7 @@
 //! against the schema, runs the analysis and stamps the result with a
 //! `RunInfo` naming the backend that actually computed it.
 
+pub mod beam;
 pub mod builtin;
 pub mod cost;
 pub mod extended;
@@ -102,7 +104,7 @@ pub struct AnalysisInfo {
     pub name: String,
     pub title: String,
     /// Grouping for menus: `model`, `materials`, `geometric`, `wave`,
-    /// `ghost`, `stray`, `radiometry`, `polarization`, `optimization`,
+    /// `ghost`, `stray`, `radiometry`, `polarization`, `beam`, `optimization`,
     /// `diagnostic`.
     pub category: String,
     pub description: String,
@@ -884,6 +886,7 @@ pub fn register_all(r: &mut AnalysisRegistry) {
     ghost::register_all(r);
     stray::register_all(r);
     radiometry::register_all(r);
+    beam::register_all(r);
     solves::register_all(r);
     optim::register_all(r);
     merit_evaluation::register_all(r);
