@@ -241,9 +241,16 @@ pub struct BeamProfile {
     /// independent batches).
     pub sigma_x: AxisMetrics,
     pub sigma_y: AxisMetrics,
-    /// Largest map pixel (mJ/cm²); biased upwards by sampling noise.
+    /// Peak fluence (mJ/cm²), from the rays ([`separable_peak`]).
     #[serde(with = "nf")]
     pub peak_fluence: f64,
+    /// Monte Carlo standard error of `peak_fluence`.
+    #[serde(with = "nf")]
+    pub peak_fluence_sigma: f64,
+    /// The largest map pixel (mJ/cm²): biased upwards by sampling noise,
+    /// by several per cent at the default sampling.
+    #[serde(with = "nf")]
+    pub max_pixel_fluence: f64,
     /// Mean fluence over the uniformity region (mJ/cm²).
     #[serde(with = "nf")]
     pub plateau_fluence: f64,
@@ -838,39 +845,48 @@ pub fn beam_profile(
     // Uniformity over the central 80 % of the FWHM.
     let ux = profile_widths(&profile_x, profiles.x_range[0], ph[0]).fwhm_center;
     let uy = profile_widths(&profile_y, profiles.y_range[0], ph[1]).fwhm_center;
-    let mut region = Vec::new();
+    // Pixels weighted by their overlap with the region rectangle.
+    let overlap = |lo: f64, c: f64, half: f64| (lo + pixel).min(c + half) - lo.max(c - half);
+    let mut region: Vec<(f64, f64)> = Vec::new();
     let mut noise = 0.0;
     if ux.is_finite() && uy.is_finite() {
         for j in 0..ny {
-            let y = map.y_range[0] + (j as f64 + 0.5) * pixel;
-            if (y - uy).abs() > 0.4 * my.fwhm {
+            let fy = overlap(map.y_range[0] + j as f64 * pixel, uy, 0.4 * my.fwhm) / pixel;
+            if fy <= 0.0 {
                 continue;
             }
             for i in 0..nx {
-                let x = map.x_range[0] + (i as f64 + 0.5) * pixel;
-                if (x - ux).abs() > 0.4 * mx.fwhm {
+                let fx = overlap(map.x_range[0] + i as f64 * pixel, ux, 0.4 * mx.fwhm) / pixel;
+                if fx <= 0.0 {
                     continue;
                 }
                 let k = j * nx + i;
-                region.push(fluence[k]);
-                noise += sum2[k] * to_fluence * to_fluence;
+                let f = fx.min(1.0) * fy.min(1.0);
+                region.push((fluence[k], f));
+                noise += f * sum2[k] * to_fluence * to_fluence;
             }
         }
     }
     let (uniformity, plateau) = if region.len() >= 2 {
-        let n = region.len() as f64;
-        let mean = region.iter().sum::<f64>() / n;
+        let sw: f64 = region.iter().map(|r| r.1).sum();
+        let mean = region.iter().map(|(v, f)| v * f).sum::<f64>() / sw;
+        // Extremes over the pixels at least half inside.
         let (lo, hi) = region
             .iter()
-            .fold((f64::INFINITY, f64::NEG_INFINITY), |(a, b), &v| {
+            .filter(|r| r.1 >= 0.5)
+            .fold((f64::INFINITY, f64::NEG_INFINITY), |(a, b), &(v, _)| {
                 (a.min(v), b.max(v))
             });
-        let var = region.iter().map(|v| (v - mean).powi(2)).sum::<f64>() / (n - 1.0);
+        let var = region
+            .iter()
+            .map(|(v, f)| f * (v - mean).powi(2))
+            .sum::<f64>()
+            / sw;
         (
             Uniformity {
                 peak_to_valley: (hi - lo) / mean,
                 rms: var.sqrt() / mean,
-                noise_rms: (noise / n).sqrt() / mean,
+                noise_rms: (noise / sw).sqrt() / mean,
                 pixels: region.len(),
             },
             mean,
@@ -886,7 +902,30 @@ pub fn beam_profile(
             f64::NAN,
         )
     };
-    let peak_fluence = fluence.iter().copied().fold(f64::NAN, f64::max);
+    let max_pixel_fluence = fluence.iter().copied().fold(f64::NAN, f64::max);
+    // Peak fluence: the whole sample, and each batch for the σ.
+    let half = [PEAK_WINDOW * mx.fwhm, PEAK_WINDOW * my.fwhm];
+    let peak_of = |x: &[f64], y: &[f64], e: &[f64], m: Option<[bool; 2]>| {
+        separable_peak(x, y, e, [ux, uy], half, &profiles, m)
+    };
+    let (peak_fluence, plateau_model) = peak_of(&px, &py, w, None);
+    let batch_peaks: Vec<f64> = (0..BATCHES)
+        .into_par_iter()
+        .map(|b| {
+            let (mut bx, mut by, mut bw) = (Vec::new(), Vec::new(), Vec::new());
+            for k in (0..px.len()).filter(|&k| rays.index[k] as usize % BATCHES == b) {
+                bx.push(px[k]);
+                by.push(py[k]);
+                bw.push(w[k] * BATCHES as f64);
+            }
+            peak_of(&bx, &by, &bw, Some(plateau_model)).0
+        })
+        .collect();
+    let peak_fluence_sigma = {
+        let m = batch_peaks.iter().sum::<f64>() / BATCHES as f64;
+        let var = batch_peaks.iter().map(|v| (v - m).powi(2)).sum::<f64>() / (BATCHES - 1) as f64;
+        (var / BATCHES as f64).sqrt()
+    };
     if rays.counts.arrived == 0 {
         warnings.push("no ray reaches the plane".into());
     }
@@ -906,6 +945,8 @@ pub fn beam_profile(
         sigma_x,
         sigma_y,
         peak_fluence,
+        peak_fluence_sigma,
+        max_pixel_fluence,
         plateau_fluence: plateau,
         uniformity,
         map,
@@ -916,6 +957,187 @@ pub fn beam_profile(
         profile_x,
         profile_y,
     })
+}
+
+/// |t| of a marginal profile's curvature up to which [`profile_peak`]
+/// takes its top as a plateau.
+const PLATEAU_T: f64 = 2.0;
+
+/// The peak of a marginal profile for [`separable_peak`], and whether it
+/// was taken as a plateau. Where the profile's top (the central 70 % of the
+/// span where a moving average stays above [`PEAK_FIT_LEVEL`] of its
+/// maximum, as in [`profile_widths`]) shows a curvature within
+/// [`PLATEAU_T`] standard errors of zero, the mean over it (a plateau: the
+/// lowest noise, and a bias of at most about that many standard errors of
+/// the curvature correction); otherwise the [`profile_widths`] peak (a
+/// quadratic over the central half of that span). `plateau` forces the
+/// choice (the batches of a run follow the full sample's).
+pub fn profile_peak(v: &[f64], lo: f64, h: f64, plateau: Option<bool>) -> (f64, bool) {
+    let n = v.len();
+    let quadratic = profile_widths(v, lo, h).peak;
+    let q_only = (quadratic, false);
+    if n < 8 || plateau == Some(false) {
+        return q_only;
+    }
+    let k = (n / 100).max(1);
+    let smooth: Vec<f64> = (0..n)
+        .map(|i| {
+            let (a, b) = (i.saturating_sub(k), (i + k).min(n - 1));
+            v[a..=b].iter().sum::<f64>() / (b - a + 1) as f64
+        })
+        .collect();
+    let smax = smooth.iter().copied().fold(0.0, f64::max);
+    let thr = PEAK_FIT_LEVEL * smax;
+    let (Some(a0), Some(b0)) = (
+        smooth.iter().position(|&y| y >= thr),
+        smooth.iter().rposition(|&y| y >= thr),
+    ) else {
+        return q_only;
+    };
+    let q = 3 * (b0 - a0) / 20;
+    let (a, b) = (a0 + q, b0 - q);
+    if b < a + 8 {
+        return q_only;
+    }
+    let cells = (b - a + 1) as f64;
+    let mean = v[a..=b].iter().sum::<f64>() / cells;
+    if plateau == Some(true) {
+        return (mean, true);
+    }
+    // Least squares y = c0 + c1 u + c2 u² over a…b; t of c2.
+    let c = 0.5 * (a + b) as f64;
+    let mut m = [[0.0f64; 3]; 3];
+    let mut r = [0.0f64; 3];
+    for (i, &y) in v.iter().enumerate().take(b + 1).skip(a) {
+        let p = [1.0, i as f64 - c, (i as f64 - c).powi(2)];
+        for u in 0..3 {
+            r[u] += p[u] * y;
+            for w in 0..3 {
+                m[u][w] += p[u] * p[w];
+            }
+        }
+    }
+    let Some(coef) = solve(m.iter().map(|row| row.to_vec()).collect(), r.to_vec()) else {
+        return q_only;
+    };
+    let rss: f64 = v[a..=b]
+        .iter()
+        .enumerate()
+        .map(|(j, y)| {
+            let u = (a + j) as f64 - c;
+            (y - coef[0] - coef[1] * u - coef[2] * u * u).powi(2)
+        })
+        .sum();
+    let s2 = rss / (cells - 3.0);
+    let mut e2 = vec![0.0; 3];
+    e2[2] = 1.0;
+    let d = solve(m.iter().map(|row| row.to_vec()).collect(), e2).map_or(f64::INFINITY, |x| x[2]);
+    let t = coef[2].abs() / (s2 * d).sqrt();
+    if t <= PLATEAU_T { (mean, true) } else { q_only }
+}
+
+/// Half-widths of the window of [`separable_peak`], × FWHM per axis.
+pub const PEAK_WINDOW: f64 = 0.35;
+
+/// Peak fluence (mJ/cm²) of the points `(x, y)` with energies `e` (mJ),
+/// from a rectangular window of half-widths `half` (mm) about `center` and
+/// the marginal profiles on the cells of `profiles`.
+///
+/// The largest pixel of a Monte Carlo map is biased upwards by counting
+/// noise (the maximum of many noisy values), and a local fit to the map is
+/// either noisy (a quadratic's constant) or biased (a window mean, by the
+/// curvature). This estimate uses every ray in the window and corrects the
+/// window mean with the marginal profiles, which hold every ray:
+///
+/// ```text
+/// F_peak = E_W / (Ex_W · Ey_W) · Px · Py
+/// ```
+///
+/// with `E_W` the energy in the window, `Ex_W` (`Ey_W`) the energy whose x
+/// (y) lies in the window's x (y) range, and `Px`, `Py` the peaks of the
+/// marginal profiles (energy per length, [`profile_peak`]). For a separable beam
+/// `F(x, y) = E·p(x)·q(y)` this is exact: `E_W = E·P_W·Q_W`, `Ex_W =
+/// E·P_W`, `Ey_W = E·Q_W`, `Px = E·max p`, `Py = E·max q`, so
+/// `F_peak = E·max p·max q`, whatever the profile and wherever the window.
+/// No map pixels enter, so there is no pixel-averaging bias either.
+///
+/// For a beam that is not separable (rotated, or aberrated non-separably)
+/// the window mean is still exact and only the correction from the window
+/// mean to the peak assumes separability; the window (0.35 × FWHM) keeps
+/// that correction small for flat tops. A hot spot is not the peak of a
+/// separable model; `max_pixel_fluence` and the map show it.
+pub fn separable_peak(
+    x: &[f64],
+    y: &[f64],
+    e: &[f64],
+    center: [f64; 2],
+    half: [f64; 2],
+    profiles: &Grid,
+    plateau: Option<[bool; 2]>,
+) -> (f64, [bool; 2]) {
+    if !(center[0].is_finite() && center[1].is_finite() && half[0] > 0.0 && half[1] > 0.0) {
+        return (f64::NAN, [false; 2]);
+    }
+    let inside = |v: f64, k: usize| (v - center[k]).abs() <= half[k];
+    let (mut ew, mut ex, mut ey) = (0.0, 0.0, 0.0);
+    for ((&xi, &yi), &ei) in x.iter().zip(y).zip(e) {
+        let (a, b) = (inside(xi, 0), inside(yi, 1));
+        if a {
+            ex += ei;
+        }
+        if b {
+            ey += ei;
+        }
+        if a && b {
+            ew += ei;
+        }
+    }
+    let h = profiles.pitch();
+    let pk = |p: &[f64], k: usize| {
+        let lo = if k == 0 {
+            profiles.x_range[0]
+        } else {
+            profiles.y_range[0]
+        };
+        profile_peak(
+            &histogram(p, e, lo, h[k], profiles.n[k]),
+            lo,
+            h[k],
+            plateau.map(|m| m[k]),
+        )
+    };
+    if !(ex > 0.0 && ey > 0.0) {
+        return (f64::NAN, [false; 2]);
+    }
+    let ((px, mx), (py, my)) = (pk(x, 0), pk(y, 1));
+    (ew / (ex * ey) * px * py * 100.0, [mx, my])
+}
+
+/// Solve `a·x = b` (Gaussian elimination with partial pivoting).
+fn solve(mut a: Vec<Vec<f64>>, mut b: Vec<f64>) -> Option<Vec<f64>> {
+    let n = b.len();
+    for c in 0..n {
+        let p = (c..n).max_by(|&i, &j| a[i][c].abs().total_cmp(&a[j][c].abs()))?;
+        if !(a[p][c].abs() > 1e-300) {
+            return None;
+        }
+        a.swap(c, p);
+        b.swap(c, p);
+        for r in c + 1..n {
+            let m = a[r][c] / a[c][c];
+            let pivot = a[c].clone();
+            for (x, q) in a[r].iter_mut().zip(pivot).skip(c) {
+                *x -= m * q;
+            }
+            b[r] -= m * b[c];
+        }
+    }
+    let mut x = vec![0.0; n];
+    for c in (0..n).rev() {
+        let s: f64 = (c + 1..n).map(|k| a[c][k] * x[k]).sum();
+        x[c] = (b[c] - s) / a[c][c];
+    }
+    Some(x)
 }
 
 /// Size metrics against distance after a surface (module docs).
