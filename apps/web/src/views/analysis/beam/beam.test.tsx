@@ -9,7 +9,7 @@ import { useDocument } from '@/state/document'
 import { LaserBeamSection } from '@/views/inspector/LaserBeamSection'
 import { SettingsForm, isAdvanced } from '@/views/SettingsForm'
 import { BeamMetricsTable } from './BeamProfile'
-import { distanceText, estimate, fluenceText, readBeamProfile, readCaustic } from './beam'
+import { distanceText, edgeText, estimate, fluenceText, readBeamProfile, readCaustic } from './beam'
 import { beamCaustic, beamProfile, system as beamSystem } from './fixtures'
 
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
@@ -162,5 +162,13 @@ describe('beam results', () => {
     expect(c.x[0]).toBeCloseTo(24)
     expect(distanceText(300)).toBe('300 mm')
     expect(distanceText(30000)).toBe('30 m')
+  })
+})
+
+describe('edge text', () => {
+  it('shows a resolution-limited edge as at most twice its cell', () => {
+    expect(edgeText({ value: 0.0012, sigma: null, resolution: 0.0011 })).toBe('≤ 0.0022')
+    expect(edgeText({ value: 0.0062, sigma: null, resolution: 0.0011 })).toBe('0.0062')
+    expect(edgeText({ value: 0.89, sigma: null })).toBe('0.890')
   })
 })

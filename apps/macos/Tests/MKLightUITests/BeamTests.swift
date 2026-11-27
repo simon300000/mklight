@@ -75,6 +75,21 @@ import Testing
         #expect(d.uniformityIsNoise)
     }
 
+    /// An edge narrower than twice the cell it was measured on reads as at
+    /// most that; a wider one as its value.
+    @Test func resolutionLimitedEdge() throws {
+        func with(_ edge: [Double]) -> JSONValue {
+            guard case .object(var o) = Self.metrics(10, edge: edge) else { return .null }
+            o["edge_resolution"] = .array([.number(0.0011), .number(0.0011)])
+            return .object(o)
+        }
+        let (x, y) = (with([0.0012, 0.0014]), with([0.0062, 0.0060]))
+        let d = try #require(BeamProfileData(output: Self.profile(extra: ["x": x, "y": y])))
+        let edge = try #require(d.rows.last)
+        #expect(edge.x.hasPrefix("≤ ") && edge.sigmaX == nil)
+        #expect(!edge.y.hasPrefix("≤"))
+    }
+
     /// The peak fluence may come as an estimate with its error, and the
     /// largest pixel beside it.
     @Test func peakFluenceReadsEitherForm() throws {
