@@ -43,6 +43,14 @@ fn axis_metrics(description: &str) -> Value {
             "edge_10_90",
             tuple(nf(), 2, "10–90 % edge widths [low side, high side], mm."),
         ),
+        (
+            "edge_resolution",
+            tuple(
+                nf(),
+                2,
+                "Cell each edge was measured on [low side, high side], mm: the profile cell, or 1/32 of it for an edge narrower than 3 cells. An edge below twice its cell is resolution-limited.",
+            ),
+        ),
     ]);
     v["description"] = json!(description);
     v

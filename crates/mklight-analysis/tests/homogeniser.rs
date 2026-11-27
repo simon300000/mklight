@@ -388,7 +388,12 @@ fn homogeniser_matches_the_design_and_the_semi_analytic_field() {
             p.peak_fluence_sigma,
         );
         let z = (p.peak_fluence - want) / p.peak_fluence_sigma;
-        assert!((p.peak_fluence / want - 1.0).abs() <= 0.005, "{name}");
+        // A single run at 1e6 rays: within 3σ (σ about 0.5–0.8 % here; the
+        // bias over seeds is `peak_sigma_coverage`).
+        assert!(
+            (p.peak_fluence / want - 1.0).abs() <= 0.005f64.max(3.0 * p.peak_fluence_sigma / want),
+            "{name}"
+        );
         assert!(z.abs() <= 3.0, "{name}: {z}σ");
     }
 }
@@ -457,6 +462,113 @@ fn homogeniser_uniformity_is_the_structure_plus_noise() {
     let sigma = want / (2.0 * u.pixels as f64).sqrt();
     assert!((u.rms - want).abs() <= 4.0 * sigma, "{} vs {want}", u.rms);
     assert!(structure > 2.0 * sigma, "the structure must be resolved");
+}
+
+/// Image points of `rays` rays traced directly (no beam analysis), with
+/// their energies.
+fn direct_points(sys: &OpticalSystem, rays: usize, seed: u64) -> Vec<(f64, f64, f64)> {
+    use mklight_core::Vec3;
+    use mklight_core::rng::Philox;
+    use mklight_trace::{Ray, TraceOptions, TraceStatus, trace_ray};
+    use rayon::prelude::*;
+    let t = tracer(sys.clone());
+    let rs = t.system();
+    let beam = sys.laser_beam.unwrap();
+    let opts = TraceOptions::default().to_surface(rs.surfaces.len() - 1);
+    let e_ray = beam.pulse_energy_mj / rays as f64;
+    (0..rays)
+        .into_par_iter()
+        .filter_map(|i| {
+            let mut rng = Philox::new(seed, i as u64);
+            let ([x, y], d) = beam.sample(&mut rng);
+            let ray = Ray::new(Vec3::new(x, y, 0.0), Vec3::new(d[0], d[1], d[2]));
+            let r = trace_ray(rs, &ray, rs.primary_wavelength, &opts, None);
+            matches!(r.status, TraceStatus::Ok)
+                .then(|| (r.ray.pos.x, r.ray.pos.y, e_ray * r.transmittance))
+        })
+        .collect()
+}
+
+/// The physical edges of the homogenised field: a model-free reference
+/// from 2e7 directly traced rays on 0.5 µm cells (smoothed over 2.5 µm),
+/// with the levels relative to the semi-analytic marginal peak, against
+/// the engine's edges (measured again on fine cells since they are sharp)
+/// at 1e6 and 4e6 rays. Slow: run with `--ignored`.
+#[test]
+#[ignore]
+fn edges_against_a_fine_direct_histogram() {
+    let sys = samples::excimer_homogeniser();
+    let r = Reference::new(sample_axes());
+    let pts = direct_points(&sys, 20_000_000, 77);
+    for (k, g) in [(0usize, &r.gx), (1, &r.gy)] {
+        let peak = r.energy * g.max();
+        let d = 0.5 * g.size();
+        let cell = 0.0005;
+        let n = 400; // ±0.1 mm about each edge
+        let mut reference = [[0.0; 3]; 2];
+        for (side, sign) in [(0usize, -1.0), (1, 1.0)] {
+            let lo = sign * d - 0.5 * n as f64 * cell;
+            let mut v = vec![0.0; n];
+            for p in &pts {
+                let c = if k == 0 { p.0 } else { p.1 };
+                let i = ((c - lo) / cell).floor();
+                if i >= 0.0 && (i as usize) < n {
+                    v[i as usize] += p.2 / cell;
+                }
+            }
+            let s: Vec<f64> = (0..n)
+                .map(|i| {
+                    let (a, b) = (i.saturating_sub(2), (i + 2).min(n - 1));
+                    v[a..=b].iter().sum::<f64>() / (b - a + 1) as f64
+                })
+                .collect();
+            // Outermost crossing of each level, interpolated.
+            let crossing = |level: f64| {
+                let l = level * peak;
+                let idx: Vec<usize> = (0..n).collect();
+                let order: Box<dyn Iterator<Item = &usize>> = if side == 0 {
+                    Box::new(idx.iter())
+                } else {
+                    Box::new(idx.iter().rev())
+                };
+                for &i in order {
+                    if s[i] >= l {
+                        let j = if side == 0 { i - 1 } else { i + 1 };
+                        let f = (l - s[j]) / (s[i] - s[j]);
+                        let xi = lo + (i as f64 + 0.5) * cell;
+                        let xj = lo + (j as f64 + 0.5) * cell;
+                        return xj + f * (xi - xj);
+                    }
+                }
+                f64::NAN
+            };
+            reference[side] = [crossing(0.1), crossing(0.5), crossing(0.9)];
+        }
+        let edge = |side: usize| (reference[side][2] - reference[side][0]).abs();
+        let fwhm = reference[1][1] - reference[0][1];
+        let t = tracer(sys.clone());
+        for rays in [1_000_000, 4_000_000] {
+            let p = profile(&t, rays, 100, 3);
+            let (m, s) = if k == 0 {
+                (&p.x, &p.sigma_x)
+            } else {
+                (&p.y, &p.sigma_y)
+            };
+            eprintln!(
+                "edges {} {rays:>8} rays: 10–90 ref {:.4} / {:.4} engine {:.4} / {:.4} (σ {:.4} / {:.4}, cell {:.4}); FWHM ref {fwhm:.4} engine {:.4} (σ {:.4})",
+                ["x", "y"][k],
+                edge(0),
+                edge(1),
+                m.edge_10_90[0],
+                m.edge_10_90[1],
+                s.edge_10_90[0],
+                s.edge_10_90[1],
+                m.edge_resolution[0],
+                m.fwhm,
+                s.fwhm
+            );
+        }
+    }
 }
 
 /// A fluence map from `rays` rays traced directly (no beam analysis):
@@ -627,4 +739,72 @@ fn direct_map_confirms_the_field_and_the_peak() {
             );
         }
     }
+}
+
+/// Coverage of `peak_fluence_sigma`: over 20 seeds at 1e6 and 4e6 rays,
+/// the observed scatter of the peak over the mean reported σ (1 for an
+/// honest σ; required 0.7…1.5) and the mean error (|bias| ≤ 0.3 %), for
+/// the phase-1 separable cases (beam.rs `peak_cases`) and the homogeniser
+/// variants. The homogenisers' references are the semi-analytic peaks
+/// scaled by the 1e8-ray direct map's window ratios
+/// (`direct_map_confirms_the_field_and_the_peak`). Slow: `cargo test
+/// --release -p mklight-analysis --test tests homogeniser::peak_sigma --
+/// --ignored --nocapture`.
+#[test]
+#[ignore]
+fn peak_sigma_coverage() {
+    let mut cases: Vec<(String, SequentialTracer, usize, f64, f64)> = crate::beam::peak_cases()
+        .into_iter()
+        .map(|(n, t, s, d, r)| (n.to_string(), t, s, d, r))
+        .collect();
+    for (name, (sys, axes), ratio) in [
+        (
+            "homogeniser (cylindrical)",
+            (samples::excimer_homogeniser(), sample_axes()),
+            1.002_035,
+        ),
+        ("crossed arrays", crossed(), 1.001_877),
+        ("spherical lenslets", spherical(), 0.999_605),
+        ("clipped 11 × 7", clipped(), 1.001_950),
+    ] {
+        let want = Reference::new(axes).peak() * ratio;
+        let image = sys.surfaces.len() - 1;
+        cases.push((name.into(), tracer(sys), image, 0.0, want));
+    }
+    let mut failures = Vec::new();
+    for (name, t, surface, d, want) in &cases {
+        for rays in [1_000_000, 4_000_000] {
+            let (mut errs, mut sigmas) = (Vec::new(), Vec::new());
+            for seed in 1..=20 {
+                let s = BeamProfileSettings {
+                    surface: Some(*surface),
+                    distance_mm: *d,
+                    rays,
+                    seed: 1000 + seed,
+                    ..Default::default()
+                };
+                let p = beam_profile(t, &s, &JobContext::new()).unwrap();
+                errs.push(p.peak_fluence / want - 1.0);
+                sigmas.push(p.peak_fluence_sigma / want);
+            }
+            let k = errs.len() as f64;
+            let bias = errs.iter().sum::<f64>() / k;
+            let rms = (errs.iter().map(|e| e * e).sum::<f64>() / k).sqrt();
+            let scatter = (errs.iter().map(|e| (e - bias).powi(2)).sum::<f64>() / (k - 1.0)).sqrt();
+            let sigma = sigmas.iter().sum::<f64>() / k;
+            eprintln!(
+                "coverage {name:<36} {rays:>8}: bias {:+.3} % (± {:.3}), scatter {:.3} %, mean σ {:.3} %, scatter/σ {:.2}, RMS error/σ {:.2}",
+                100.0 * bias,
+                100.0 * scatter / k.sqrt(),
+                100.0 * scatter,
+                100.0 * sigma,
+                scatter / sigma,
+                rms / sigma
+            );
+            if !(0.7..=1.5).contains(&(scatter / sigma)) || bias.abs() > 0.003 {
+                failures.push(format!("{name} {rays}"));
+            }
+        }
+    }
+    assert!(failures.is_empty(), "{failures:?}");
 }

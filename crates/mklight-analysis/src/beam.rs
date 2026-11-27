@@ -129,6 +129,12 @@ pub struct AxisMetrics {
     /// 10 %–90 % edge widths `[low side, high side]`.
     #[serde(with = "nf::arr2")]
     pub edge_10_90: [f64; 2],
+    /// The cell width (mm) each edge was measured on: the profile cell, or
+    /// 1/32 of it for a sharp edge (narrower than 3 profile cells), which is
+    /// measured again from the rays. An edge narrower than about twice its
+    /// cell is resolution-limited: at most that value.
+    #[serde(with = "nf::arr2")]
+    pub edge_resolution: [f64; 2],
 }
 
 impl AxisMetrics {
@@ -139,6 +145,7 @@ impl AxisMetrics {
         width_90: f64::NAN,
         d4sigma: f64::NAN,
         edge_10_90: [f64::NAN; 2],
+        edge_resolution: [f64::NAN; 2],
     };
 
     fn values(&self) -> [f64; 7] {
@@ -161,6 +168,7 @@ impl AxisMetrics {
             width_90: v[3],
             d4sigma: v[4],
             edge_10_90: [v[5], v[6]],
+            edge_resolution: [0.0; 2],
         }
     }
 }
@@ -728,17 +736,179 @@ pub fn axis_metrics(p: &[f64], w: &[f64], lo: f64, h: f64, n: usize) -> (AxisMet
     let (c, d4) = centroid_d4sigma(p, w);
     let prof = histogram(p, w, lo, h, n);
     let pw = profile_widths(&prof, lo, h);
-    (
-        AxisMetrics {
-            centroid: c,
-            fwhm: pw.fwhm,
-            width_1e2: pw.width_1e2,
-            width_90: central_width(p, w, 0.9),
-            d4sigma: d4,
-            edge_10_90: pw.edge_10_90,
-        },
-        prof,
-    )
+    let mut m = AxisMetrics {
+        centroid: c,
+        fwhm: pw.fwhm,
+        width_1e2: pw.width_1e2,
+        width_90: central_width(p, w, 0.9),
+        d4sigma: d4,
+        edge_10_90: pw.edge_10_90,
+        edge_resolution: [h; 2],
+    };
+    // Sharp edges: measured again from the rays on cells 1/32 as wide.
+    let half = 0.5 * pw.fwhm;
+    let ends = [pw.fwhm_center - half, pw.fwhm_center + half];
+    let mut cross = [[f64::NAN; 3]; 2];
+    for side in 0..2 {
+        if !(pw.edge_10_90[side] < SHARP_EDGE_CELLS * h) || !ends[side].is_finite() {
+            continue;
+        }
+        if let Some(e) = refine_edge(p, w, ends[side], h, pw.peak, side == 0) {
+            m.edge_10_90[side] = e.edge_10_90;
+            m.edge_resolution[side] = e.cell;
+            cross[side] = [e.x50, e.x1e2, 0.0];
+        }
+    }
+    let at = |side: usize, k: usize, coarse: f64| {
+        let v = cross[side][k];
+        if v.is_finite() { v } else { coarse }
+    };
+    if cross.iter().any(|c| c[0].is_finite()) {
+        m.fwhm = at(1, 0, ends[1]) - at(0, 0, ends[0]);
+    }
+    if cross.iter().any(|c| c[1].is_finite()) {
+        let (c1, w1) = (pw.fwhm_center, 0.5 * pw.width_1e2);
+        m.width_1e2 = at(1, 1, c1 + w1) - at(0, 1, c1 - w1);
+    }
+    (m, prof)
+}
+
+/// Edges narrower than this many profile cells are measured again by
+/// [`refine_edge`].
+pub const SHARP_EDGE_CELLS: f64 = 3.0;
+
+/// A sharp edge measured on fine cells.
+struct FineEdge {
+    edge_10_90: f64,
+    x50: f64,
+    x1e2: f64,
+    cell: f64,
+}
+
+/// Re-measure a sharp edge whose half-maximum crossing is near `x`, from
+/// the rays: a histogram within ±8 profile cells (`h`) of it on cells
+/// h/32 wide, made monotone across the edge by isotonic regression (pool
+/// adjacent violators: no smoothing kernel, so no blur of the edge), and
+/// its outermost crossings of the levels (fractions of the profile's
+/// `peak`, as for the coarse crossings), interpolated between the
+/// neighbouring cells of the two pooled blocks either side. `None` when a level is not crossed in the window. The
+/// fine cell is the resolution: an edge below about two cells is
+/// resolution-limited (`edge_resolution`).
+fn refine_edge(p: &[f64], w: &[f64], x: f64, h: f64, peak: f64, rising: bool) -> Option<FineEdge> {
+    let cell = h / 32.0;
+    let n = 512;
+    let lo = x - 0.5 * n as f64 * cell;
+    let mut v = histogram(p, w, lo, cell, n);
+    // Outside → inside order: increasing across a rising edge.
+    if !rising {
+        v.reverse();
+    }
+    // Pool adjacent violators: blocks (sum, count, first cell).
+    let mut blocks: Vec<(f64, f64, usize)> = Vec::with_capacity(n);
+    for (i, &y) in v.iter().enumerate() {
+        blocks.push((y, 1.0, i));
+        while blocks.len() > 1 {
+            let k = blocks.len();
+            let (s1, c1, _) = blocks[k - 1];
+            let (s0, c0, i0) = blocks[k - 2];
+            if s0 / c0 > s1 / c1 {
+                blocks.truncate(k - 2);
+                blocks.push((s0 + s1, c0 + c1, i0));
+            } else {
+                break;
+            }
+        }
+    }
+    let crossing = |level: f64| -> Option<f64> {
+        let l = level * peak;
+        let k = blocks.iter().position(|&(s, c, _)| s / c >= l)?;
+        if k == 0 {
+            return None;
+        }
+        // Between the last cell of the block below and the first cell of
+        // the block above (a pooled block is flat: its centre would pull
+        // the crossing into it).
+        let (s0, c0, i0) = blocks[k - 1];
+        let (s1, c1, i1) = blocks[k];
+        let (y0, y1) = (s0 / c0, s1 / c1);
+        let (u0, u1) = (i0 as f64 + c0 - 1.0, i1 as f64);
+        let u = u0 + (l - y0) / (y1 - y0) * (u1 - u0);
+        // Back to x: cell centres lo + (i + ½)·cell, i counted from the
+        // outside.
+        let i = if rising { u } else { (n - 1) as f64 - u };
+        Some(lo + (i + 0.5) * cell)
+    };
+    let (x10, x50, x90) = (crossing(0.1)?, crossing(0.5)?, crossing(0.9)?);
+    Some(FineEdge {
+        edge_10_90: (x90 - x10).abs(),
+        x50,
+        x1e2: crossing((-2.0f64).exp()).unwrap_or(f64::NAN),
+        cell,
+    })
+}
+
+/// The error function, from Numerical Recipes' Chebyshev `erfc`
+/// (fractional error < 1.2e-7).
+#[cfg(test)]
+#[allow(clippy::excessive_precision)]
+fn erf(x: f64) -> f64 {
+    let z = x.abs();
+    let t = 2.0 / (2.0 + z);
+    let ty = 4.0 * t - 2.0;
+    const C: [f64; 28] = [
+        -1.3026537197817094,
+        6.4196979235649026e-1,
+        1.9476473204185836e-2,
+        -9.561514786808631e-3,
+        -9.46595344482036e-4,
+        3.66839497852761e-4,
+        4.2523324806907e-5,
+        -2.0278578112534e-5,
+        -1.624290004647e-6,
+        1.303655835580e-6,
+        1.5626441722e-8,
+        -8.5238095915e-8,
+        6.529054439e-9,
+        5.059343495e-9,
+        -9.91364156e-10,
+        -2.27365122e-10,
+        9.6467911e-11,
+        2.394038e-12,
+        -6.886027e-12,
+        8.94487e-13,
+        3.13092e-13,
+        -1.12708e-13,
+        3.81e-16,
+        7.106e-15,
+        -1.523e-15,
+        -9.4e-17,
+        1.21e-16,
+        -2.8e-17,
+    ];
+    let (mut d, mut dd) = (0.0, 0.0);
+    for &c in C[1..].iter().rev() {
+        let tmp = d;
+        d = ty * d - dd + c;
+        dd = tmp;
+    }
+    let erfc = t * (-z * z + 0.5 * (C[0] + ty * d) - dd).exp();
+    if x >= 0.0 { 1.0 - erfc } else { erfc - 1.0 }
+}
+
+/// The inverse of [`erf`] on (−1, 1), by Newton's method.
+#[cfg(test)]
+fn erf_inv(y: f64) -> f64 {
+    let mut x = 0.0;
+    for _ in 0..60 {
+        let e = erf(x) - y;
+        let d = std::f64::consts::FRAC_2_SQRT_PI * (-x * x).exp();
+        let step = e / d;
+        x -= step.clamp(-1.0, 1.0);
+        if step.abs() < 1e-14 {
+            break;
+        }
+    }
+    x
 }
 
 /// A range about the bulk of `p`: the 0.05 % … 99.95 % quantiles, widened
@@ -1008,7 +1178,7 @@ pub fn beam_profile(
     let energy = rays.energy(&beam);
     ctx.report(1.0, "");
     Ok(BeamProfile {
-        run_info: run_info(timer, tracer, "beam_profile", s, Some(s.seed), warnings),
+        run_info: beam_run_info(timer, tracer, "beam_profile", s, Some(s.seed), warnings),
         plane: BeamPlane {
             surface,
             distance_mm: s.distance_mm,
@@ -1076,8 +1246,8 @@ pub enum TopModel {
 ///   window) at each end, so the top reaches close to the edges, where a
 ///   homogenised flat top can be highest (its marginal is a periodic sum
 ///   of the beam's profile: bowl-shaped, domed or rippled). The maximum of
-///   the least-squares polynomial of degree [`MAX_TOP_DEGREE`] over it;
-///   [`peak_estimate`] decides between that and the top's mean (degree 0).
+///   the least-squares polynomial of degree [`MAX_TOP_DEGREE`] over it
+///   ([`peak_estimate`] removes its noise bias).
 ///
 /// `model` forces the model.
 pub fn profile_peak(v: &[f64], lo: f64, h: f64, model: Option<TopModel>) -> (f64, TopModel) {
@@ -1301,21 +1471,20 @@ pub fn separable_peak(
 }
 
 /// Peak fluence (mJ/cm²) and its standard error: [`separable_peak`] of the
-/// whole sample, with the σ from the [`BATCHES`] batches of rays (ray index
-/// mod 8), all with the whole sample's [`TopModel`] per axis.
+/// whole sample, from the window energies and marginal profiles of the
+/// [`BATCHES`] batches of rays (ray index mod 8).
 ///
-/// A sharp-edged top gets two candidate models per axis, its mean
-/// (degree 0) and the maximum of a degree-[`MAX_TOP_DEGREE`] polynomial.
-/// The polynomial's maximum follows the noise upwards, in proportion to
-/// it: by √8 times more in a batch (an eighth of the rays) than in the
-/// whole sample, so the batches' excess over the whole sample measures the
-/// bias and is removed (a jackknife-style correction). The polynomial is
-/// kept where its corrected maximum exceeds the mean by more than
-/// [`STRUCTURE_SIGMA`] of its standard errors (the top has structure: a
-/// homogenised field is often highest at its edges); otherwise the mean,
-/// which is exact for a flat plateau and the least noisy, and the excess
-/// of the polynomial's maximum over it is added to the σ in quadrature
-/// (structure too weak to resolve is uncertainty, not zero).
+/// A sharp-edged top's peak is the maximum of a degree-[`MAX_TOP_DEGREE`]
+/// polynomial over it. That maximum follows the noise upwards; the bias
+/// falls as N^(−a) with the ray count, a = ½ where the maximum lies at an
+/// end of the top or the top has no resolved structure (an F test,
+/// [`top_has_structure`]), a = 1 at a smooth interior maximum. The batches
+/// (N/8 rays) measure it against the whole sample, and it is removed:
+/// `P − (P̄_batch − P)/(8^a − 1)`.
+///
+/// The σ is a bootstrap of the whole estimator over the batches
+/// ([`PEAK_BOOTSTRAP`] resamples of the 8 batches with replacement, scaled
+/// by √(8/7)), so the bias correction's own noise is in it.
 pub fn peak_estimate(
     x: &[f64],
     y: &[f64],
@@ -1325,20 +1494,23 @@ pub fn peak_estimate(
     half: [f64; 2],
     profiles: &Grid,
 ) -> (f64, f64) {
+    let nan = (f64::NAN, f64::NAN);
+    if !(center[0].is_finite() && center[1].is_finite() && half[0] > 0.0 && half[1] > 0.0) {
+        return nan;
+    }
     let h = profiles.pitch();
     let lo = [profiles.x_range[0], profiles.y_range[0]];
-    // Window energies and marginal profiles of the whole sample (set 0)
-    // and of each batch (sets 1…8, weights × 8).
-    let sets: Vec<([f64; 3], [Vec<f64>; 2])> = (0..=BATCHES)
+    // Window energies and marginal profiles of each batch (weights × 8).
+    type Set = ([f64; 3], [Vec<f64>; 2]);
+    let sets: Vec<Set> = (0..BATCHES)
         .into_par_iter()
         .map(|set| {
             let (mut px, mut py, mut pw) = (Vec::new(), Vec::new(), Vec::new());
-            let scale = if set == 0 { 1.0 } else { BATCHES as f64 };
             for k in 0..x.len() {
-                if set == 0 || index[k] as usize % BATCHES == set - 1 {
+                if index[k] as usize % BATCHES == set {
                     px.push(x[k]);
                     py.push(y[k]);
-                    pw.push(e[k] * scale);
+                    pw.push(e[k] * BATCHES as f64);
                 }
             }
             let inside = |v: f64, k: usize| (v - center[k]).abs() <= half[k];
@@ -1356,46 +1528,6 @@ pub fn peak_estimate(
             ([ew, ex, ey], hist)
         })
         .collect();
-    let nan = (f64::NAN, f64::NAN);
-    if !(center[0].is_finite() && center[1].is_finite() && half[0] > 0.0 && half[1] > 0.0) {
-        return nan;
-    }
-    let jackknife = (BATCHES as f64).sqrt() - 1.0;
-    let mean_sd = |v: &[f64]| {
-        let m = v.iter().sum::<f64>() / v.len() as f64;
-        let var = v.iter().map(|a| (a - m).powi(2)).sum::<f64>() / (v.len() - 1) as f64;
-        (m, (var / v.len() as f64).sqrt())
-    };
-    // Per axis: the marginal peak of the whole sample (bias-corrected) and
-    // of each batch.
-    // Per axis: the peak, the batches' peaks, and a relative uncertainty
-    // of the model choice.
-    let axis_peaks: [(f64, Vec<f64>, f64); 2] = [0, 1].map(|k| {
-        let full = &sets[0].1[k];
-        let peak = |v: &[f64], m: Option<TopModel>| profile_peak(v, lo[k], h[k], m);
-        let (p_full, model) = peak(full, None);
-        let batches = |m: TopModel| -> Vec<f64> {
-            sets[1..].iter().map(|s| peak(&s.1[k], Some(m)).0).collect()
-        };
-        match model {
-            TopModel::Polynomial { first, last, .. } => {
-                let flat = TopModel::Plateau { first, last };
-                let p_flat = peak(full, Some(flat)).0;
-                let b_poly = batches(model);
-                let (m_poly, s_poly) = mean_sd(&b_poly);
-                let corrected = p_full - (m_poly - p_full) / jackknife;
-                if corrected - p_flat > STRUCTURE_SIGMA * s_poly {
-                    (corrected, b_poly, 0.0)
-                } else {
-                    // Structure below the threshold may still be there:
-                    // the excess it would add counts as uncertainty.
-                    let excess = (corrected - p_flat).max(0.0) / p_flat;
-                    (p_flat, batches(flat), excess)
-                }
-            }
-            _ => (p_full, batches(model), 0.0),
-        }
-    });
     let fluence = |s: &[f64; 3], px: f64, py: f64| {
         if s[1] > 0.0 && s[2] > 0.0 {
             s[0] / (s[1] * s[2]) * px * py * 100.0
@@ -1403,17 +1535,125 @@ pub fn peak_estimate(
             f64::NAN
         }
     };
-    let peak = fluence(&sets[0].0, axis_peaks[0].0, axis_peaks[1].0);
-    let batch: Vec<f64> = (0..BATCHES)
-        .map(|b| fluence(&sets[b + 1].0, axis_peaks[0].1[b], axis_peaks[1].1[b]))
+    // The estimator on the batches `pick` (repeats allowed): their mean is
+    // the whole sample. Returns the peak and the relative excess of
+    // unresolved structure.
+    let estimate = |pick: &[usize]| -> f64 {
+        let k_n = pick.len() as f64;
+        let mut win = [0.0; 3];
+        for &b in pick {
+            for (w, v) in win.iter_mut().zip(sets[b].0) {
+                *w += v / k_n;
+            }
+        }
+        let mut px = [0.0; 2];
+        for (k, out) in px.iter_mut().enumerate() {
+            let mut full = vec![0.0; profiles.n[k]];
+            for &b in pick {
+                for (f, v) in full.iter_mut().zip(&sets[b].1[k]) {
+                    *f += v / k_n;
+                }
+            }
+            let peak = |v: &[f64], m: Option<TopModel>| profile_peak(v, lo[k], h[k], m);
+            let (p_full, model) = peak(&full, None);
+            *out = match model {
+                TopModel::Polynomial { first, last, .. } => {
+                    // The noise bias of the maximum falls as N^(−a): a = ½
+                    // where the maximum lies at an end of the top (it
+                    // follows the noise there), a = 1 at a smooth interior
+                    // maximum (a second-order effect). The batches (N/8)
+                    // against the whole sample measure it.
+                    let top = &full[first..=last];
+                    let a = if top_has_structure(top) && interior_maximum(top) {
+                        1.0
+                    } else {
+                        0.5
+                    };
+                    let p_batch = pick
+                        .iter()
+                        .map(|&b| peak(&sets[b].1[k], Some(model)).0)
+                        .sum::<f64>()
+                        / k_n;
+                    p_full - (p_batch - p_full) / (8f64.powf(a) - 1.0)
+                }
+                _ => p_full,
+            };
+        }
+        fluence(&win, px[0], px[1])
+    };
+    let all: Vec<usize> = (0..BATCHES).collect();
+    let peak = estimate(&all);
+    // Bootstrap over the batches (deterministic resamples).
+    let mut state = 0x9E37_79B9_7F4A_7C15u64;
+    let mut next = || {
+        state = state
+            .wrapping_mul(6_364_136_223_846_793_005)
+            .wrapping_add(1_442_695_040_888_963_407);
+        ((state >> 33) % BATCHES as u64) as usize
+    };
+    let picks: Vec<Vec<usize>> = (0..PEAK_BOOTSTRAP)
+        .map(|_| (0..BATCHES).map(|_| next()).collect())
         .collect();
-    let model = peak * axis_peaks[0].2.hypot(axis_peaks[1].2);
-    (peak, mean_sd(&batch).1.hypot(model))
+    let boot: Vec<f64> = picks
+        .par_iter()
+        .map(|p| estimate(p))
+        .filter(|v| v.is_finite())
+        .collect();
+    if boot.len() < 2 {
+        return (peak, f64::NAN);
+    }
+    let m = boot.iter().sum::<f64>() / boot.len() as f64;
+    let var = boot.iter().map(|v| (v - m).powi(2)).sum::<f64>() / (boot.len() - 1) as f64;
+    let sigma = (var * BATCHES as f64 / (BATCHES - 1) as f64).sqrt();
+    (peak, sigma)
 }
 
-/// Standard errors by which a sharp-edged top's polynomial maximum must
-/// exceed its mean for [`peak_estimate`] to take it.
-pub const STRUCTURE_SIGMA: f64 = 1.0;
+/// Whether the degree-[`MAX_TOP_DEGREE`] polynomial fits the top `v`
+/// better than its mean: the F statistic of the extra terms against the
+/// polynomial's residual variance above [`STRUCTURE_F`].
+fn top_has_structure(v: &[f64]) -> bool {
+    let n = v.len();
+    let d = MAX_TOP_DEGREE;
+    if n < d + 8 {
+        return false;
+    }
+    let mean = v.iter().sum::<f64>() / n as f64;
+    let rss0: f64 = v.iter().map(|y| (y - mean).powi(2)).sum();
+    let Some(c) = fit_polynomial(v, d) else {
+        return false;
+    };
+    let rss: f64 = v
+        .iter()
+        .enumerate()
+        .map(|(i, y)| (y - eval_polynomial(&c, scaled(i as f64, n))).powi(2))
+        .sum();
+    ((rss0 - rss) / d as f64) / (rss / (n - d - 1) as f64) > STRUCTURE_F
+}
+
+/// The F statistic (4 extra terms, many cells) above which a top has
+/// structure: its 25 % point, so weak structure counts.
+pub const STRUCTURE_F: f64 = 1.35;
+
+/// Whether the degree-[`MAX_TOP_DEGREE`] polynomial fitted to the top `v`
+/// is highest inside it (more than 5 % of its length from either end).
+fn interior_maximum(v: &[f64]) -> bool {
+    let n = v.len();
+    let Some(c) = fit_polynomial(v, MAX_TOP_DEGREE.min(n.saturating_sub(1))) else {
+        return false;
+    };
+    let m = 4 * (n - 1);
+    let best = (0..=m)
+        .max_by(|&i, &j| {
+            let f = |i: usize| eval_polynomial(&c, scaled(i as f64 / 4.0, n));
+            f(i).total_cmp(&f(j))
+        })
+        .unwrap_or(0);
+    let u = best as f64 / m.max(1) as f64;
+    u > 0.05 && u < 0.95
+}
+
+/// Bootstrap resamples for the σ of [`peak_estimate`].
+pub const PEAK_BOOTSTRAP: usize = 64;
 
 /// Solve `a·x = b` (Gaussian elimination with partial pivoting).
 fn solve(mut a: Vec<Vec<f64>>, mut b: Vec<f64>) -> Option<Vec<f64>> {
@@ -1499,11 +1739,73 @@ pub fn beam_caustic(
     let energy = rays.energy(&beam);
     ctx.report(1.0, "");
     Ok(BeamCaustic {
-        run_info: run_info(timer, tracer, "beam_caustic", s, Some(s.seed), warnings),
+        run_info: beam_run_info(timer, tracer, "beam_caustic", s, Some(s.seed), warnings),
         surface,
         wavelength_um: sys.wavelengths_um[sys.primary_wavelength],
         rays: rays.counts,
         energy,
         points,
     })
+}
+
+/// [`run_info`] without the tracer's lens-array first-order note: the beam
+/// analyses trace real rays through every lenslet, so the note ("first
+/// order uses the axial lenslet") does not concern them.
+fn beam_run_info(
+    timer: RunTimer,
+    tracer: &SequentialTracer,
+    analysis: &str,
+    settings: &impl Serialize,
+    seed: Option<u64>,
+    warnings: Vec<String>,
+) -> RunInfo {
+    let mut info = run_info(timer, tracer, analysis, settings, seed, warnings);
+    info.warnings
+        .retain(|w| !w.starts_with("lens arrays (surfaces "));
+    info
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn erf_and_its_inverse() {
+        for (x, want) in [
+            (0.0, 0.0),
+            (0.5, 0.520_499_877_813_046_5),
+            (1.0, 0.842_700_792_949_714_9),
+            (-2.0, -0.995_322_265_018_952_7),
+        ] {
+            assert!((erf(x) - want).abs() < 2e-7, "erf({x}) = {}", erf(x));
+            assert!((erf_inv(want) - x).abs() < 1e-5);
+        }
+    }
+
+    /// A step at ±5 mm blurred by a Gaussian of σ 4 µm, a million points on
+    /// 35 µm profile cells: the edges are measured again on fine cells.
+    #[test]
+    fn sharp_edges_are_measured_on_fine_cells() {
+        let s = 0.004;
+        let n = 1_000_000;
+        // Points uniform on [−5, 5] mm, each moved by a quasi-random
+        // Gaussian offset (inverse normal of a golden-ratio sequence).
+        let p: Vec<f64> = (0..n)
+            .map(|i| {
+                let u = (i as f64 + 0.5) / n as f64;
+                let g = ((i as f64 * 0.618_033_988_749_895).fract() * 2.0 - 1.0) * 0.999_999;
+                -5.0 + 10.0 * u + s * std::f64::consts::SQRT_2 * erf_inv(g)
+            })
+            .collect();
+        let w = vec![1.0 / n as f64; n];
+        let h = 0.035;
+        let (m, _) = axis_metrics(&p, &w, -7.0, h, 400);
+        // 10–90 % of a Gaussian-blurred step: 2·1.2816 σ.
+        let want = 2.0 * 1.281_551_565_545 * s;
+        for k in 0..2 {
+            assert!((m.edge_10_90[k] - want).abs() < 0.1 * want, "{m:?}");
+            assert!((m.edge_resolution[k] - h / 32.0).abs() < 1e-12);
+        }
+        assert!((m.fwhm - 10.0).abs() < 1e-3, "{}", m.fwhm);
+    }
 }

@@ -145,6 +145,17 @@ the smoothed profile at its ends stays within ±15 % of the peak of the
 level). The refinement averages the cells' noise, which would otherwise
 push the outermost crossing outwards, and follows the edge's curvature.
 
+**Sharp edges.** An edge narrower than 3 profile cells (a homogenised
+field, an image of a hard aperture) is measured again from the rays: a
+histogram within ±8 cells of its half-maximum crossing on cells 1/32 as
+wide, made monotone across the edge by isotonic regression (pool adjacent
+violators; no smoothing kernel to blur the edge), and its outermost 10, 50,
+90 % and 1/e² crossings interpolated between the neighbouring cells of
+the pooled blocks. These replace the edge widths, the FWHM and the 1/e²
+width. Each axis reports `edge_resolution` (mm, per side): the cell the
+edge was measured on. An edge narrower than about twice it is
+resolution-limited, and the apps show it as "≤ 2 × cell".
+
 2-D quantities from the fluence map (square pixels, mJ/cm²):
 
 * `peak_fluence` (with its standard error `peak_fluence_sigma`) is the
@@ -174,18 +185,20 @@ push the outermost crossing outwards, and follows the edge's curvature.
   * **Sharp edges** (a homogenised field, an image of a flat top): the top
     reaches to 1.5 edge widths (at least twice the smoothing window) from
     the edges, since a homogenised field's marginal is a periodic sum of
-    the beam's profile and often highest next to its edges (§7). Two
-    models: the mean over the top, and the maximum of a degree-4
-    least-squares polynomial over it. The polynomial's maximum follows the
-    noise upwards in proportion to it, √8 times more in a batch than in
-    the whole sample, so the batches' excess over the whole sample is
-    subtracted (a jackknife-style correction). The polynomial is taken
-    when its corrected maximum exceeds the mean by more than its σ;
-    otherwise the mean, with that excess added to σ in quadrature
-    (structure too weak to resolve is counted as uncertainty).
+    the beam's profile and often highest next to its edges (§7). The peak
+    is the maximum of a degree-4 least-squares polynomial over it. That
+    maximum follows the noise upwards: its bias falls as N^(−a), a = ½
+    where the maximum lies at an end of the top or the top shows no
+    structure (an F test of the polynomial against the mean at the 25 %
+    level), a = 1 at a smooth interior maximum. The batches (N/8 rays)
+    measure it against the whole sample and it is removed:
+    `P − (P̄_batch − P)/(8^a − 1)`.
 
-  The full sample's model is applied to the 8 batches, whose spread gives
-  `peak_fluence_sigma`. Before the sharp-edge model the plateau mean gave
+  `peak_fluence_sigma` is a bootstrap of the whole estimator over the 8
+  batches (64 resamples with replacement, × √(8/7)), so the noise of the
+  bias correction and of the model's choices is in it (coverage table in
+  §7). On a sharp-edged plateau this σ is about 4× the plateau mean's
+  (0.6 % at 1e6 rays): the price of not assuming the top is flat. Before the sharp-edge model the plateau mean gave
   the field's centre, 2.2 % below its peak on `excimer_homogeniser`. For a beam
   that is not separable, the window energy is still exact and only the
   ratio from window mean to peak assumes separability. A hot spot is not
@@ -324,6 +337,11 @@ tops) to 0.6 % (Gaussian). At 1e5 rays every case is within 2.3 % and
 1.6σ. Without noise (weighted point grids) the estimate is exact for a
 trapezoid and within 0.03 % for a Gaussian.
 
+This table predates the sharp-edge model (§4): the flat top at z = 0 and
+the relay image now take the polynomial over their tops, with σ 0.63 %
+at 1e6 rays instead of 0.14 %; their bias and σ coverage over 20 seeds
+are in §7.
+
 **Energy and units:**
 
 | check | reference | computed |
@@ -459,21 +477,52 @@ semi-analytic field within −0.24 … +0.37 % (sample +0.00 … +0.30 %);
 the map departs from the outer product of its own marginals by 0.17–0.19 %
 RMS, the windows' noise: every variant is separable within noise, so
 the separable peak formula holds and only the marginal peaks needed
-fixing. **Peak against the semi-analytic peak scaled by the mean
-map/semi-analytic window ratio** (mean error over 6 seeds ± its standard
-error; RMS of error/σ):
+fixing.
 
-| case | 1e6 rays | 4e6 rays | 1.6e7 (1 seed) |
-|---|---|---|---|
-| sample | +0.21 ± 0.18 % (0.91) | −0.06 ± 0.11 % (1.11) | −0.01 % |
-| crossed | +0.19 ± 0.21 % (1.49) | −0.03 ± 0.10 % (1.31) | +0.08 % |
-| spherical | −0.38 ± 0.18 % (2.62) | −0.14 ± 0.08 % (1.10) | −0.05 % |
-| clipped | −0.21 ± 0.14 % (3.00) | −0.15 ± 0.05 % (1.92) | −0.19 % |
+**Peak and its σ: coverage over 20 seeds** (`homogeniser::peak_sigma_coverage`,
+ignored test). References: the phase-1 cases' closed forms (§5) and, for
+the homogenisers, the semi-analytic peak × the mean map/semi-analytic
+window ratio of the 1e8-ray map (1.0020, 1.0019, 0.9996, 1.0020). Bias =
+mean error ± its standard error; scatter/σ = the seeds' standard
+deviation over the mean reported `peak_fluence_sigma` (1 for an honest
+σ; required 0.7–1.5 and |bias| ≤ 0.3 %):
 
-No bias above 0.2 % at 4e6 rays and more. At 1e6 rays a single run's
-peak scatters by 0.35–0.5 %, and where the top's structure is near the
-noise (spherical, clipped) σ understates that by up to 3×: use 4e6 rays
-or more for a peak to better than 0.5 % on a homogenised field.
+| case | bias 1e6 | scatter/σ 1e6 | bias 4e6 | scatter/σ 4e6 | σ at 1e6 |
+|---|---|---|---|---|---|
+| flat top 24 × 12, z = 0 | +0.14 ± 0.13 % | 0.91 | +0.03 ± 0.07 % | 1.03 | 0.63 % |
+| uniform ⊗ uniform trapezoid, 10 m | +0.08 ± 0.05 % | 0.88 | +0.04 ± 0.02 % | 0.70 | 0.27 % |
+| Gaussian ⊗ Gaussian, 10 m | +0.11 ± 0.10 % | 0.92 | +0.04 ± 0.06 % | 1.26 | 0.49 % |
+| relay image (−0.5 ×) | +0.14 ± 0.13 % | 0.92 | +0.04 ± 0.07 % | 1.03 | 0.63 % |
+| default beam, 20 m | +0.15 ± 0.10 % | 0.94 | +0.08 ± 0.05 % | 0.94 | 0.49 % |
+| default beam, 30 m | +0.07 ± 0.10 % | 0.96 | −0.01 ± 0.05 % | 0.99 | 0.48 % |
+| homogeniser (cylindrical) | −0.24 ± 0.15 % | 0.89 | −0.14 ± 0.06 % | 0.84 | 0.75 % |
+| crossed arrays | −0.23 ± 0.14 % | 0.84 | −0.04 ± 0.07 % | 0.99 | 0.75 % |
+| spherical lenslets | −0.21 ± 0.09 % | 0.80 | −0.09 ± 0.04 % | 0.78 | 0.50 % |
+| clipped 11 × 7 | −0.14 ± 0.06 % | 1.18 | −0.15 ± 0.03 % | 1.11 | 0.23 % |
+
+Every |bias| ≤ 0.24 % and every scatter/σ is 0.70–1.26. The clipped
+variant's −0.15 % at both ray counts is within the reference's own
+uncertainty (the map/semi-analytic ratio differs by 0.1 % between the
+centre and the corner windows). Earlier estimators failed this: the
+plateau mean (−2.2 % on the sample), and a choice between mean and
+polynomial with the batch spread as σ (σ up to 3× too small for the
+spherical and clipped variants).
+
+**Edges.** The field's physical edge, from 2e7 directly traced rays on
+0.5 µm cells (smoothed over 2.5 µm; `homogeniser::edges_against_a_fine_direct_histogram`,
+ignored), against the engine (sharp edges re-measured on 1.1 µm cells; 100
+bins, so the profile cell is 35 µm):
+
+| | reference 10–90 % (mm) | engine 1e6 rays | engine 4e6 rays | FWHM ref / engine 4e6 |
+|---|---|---|---|---|
+| x, low / high side | 0.0145 / 0.0150 | 0.0122 / 0.0165 (σ 0.002) | 0.0151 / 0.0155 (σ 0.002) | 9.9992 / 9.9997 |
+| y, low / high side | 0.0063 / 0.0062 | 0.0050 / 0.0080 (σ 0.002) | 0.0059 / 0.0052 (σ 0.0004) | 9.9988 / 9.9989 |
+
+The edges are 6–15 µm, the blur of the lenslet and condenser aberrations
+(an ideal imaging homogeniser's edge does not depend on the divergence).
+Before the re-measurement the engine reported 0.030 mm, one profile cell.
+The unit test `beam::tests::sharp_edges_are_measured_on_fine_cells`
+checks a step blurred by σ = 4 µm (10–90 % = 10.25 µm) within 10 %.
 
 **Energy:** with the arrays' clear apertures at the beam's edges the
 transmitted fraction is the beam's fraction within ±12.1 × ±5.95 mm at

@@ -327,6 +327,18 @@ impl Paraxial {
 
 fn first_order_warnings(sys: &ResolvedSystem) -> Vec<String> {
     let mut warnings = Vec::new();
+    // One note for all lens arrays: real rays (and the beam analyses) go
+    // through every lenslet; only first order uses the axial one.
+    let arrays: Vec<String> = (sys.surfaces.iter().enumerate())
+        .filter(|(_, s)| s.shape.cpu_only())
+        .map(|(i, _)| i.to_string())
+        .collect();
+    if !arrays.is_empty() {
+        warnings.push(format!(
+            "lens arrays (surfaces {}): first-order values use the lenslet on the axis; real rays use every lenslet",
+            arrays.join(", ")
+        ));
+    }
     if sys.system().surfaces.iter().any(|s| s.is_displaced()) {
         warnings.push(
             "system has tilts or decenters: paraxial values are for the unfolded, \
@@ -346,11 +358,6 @@ fn first_order_warnings(sys: &ResolvedSystem) -> Vec<String> {
         }
         if mklight_core::surface_math::vertex_curvatures(&s.shape)[1] != 0.0 {
             warnings.push(format!("surface {i}: mixed xy power; x/y are diagonal projections, not independent focal lengths"));
-        }
-        if s.shape.cpu_only() {
-            warnings.push(format!(
-                "surface {i}: lens array; first order follows the lenslet on the axis"
-            ));
         }
         if let SurfaceShape::OddAsphere { coefficients, .. } = &s.shape
             && coefficients.first().is_some_and(|a| *a != 0.0)
