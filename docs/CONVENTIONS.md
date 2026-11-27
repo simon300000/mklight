@@ -551,7 +551,11 @@ empty reflectance table, or one whose wavelengths do not increase),
 wavelengths do not increase), `invalid_configuration`,
 `invalid_solve`, `invalid_sag_overlay_base` (non-geometric overlay base),
 `invalid_element_range` (an unordered or non-interior rigid
-range). A configuration override is checked by the same rules on
+range), and for the optional laser beam (`docs/LASER_BEAM.md`)
+`invalid_beam_width` (≤ 0), `invalid_beam_order` (≤ 0),
+`invalid_divergence` (< 0), `beam_angle_out_of_range` (pointing plus
+divergence ≥ 1000 mrad), `invalid_pulse_energy` (≤ 0) and
+`invalid_repetition_rate` (< 0). A configuration override is checked by the same rules on
 the configured system: an issue it causes is reported at
 `configurations[k].overrides[j]` with the underlying code
 (`invalid_aperture_value` for an F/# override of 0). Unit variants of

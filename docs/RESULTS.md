@@ -1556,6 +1556,147 @@ Buffers:
 | `t_max` | f64 | [N] |  |  |
 | `t_min` | f64 | [N] |  |  |
 
+### `beam_caustic` — Beam caustic
+
+Category `beam`, result version 1.
+
+Beam size along x and y (FWHM, 1/e², 90 % energy, D4σ) and centroid against distance after a surface, for the laser beam source traced as geometric Monte-Carlo rays and propagated freely in the medium after that surface.
+
+Settings:
+
+| key | type | default | unit | notes |
+|---|---|---|---|---|
+| `end_mm` | number | `50000.0` | mm | Last distance after the surface. |
+| `rays` | integer | `200000` |  | 1000 … 100000000; Rays launched. |
+| `seed` | integer | `1` |  | ≥ 0; Random seed. |
+| `start_mm` | number | `0.0` | mm | First distance after the surface. |
+| `steps` | integer | `26` |  | 1 … 1001; Planes from start to end. |
+| `surface` | integer | `0` |  | ≥ 0; Surface after which the beam propagates freely; 0 = the near field. |
+
+Result (`result` in the envelope):
+
+| field | type | unit | notes |
+|---|---|---|---|
+| `energy` | object |  |  |
+| `energy.average_power_w` | nf | W | Transmitted energy × repetition rate; null without a rate. |
+| `energy.pulse_mj` | number | mJ |  |
+| `energy.transmitted_fraction` | number |  |  |
+| `energy.transmitted_mj` | number | mJ |  |
+| `points` | array<object> |  | One entry per plane, by distance. |
+| `points[].distance_mm` | number | mm | Distance after the surface. |
+| `points[].x` | object |  | Metrics along x. |
+| `points[].x.centroid` | nf | mm |  |
+| `points[].x.d4sigma` | nf | mm | Four standard deviations (second-moment width). |
+| `points[].x.edge_10_90` | [nf; 2] |  | 10–90 % edge widths [low side, high side], mm. |
+| `points[].x.fwhm` | nf | mm | Full width at half maximum. |
+| `points[].x.width_1e2` | nf | mm | Full width at 1/e² of the maximum. |
+| `points[].x.width_90` | nf | mm | Width holding the central 90 % of the energy. |
+| `points[].y` | object |  | Metrics along y. |
+| `points[].y.centroid` | nf | mm |  |
+| `points[].y.d4sigma` | nf | mm | Four standard deviations (second-moment width). |
+| `points[].y.edge_10_90` | [nf; 2] |  | 10–90 % edge widths [low side, high side], mm. |
+| `points[].y.fwhm` | nf | mm | Full width at half maximum. |
+| `points[].y.width_1e2` | nf | mm | Full width at 1/e² of the maximum. |
+| `points[].y.width_90` | nf | mm | Width holding the central 90 % of the energy. |
+| `rays` | object |  |  |
+| `rays.arrived` | integer |  | ≥ 0; Rays reaching the plane. |
+| `rays.clipped` | integer |  | ≥ 0; Rays stopped by an aperture. |
+| `rays.launched` | integer |  | ≥ 0 |
+| `rays.lost` | integer |  | ≥ 0; Rays missing a surface, totally reflected or failing. |
+| `surface` | integer |  | ≥ 0 |
+| `wavelength_um` | number | µm |  |
+
+### `beam_profile` — Beam profile
+
+Category `beam`, result version 1.
+
+Fluence map (mJ/cm²) of the laser beam source on a plane, traced as geometric Monte-Carlo rays through the system, with X and Y profiles and their widths (FWHM, 1/e², 90 % energy, D4σ, 10–90 % edges), plateau uniformity and the transmitted energy.
+
+Settings:
+
+| key | type | default | unit | notes |
+|---|---|---|---|---|
+| `bins` | integer | `100` |  | 4 … 1024; Map pixels across the longer side. |
+| `distance_mm` | number | `0.0` | mm | Free propagation after the surface along the beam. |
+| `half_size_mm` | array\|null | `null` | mm | Map half-size [x, y] about the centroid; null fits the beam. |
+| `rays` | integer | `1000000` |  | 1000 … 100000000; Rays launched. |
+| `seed` | integer | `1` |  | ≥ 0; Random seed. |
+| `surface` | integer\|null | `null` |  | ≥ 0; Surface of the plane; null = the image, 0 = the near field. |
+
+Result (`result` in the envelope):
+
+| field | type | unit | notes |
+|---|---|---|---|
+| `energy` | object |  |  |
+| `energy.average_power_w` | nf | W | Transmitted energy × repetition rate; null without a rate. |
+| `energy.pulse_mj` | number | mJ |  |
+| `energy.transmitted_fraction` | number |  |  |
+| `energy.transmitted_mj` | number | mJ |  |
+| `map` | object |  | The fluence map's pixels and extent. |
+| `map.n` | [integer; 2] |  | [nx, ny] |
+| `map.x_range` | [number; 2] |  |  |
+| `map.y_range` | [number; 2] |  |  |
+| `max_pixel_fluence` | nf | mJ/cm² | Largest map pixel; biased up by sampling noise (several per cent at the defaults). |
+| `peak_fluence` | nf | mJ/cm² | Peak fluence from the rays: the energy in a window of ±0.35 FWHM about the beam centre, scaled by the marginal profiles' peak-to-window ratios (exact for separable beams, free of pixel noise bias). |
+| `peak_fluence_sigma` | nf | mJ/cm² | Monte Carlo standard error of peak_fluence. |
+| `plane` | object |  |  |
+| `plane.distance_mm` | number | mm |  |
+| `plane.surface` | integer |  | ≥ 0 |
+| `plane.wavelength_um` | number | µm |  |
+| `plateau_fluence` | nf | mJ/cm² | Mean over the uniformity region (pixels weighted by overlap); meant for flat tops. |
+| `profiles` | object |  | The marginal profiles' cells and extent. |
+| `profiles.n` | [integer; 2] |  | [nx, ny] |
+| `profiles.x_range` | [number; 2] |  |  |
+| `profiles.y_range` | [number; 2] |  |  |
+| `rays` | object |  |  |
+| `rays.arrived` | integer |  | ≥ 0; Rays reaching the plane. |
+| `rays.clipped` | integer |  | ≥ 0; Rays stopped by an aperture. |
+| `rays.launched` | integer |  | ≥ 0 |
+| `rays.lost` | integer |  | ≥ 0; Rays missing a surface, totally reflected or failing. |
+| `sigma_x` | object |  | Monte Carlo standard errors of x. |
+| `sigma_x.centroid` | nf | mm |  |
+| `sigma_x.d4sigma` | nf | mm | Four standard deviations (second-moment width). |
+| `sigma_x.edge_10_90` | [nf; 2] |  | 10–90 % edge widths [low side, high side], mm. |
+| `sigma_x.fwhm` | nf | mm | Full width at half maximum. |
+| `sigma_x.width_1e2` | nf | mm | Full width at 1/e² of the maximum. |
+| `sigma_x.width_90` | nf | mm | Width holding the central 90 % of the energy. |
+| `sigma_y` | object |  | Monte Carlo standard errors of y. |
+| `sigma_y.centroid` | nf | mm |  |
+| `sigma_y.d4sigma` | nf | mm | Four standard deviations (second-moment width). |
+| `sigma_y.edge_10_90` | [nf; 2] |  | 10–90 % edge widths [low side, high side], mm. |
+| `sigma_y.fwhm` | nf | mm | Full width at half maximum. |
+| `sigma_y.width_1e2` | nf | mm | Full width at 1/e² of the maximum. |
+| `sigma_y.width_90` | nf | mm | Width holding the central 90 % of the energy. |
+| `uniformity` | object |  |  |
+| `uniformity.noise_rms` | nf |  | RMS expected from sampling noise alone. |
+| `uniformity.peak_to_valley` | nf |  | (max − min) / mean. |
+| `uniformity.pixels` | integer |  | ≥ 0 |
+| `uniformity.rms` | nf |  | Standard deviation / mean. |
+| `x` | object |  | Metrics along x. |
+| `x.centroid` | nf | mm |  |
+| `x.d4sigma` | nf | mm | Four standard deviations (second-moment width). |
+| `x.edge_10_90` | [nf; 2] |  | 10–90 % edge widths [low side, high side], mm. |
+| `x.fwhm` | nf | mm | Full width at half maximum. |
+| `x.width_1e2` | nf | mm | Full width at 1/e² of the maximum. |
+| `x.width_90` | nf | mm | Width holding the central 90 % of the energy. |
+| `y` | object |  | Metrics along y. |
+| `y.centroid` | nf | mm |  |
+| `y.d4sigma` | nf | mm | Four standard deviations (second-moment width). |
+| `y.edge_10_90` | [nf; 2] |  | 10–90 % edge widths [low side, high side], mm. |
+| `y.fwhm` | nf | mm | Full width at half maximum. |
+| `y.width_1e2` | nf | mm | Full width at 1/e² of the maximum. |
+| `y.width_90` | nf | mm | Width holding the central 90 % of the energy. |
+
+Buffers:
+
+| name | dtype | shape | unit | notes |
+|---|---|---|---|---|
+| `fluence` | f64 | [ny, nx] | mJ/cm² | Fluence map; row 0 at the low y, x fastest. |
+| `section_x` | f64 | [nx] | mJ/cm² | Map row through the centroid. |
+| `section_y` | f64 | [ny] | mJ/cm² | Map column through the centroid. |
+| `profile_x` | f64 | [profile_nx] | mJ/mm | Marginal energy per unit length along x. |
+| `profile_y` | f64 | [profile_ny] | mJ/mm | Marginal energy per unit length along y. |
+
 ### `ghost_irradiance` — Ghost irradiance
 
 Category `ghost`, result version 2, **GPU path**.

@@ -34,6 +34,7 @@ use mklight_core::materials::MaterialLibrary;
 use mklight_core::{MkResult, OpticalSystem, ResolvedSystem, Snapshot};
 use mklight_trace::SequentialTracer;
 
+pub mod beam;
 pub mod curvature;
 pub mod energy;
 pub mod fans;

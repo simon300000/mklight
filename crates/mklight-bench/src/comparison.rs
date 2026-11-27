@@ -1021,6 +1021,43 @@ pub const SOLVER_SCORES: &[(&str, &[Rule])] = &[
 /// which no backend computes on a device) are exact.
 pub const REFERENCE_ONLY: &[(&str, &[Rule])] = &[
     (
+        "beam_caustic",
+        &[
+            r("surface", Exact),
+            r("wavelength_um", Exact),
+            r("rays.*", Exact),
+            r("energy.*", Radiometric),
+            r("points[].distance_mm", Exact),
+            r("points[].x.*", Position),
+            r("points[].y.*", Position),
+        ],
+    ),
+    (
+        "beam_profile",
+        &[
+            r("plane.*", Exact),
+            r("rays.*", Exact),
+            r("energy.*", Radiometric),
+            r("x.*", Position),
+            r("y.*", Position),
+            r("sigma_x.*", Position),
+            r("sigma_y.*", Position),
+            r("peak_fluence", Radiometric),
+            r("peak_fluence_sigma", Radiometric),
+            r("max_pixel_fluence", Radiometric),
+            r("plateau_fluence", Radiometric),
+            r("uniformity.pixels", Exact),
+            r("uniformity.*", Radiometric),
+            r("map.n[]", Exact),
+            r("map.*", Position),
+            r("profiles.n[]", Exact),
+            r("profiles.*", Position),
+            r("@fluence", Radiometric),
+            r("@section_*", Radiometric),
+            r("@profile_*", Radiometric),
+        ],
+    ),
+    (
         "chromatic_focal_shift",
         &[
             r("focal_shift[]", Position),

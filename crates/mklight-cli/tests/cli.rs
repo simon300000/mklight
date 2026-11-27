@@ -984,10 +984,15 @@ fn analyses_lists_the_registry() {
 fn run_produces_a_result_envelope_for_every_available_analysis() {
     let d = TempDir::new("run");
     let p = sample(&d, "cooke_triplet");
+    // The beam analyses need a laser beam source.
+    let beam = sample(&d, "excimer_relay");
     let list = json_run(&["analyses"], 0);
     for a in list["analyses"].as_array().unwrap() {
         let name = a["name"].as_str().unwrap();
-        let settings = if name == "glass_info" {
+        let p = if a["category"] == "beam" { &beam } else { &p };
+        let settings = if a["category"] == "beam" {
+            r#"{"rays":2000}"#
+        } else if name == "glass_info" {
             r#"{"name":"N-SK16"}"#
         } else if name == "glass_substitution" {
             r#"{"material_variables":[{"surface":1,"candidates":{"nearest":2}}],"max_combinations":2,"local_iterations":2}"#
@@ -995,7 +1000,7 @@ fn run_produces_a_result_envelope_for_every_available_analysis() {
             "{}"
         };
         let exit = if a["available"] == true { 0 } else { 3 };
-        let v = json_run(&["run", s(&p), name, "--settings", settings], exit);
+        let v = json_run(&["run", s(p), name, "--settings", settings], exit);
         if exit == 0 {
             assert_eq!(v["run_info"]["analysis"], name);
             // `--backend auto` (the default): a GPU only for analyses with a

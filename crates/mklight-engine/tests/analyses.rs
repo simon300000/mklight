@@ -131,6 +131,11 @@ fn every_analysis_matches_its_schemas() {
                 Value::Null
             }
         };
+        // The beam analyses need a laser beam source (beam_analyses_*).
+        if info.category == "beam" {
+            ran += 1;
+            continue;
+        }
         let r = run(&s, &info.name, settings.clone());
         check_schema(&e, &r);
         if settings.is_null() {
@@ -544,4 +549,51 @@ fn image_simulation_repeats_seeded_rgb_runs() {
     assert_eq!(a.buffers, b.buffers);
     assert_eq!(a.run_info.seed, Some(12));
     assert_eq!(a.buffers[0].shape, vec![16, 16, 3]);
+}
+
+/// The beam analyses on the beam samples: schema-valid results with their
+/// buffers; the lens analyses keep working on a system with a beam; a
+/// system without a beam is an error naming the missing source.
+#[test]
+fn beam_analyses_on_the_beam_samples() {
+    let e = engine();
+    for (name, sys) in samples::beams() {
+        let s = session(&e, sys);
+        let r = run(&s, "beam_profile", json!({"rays": 20_000, "bins": 32}));
+        check_schema(&e, &r);
+        let map = &r.json["map"]["n"];
+        let fluence = r.buffers.iter().find(|b| b.name == "fluence").unwrap();
+        assert_eq!(
+            fluence.shape,
+            vec![
+                map[1].as_u64().unwrap() as usize,
+                map[0].as_u64().unwrap() as usize
+            ]
+        );
+        assert_eq!(r.run_info.seed, Some(1), "{name}");
+        let r = run(&s, "beam_caustic", json!({"rays": 5_000, "steps": 5}));
+        check_schema(&e, &r);
+        assert_eq!(r.json["points"].as_array().unwrap().len(), 5);
+        for n in [
+            "validate",
+            "first_order",
+            "spot_diagram",
+            "layout",
+            "footprint",
+        ] {
+            let r = run(&s, n, Value::Null);
+            check_schema(&e, &r);
+        }
+        let v = run(&s, "validate", Value::Null);
+        assert_eq!(v.json["ok"], true, "{name}: {}", v.json);
+    }
+    let s = session(&e, samples::cooke_triplet());
+    let err = s
+        .run_analysis(
+            &AnalysisRequest::new("beam_profile", json!({"rays": 1000})),
+            &JobContext::new(),
+        )
+        .unwrap_err()
+        .to_string();
+    assert!(err.contains("laser_beam"), "{err}");
 }

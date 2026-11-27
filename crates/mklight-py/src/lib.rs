@@ -41,7 +41,7 @@ use crate::errors::{ErrorKind, new_err};
 /// Identifiers of the built-in sample systems (for `Engine.new(sample=...)`).
 #[pyfunction]
 fn samples() -> Vec<&'static str> {
-    mklight_core::samples::all()
+    mklight_core::samples::catalog()
         .into_iter()
         .map(|(n, _)| n)
         .collect()

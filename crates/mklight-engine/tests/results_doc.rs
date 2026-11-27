@@ -19,6 +19,7 @@ const CATEGORIES: &[&str] = &[
     "geometric",
     "radiometry",
     "polarization",
+    "beam",
     "ghost",
     "stray",
     "wave",
