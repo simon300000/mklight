@@ -4879,7 +4879,7 @@
           }
         }
       ],
-      "stop": 9,
+      "stop": 1,
       "ray_aiming": {
         "mode": "off"
       },

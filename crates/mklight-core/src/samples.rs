@@ -791,7 +791,10 @@ pub fn excimer_homogeniser() -> OpticalSystem {
         ),
         image(11),
     ];
-    sys.stop = 9;
+    // The stop at the first array: the lens analyses aim their chief rays
+    // through object space only (the paraxial model of a lens array is its
+    // axial lenslet, which would send them far off).
+    sys.stop = 1;
     sys.laser_beam = Some(LaserBeam::default());
     sys
 }
