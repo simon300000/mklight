@@ -27,13 +27,17 @@ public struct OpticalSystem: Codable, Sendable, Hashable {
     /// Solves and pickups (docs/SOLVES.md). Omitted from the JSON when empty,
     /// as the engine does, so systems without solves hash as before.
     public var solves: [Solve]
+    /// The optional laser beam source of the beam analyses
+    /// (docs/LASER_BEAM.md). Omitted from the JSON when absent, as the
+    /// engine does, so systems without one encode and hash as before.
+    public var laserBeam: LaserBeam?
 
     public init(
         name: String, notes: String = "", aperture: ApertureSpec = .default, fields: FieldSet = FieldSet(),
         wavelengths: WavelengthSet = WavelengthSet(), surfaces: [Surface], stop: Int, rayAiming: RayAiming = .off,
         environment: EnvironmentConditions = EnvironmentConditions(), coatings: [String: CoatingDef] = [:],
         mechanics: [MechanicalPart] = [], sensor: Sensor? = nil, configurations: [Configuration] = [],
-        solves: [Solve] = []
+        solves: [Solve] = [], laserBeam: LaserBeam? = nil
     ) {
         self.name = name
         self.notes = notes
@@ -49,6 +53,7 @@ public struct OpticalSystem: Codable, Sendable, Hashable {
         self.sensor = sensor
         self.configurations = configurations
         self.solves = solves
+        self.laserBeam = laserBeam
     }
 
     /// The engine's minimal valid system: object at infinity, a plane stop
@@ -78,7 +83,7 @@ public struct OpticalSystem: Codable, Sendable, Hashable {
         let c = try decoder.container(keyedBy: AnyKey.self)
         try c.allowOnly(
             "name", "notes", "aperture", "fields", "wavelengths", "surfaces", "stop", "ray_aiming", "environment",
-            "coatings", "mechanics", "sensor", "configurations", "solves")
+            "coatings", "mechanics", "sensor", "configurations", "solves", "laser_beam")
         name = try c.value("name", default: "")
         notes = try c.value("notes", default: "")
         aperture = try c.value("aperture")
@@ -93,6 +98,7 @@ public struct OpticalSystem: Codable, Sendable, Hashable {
         sensor = try c.optional("sensor")
         configurations = try c.value("configurations", default: [])
         solves = try c.value("solves", default: [])
+        laserBeam = try c.optional("laser_beam")
     }
 
     public func encode(to encoder: any Encoder) throws {
@@ -111,6 +117,7 @@ public struct OpticalSystem: Codable, Sendable, Hashable {
         try c.putOptional(sensor, "sensor")
         try c.put(configurations, "configurations")
         if !solves.isEmpty { try c.put(solves, "solves") }
+        if let laserBeam { try c.put(laserBeam, "laser_beam") }
     }
 }
 
@@ -274,6 +281,7 @@ extension OpticalSystem {
                 rules.nonNegative("invalid_sensor", "sensor.spectral_response[\(k)][1]", sample.value)
             }
         }
+        if let laserBeam { rules.laserBeam(laserBeam) }
         out += rules.take()
         for (k, cfg) in configurations.enumerated() {
             for o in cfg.overrides {

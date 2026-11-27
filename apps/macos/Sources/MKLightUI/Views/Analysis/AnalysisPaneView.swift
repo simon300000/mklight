@@ -94,7 +94,7 @@ struct AnalysisPaneView: View {
                             .transition(.opacity)
                     }
                 }
-            if let out = pane.output {
+            if let out = pane.output, !needsLaserBeam {
                 PaneFooter(pane: pane, output: out, context: context)
             }
         }
@@ -110,8 +110,14 @@ struct AnalysisPaneView: View {
         .accessibilityLabel(AnalysisCatalog.title(of: pane.analysis))
     }
 
+    /// A beam analysis of a design without a laser beam source: it shows how
+    /// to add one instead of the engine's refusal.
+    private var needsLaserBeam: Bool { AnalysisCatalog.usesLaserBeam(pane.analysis) && system.laserBeam == nil }
+
     @ViewBuilder private var content: some View {
-        if let out = pane.output {
+        if needsLaserBeam {
+            NoLaserBeamView()
+        } else if let out = pane.output {
             ZStack {
                 AnalysisResultView(analysis: pane.analysis, output: out, context: context)
                     .opacity(pane.isStale ? 0.35 : 1)

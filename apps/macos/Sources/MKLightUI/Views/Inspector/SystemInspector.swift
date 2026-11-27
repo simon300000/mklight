@@ -60,6 +60,7 @@ struct SystemInspector: View {
             anamorphicSection
             fieldsSection
             wavelengthsSection
+            LaserBeamSection(system: system) { name, change in edit(name, change) }
             Section("Environment") {
                 NumberField(title: String(localized: "Temperature"), value: system.environment.temperatureC, unit: "°C") { v in
                     edit(String(localized: "Change Temperature")) { $0.environment.temperatureC = v }

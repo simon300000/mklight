@@ -20,8 +20,10 @@ struct WelcomeView: View {
     @State private var dropTargeted = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    private var classic: [SampleSystems.Entry] { SampleSystems.bundled.filter { $0.system.surfaces.allSatisfy(\.shape.isLegacy) } }
-    private var extended: [SampleSystems.Entry] { SampleSystems.bundled.filter { !$0.system.surfaces.allSatisfy(\.shape.isLegacy) } }
+    private var lenses: [SampleSystems.Entry] { SampleSystems.bundled.filter { $0.system.laserBeam == nil } }
+    private var classic: [SampleSystems.Entry] { lenses.filter { $0.system.surfaces.allSatisfy(\.shape.isLegacy) } }
+    private var extended: [SampleSystems.Entry] { lenses.filter { !$0.system.surfaces.allSatisfy(\.shape.isLegacy) } }
+    private var beams: [SampleSystems.Entry] { SampleSystems.bundled.filter { $0.system.laserBeam != nil } }
 
     var body: some View {
         HStack(spacing: 0) {
@@ -30,6 +32,7 @@ struct WelcomeView: View {
                 VStack(alignment: .leading, spacing: Space.xl) {
                     section("Sample Designs", classic)
                     if !extended.isEmpty { section("Surface Types", extended) }
+                    if !beams.isEmpty { section("Laser Beams", beams) }
                 }
                 .padding(Space.xl)
             }

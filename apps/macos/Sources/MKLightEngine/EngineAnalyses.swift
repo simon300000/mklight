@@ -102,6 +102,9 @@ public struct SettingsField: Sendable, Hashable, Identifiable {
     public var items: JSONValue?
     /// A fixed value (`const`): the tag of a variant.
     public var constValue: JSONValue?
+    /// An advanced setting (`x-advanced`): the app shows it in a collapsed
+    /// group, after the settings most runs need.
+    public var advanced: Bool
     /// One alternative of a tagged union (`oneOf`): its title and the
     /// properties of its object, one of which is the tag with a `const`.
     public struct Variant: Sendable, Hashable, Identifiable {
@@ -149,6 +152,7 @@ public struct SettingsField: Sendable, Hashable, Identifiable {
         enumValues = if case .array(let a)? = schema["enum"] { a } else { [] }
         items = schema["items"]
         constValue = schema["const"]
+        advanced = schema["x-advanced"] == .bool(true)
         variants = (schema["oneOf"]?.array ?? []).compactMap { alt in
             guard case .object(let props)? = alt["properties"] else { return nil }
             let fields = Self.fields(props, required: [])
