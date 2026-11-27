@@ -45,6 +45,12 @@ public enum SurfaceShape: Codable, Sendable, Hashable {
     indirect case sagOverlay(
         base: SurfaceShape, normRadius: Double, testWavelengthUm: Double, astigmatism: Double,
         astigmatismAngleDeg: Double = 0, spherical: Double)
+    /// Rectangular grid of identical lenslets (SURFACES §11): lenslet
+    /// `(i, j)` is centred at `(i·pitchX, j·pitchY)`, the central one on the
+    /// vertex, its sag about that centre the conic-free biconic of
+    /// `curvatureX`, `curvatureY`. A pitch of 0 leaves that axis unsegmented
+    /// (and flat): a 1-D cylindrical array is `pitchX` and `curvatureX`.
+    case lensArray(pitchX: Double, pitchY: Double, curvatureX: Double, curvatureY: Double)
     /// Ideal thin lens of the given focal length (mm).
     case paraxial(focalLength: Double)
     /// Changes the frame only (uses the surface's `placement`).
@@ -113,6 +119,11 @@ public enum SurfaceShape: Codable, Sendable, Hashable {
                 testWavelengthUm: try c.value("test_wavelength_um"), astigmatism: try c.value("astigmatism"),
                 astigmatismAngleDeg: try c.value("astigmatism_angle_deg", default: 0),
                 spherical: try c.value("spherical"))
+        case "lens_array":
+            try c.allowOnly("type", "pitch_x", "pitch_y", "curvature_x", "curvature_y")
+            self = .lensArray(
+                pitchX: try c.value("pitch_x", default: 0), pitchY: try c.value("pitch_y", default: 0),
+                curvatureX: try c.value("curvature_x", default: 0), curvatureY: try c.value("curvature_y", default: 0))
         case "paraxial":
             try c.allowOnly("type", "focal_length")
             self = .paraxial(focalLength: try c.value("focal_length"))
@@ -174,6 +185,11 @@ public enum SurfaceShape: Codable, Sendable, Hashable {
             try c.put(astigmatism, "astigmatism")
             try c.put(angle, "astigmatism_angle_deg")
             try c.put(spherical, "spherical")
+        case .lensArray(let px, let py, let cx, let cy):
+            try c.put(px, "pitch_x")
+            try c.put(py, "pitch_y")
+            try c.put(cx, "curvature_x")
+            try c.put(cy, "curvature_y")
         case .paraxial(let f):
             try c.put(f, "focal_length")
         }

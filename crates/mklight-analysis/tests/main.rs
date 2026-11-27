@@ -11,6 +11,7 @@ mod curvature;
 mod extended;
 mod fieldmaps_split;
 mod golden;
+mod homogeniser;
 mod illumination;
 mod layout;
 mod p5_bench;

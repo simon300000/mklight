@@ -262,6 +262,60 @@ fn check_shape(out: &mut Issues, path: &str, shape: &SurfaceShape) {
             );
             series(out, "y_asphere", y_asphere, MAX_AXIS_TERMS);
         }
+        LensArray {
+            pitch_x,
+            pitch_y,
+            curvature_x,
+            curvature_y,
+        } => {
+            let axes = [("x", *pitch_x, *curvature_x), ("y", *pitch_y, *curvature_y)];
+            let mut ok = true;
+            for (a, pitch, c) in axes {
+                let p = format!("{path}.pitch_{a}");
+                ok &= out.finite(p.clone(), pitch) & out.finite(format!("{path}.curvature_{a}"), c);
+                if pitch < 0.0 {
+                    out.push(
+                        "invalid_lens_array",
+                        p,
+                        format!("must be ≥ 0 (got {pitch})"),
+                    );
+                    ok = false;
+                } else if pitch == 0.0 && c != 0.0 {
+                    out.push(
+                        "invalid_lens_array",
+                        p,
+                        format!(
+                            "an unsegmented axis (pitch 0) must be flat: set curvature_{a} to 0"
+                        ),
+                    );
+                    ok = false;
+                }
+            }
+            if ok && *pitch_x == 0.0 && *pitch_y == 0.0 {
+                out.push(
+                    "invalid_lens_array",
+                    format!("{path}.pitch_x"),
+                    "a lens array needs a pitch in x or y",
+                );
+            } else if ok && curvature_x * curvature_y < 0.0 {
+                out.push(
+                    "invalid_lens_array",
+                    format!("{path}.curvature_y"),
+                    "lenslets must be convex or concave in both axes (saddle lenslets are not supported)",
+                );
+            } else if ok {
+                // The lenslet must be real out to its cell's corner.
+                let (hx, hy) = (0.5 * pitch_x, 0.5 * pitch_y);
+                let arg = 1.0 - (curvature_x * hx).powi(2) - (curvature_y * hy).powi(2);
+                if arg.is_nan() || arg <= 0.0 {
+                    out.push(
+                        "invalid_lens_array",
+                        format!("{path}.curvature_x"),
+                        "the lenslets are too strongly curved for their pitch: the sag is not real at the cell corner",
+                    );
+                }
+            }
+        }
         Biconic {
             curvature_x,
             curvature_y,

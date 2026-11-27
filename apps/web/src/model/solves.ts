@@ -150,9 +150,10 @@ export function solveTargets(s: System, index: number): { path: ParamPath; title
   const add = (path: ParamPath, title: string) => out.push({ path, title, kinds: SOLVE_KINDS.filter((k) => kindFits(k.id, path)).map((k) => k.id) })
   add({ param: 'thickness', surface: id }, t('inspector.surface.thickness'))
   if (type === 'paraxial') add({ param: 'paraxial_focal_length', surface: id }, t('inspector.params.focalLength'))
+  else if (type === 'lens_array') add({ param: 'shape_param', surface: id, parameter: 'curvature_y' }, t('inspector.params.radiusY'))
   else if (type !== 'coordinate_break') add({ param: 'curvature', surface: id }, type === 'toroid' || type === 'biconic' ? t('inspector.params.radiusY') : t('inspector.params.radius'))
   if (['conic', 'sphere', 'even_asphere', 'odd_asphere', 'q_con', 'xy_polynomial', 'zernike_sag'].includes(type)) add({ param: 'conic', surface: id }, t('inspector.params.conic'))
-  if (type === 'toroid' || type === 'biconic') add({ param: 'shape_param', surface: id, parameter: 'curvature_x' }, t('inspector.params.radiusX'))
+  if (type === 'toroid' || type === 'biconic' || type === 'lens_array') add({ param: 'shape_param', surface: id, parameter: 'curvature_x' }, t('inspector.params.radiusX'))
   return out
 }
 

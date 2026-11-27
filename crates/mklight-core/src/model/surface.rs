@@ -114,6 +114,23 @@ pub enum SurfaceShape {
         astigmatism_angle_deg: f64,
         spherical: f64,
     },
+    /// Rectangular grid of identical lenslets (SURFACES §11). Lenslet
+    /// `(i, j)` is centred at `(i·pitch_x, j·pitch_y)`, the central one on
+    /// the vertex, and its sag about its centre is the conic-free biconic of
+    /// `curvature_x`, `curvature_y`: equal curvatures give spherical
+    /// lenslets, one zero curvature cylindrical ones. A pitch of 0 leaves
+    /// that axis unsegmented (its curvature must then be 0): a 1-D
+    /// cylindrical lens array is `pitch_x` and `curvature_x` alone.
+    LensArray {
+        #[serde(default)]
+        pitch_x: f64,
+        #[serde(default)]
+        pitch_y: f64,
+        #[serde(default)]
+        curvature_x: f64,
+        #[serde(default)]
+        curvature_y: f64,
+    },
     /// Ideal thin lens with the given focal length in mm: a perfect paraxial
     /// element that images without aberration (used for afocal output and testing).
     Paraxial { focal_length: f64 },
@@ -136,7 +153,8 @@ impl SurfaceShape {
             SurfaceShape::Diffractive { ref base, .. }
             | SurfaceShape::SagOverlay { ref base, .. } => base.curvature(),
             SurfaceShape::Toroid { curvature_y, .. }
-            | SurfaceShape::Biconic { curvature_y, .. } => curvature_y,
+            | SurfaceShape::Biconic { curvature_y, .. }
+            | SurfaceShape::LensArray { curvature_y, .. } => curvature_y,
             _ => 0.0,
         }
     }
@@ -193,6 +211,7 @@ impl SurfaceShape {
             Self::Biconic { .. } => "biconic",
             Self::XYPolynomial { .. } => "xy_polynomial",
             Self::ZernikeSag { .. } => "zernike_sag",
+            Self::LensArray { .. } => "lens_array",
             Self::Paraxial { .. } => "paraxial",
             Self::CoordinateBreak => "coordinate_break",
         }
@@ -211,6 +230,18 @@ impl SurfaceShape {
                 | Self::Paraxial { .. }
                 | Self::CoordinateBreak
         )
+    }
+
+    /// Whether only the CPU reference traces this shape: a lens array
+    /// (SURFACES §11), also beneath sag overlays. The GPU record has no
+    /// lens-array kernel, so the engine routes systems holding one to the
+    /// CPU reference (GPU.md §9).
+    pub fn cpu_only(&self) -> bool {
+        match self {
+            Self::LensArray { .. } => true,
+            Self::SagOverlay { base, .. } | Self::Diffractive { base, .. } => base.cpu_only(),
+            _ => false,
+        }
     }
 
     /// Sag on the positive y meridian, `z(0, √r²)`. For a freeform use

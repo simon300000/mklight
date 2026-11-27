@@ -476,7 +476,8 @@ fn all_param_paths() -> Vec<ParamPath> {
 /// Every extended surface shape (SURFACES.md) in one valid system: odd
 /// asphere, both Q types, diffractive phases on plane, conic and
 /// even-asphere bases with signed orders, toroid, biconic, a cylinder
-/// preset, an XY polynomial and Zernike sags in both orderings. Surface ids
+/// preset, an XY polynomial, Zernike sags in both orderings and lens
+/// arrays (cylindrical and spherical lenslets). Surface ids
 /// equal their indices. Not a sensible lens.
 fn extended_shapes() -> OpticalSystem {
     let mut s = OpticalSystem::new_empty();
@@ -617,6 +618,25 @@ fn extended_shapes() -> OpticalSystem {
             glass(),
         ),
         (SurfaceShape::Plane, MaterialRef::Air),
+        // Lens arrays: cylindrical (x only) and spherical lenslets.
+        (
+            SurfaceShape::LensArray {
+                pitch_x: 1.5,
+                pitch_y: 0.0,
+                curvature_x: 0.02,
+                curvature_y: 0.0,
+            },
+            glass(),
+        ),
+        (
+            SurfaceShape::LensArray {
+                pitch_x: 2.0,
+                pitch_y: 1.0,
+                curvature_x: -0.05,
+                curvature_y: -0.05,
+            },
+            MaterialRef::Air,
+        ),
         (SurfaceShape::Plane, MaterialRef::Air),
     ];
     let last = shapes.len() - 1;
@@ -1149,6 +1169,12 @@ fn structural_validation_cases() -> Vec<ValidationCase> {
     };
     let shape = |sh: SurfaceShape| move |s: &mut OpticalSystem| s.surfaces[2].shape = sh.clone();
     let sphere = || SurfaceShape::sphere(-435.76044);
+    let lens_array = |pitch: [f64; 2], c: [f64; 2]| SurfaceShape::LensArray {
+        pitch_x: pitch[0],
+        pitch_y: pitch[1],
+        curvature_x: c[0],
+        curvature_y: c[1],
+    };
     vec![
         // Structure of the system.
         case("stop on the object", &|s| s.stop = 0),
@@ -1252,6 +1278,35 @@ fn structural_validation_cases() -> Vec<ValidationCase> {
                 conic_y: 0.0,
                 y_asphere: vec![],
             })))),
+        ),
+        // Lens arrays (SURFACES §11).
+        case(
+            "cylindrical lens array",
+            &shape(lens_array([2.0, 0.0], [0.02, 0.0])),
+        ),
+        case(
+            "spherical lens array",
+            &shape(lens_array([1.0, 1.0], [0.5, 0.5])),
+        ),
+        case(
+            "lens array with a negative pitch",
+            &shape(lens_array([-1.0, 0.0], [0.02, 0.0])),
+        ),
+        case(
+            "lens array without a pitch",
+            &shape(lens_array([0.0, 0.0], [0.0, 0.0])),
+        ),
+        case(
+            "lens array curved along an unsegmented axis",
+            &shape(lens_array([2.0, 0.0], [0.02, 0.01])),
+        ),
+        case(
+            "lens array of saddle lenslets",
+            &shape(lens_array([1.0, 1.0], [0.1, -0.1])),
+        ),
+        case(
+            "lens array too curved for its pitch",
+            &shape(lens_array([2.0, 2.0], [0.8, 0.8])),
         ),
         // Materials.
         case(

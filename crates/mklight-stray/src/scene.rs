@@ -746,6 +746,11 @@ impl Scene {
     /// documentation).
     pub fn from_system(rs: &ResolvedSystem, opts: &SceneOptions) -> MkResult<Scene> {
         let sys = rs.system();
+        if let Some(i) = sys.surfaces.iter().position(|s| s.shape.cpu_only()) {
+            return Err(MkError::Unsupported(format!(
+                "surface {i} is a lens array, which the non-sequential scene does not model"
+            )));
+        }
         let n = rs.num_surfaces();
         let image = n - 1;
         let stop = rs.stop;

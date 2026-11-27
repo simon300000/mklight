@@ -177,7 +177,7 @@ export function readFootprints(r: AnalysisResult | undefined): Footprint[] {
 
 // MARK: Symmetry
 
-const NON_ROTATIONAL = new Set(['toroid', 'biconic', 'xy_polynomial', 'zernike_sag'])
+const NON_ROTATIONAL = new Set(['toroid', 'biconic', 'lens_array', 'xy_polynomial', 'zernike_sag'])
 
 /** The design has no rotational symmetry (both sections matter): the
  *  engine's symmetry class from the first-order result, or a surface kind

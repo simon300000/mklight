@@ -78,6 +78,7 @@ export function NumberRow({
   min,
   param,
   validate,
+  placeholder,
 }: {
   label: string
   /** A short note after the label (`melt`, the term's meaning). */
@@ -94,6 +95,8 @@ export function NumberRow({
   param?: ParamPath
   /** Why a typed value is refused (shown in a toast; the value reverts). */
   validate?: (v: number) => string | null
+  /** Shown in an empty field (default: Auto when nullable). */
+  placeholder?: string
 }) {
   const setFocus = useValueFocus((s) => s.setParam)
   const commit = (v: number | null) => {
@@ -124,7 +127,7 @@ export function NumberRow({
       }
     >
       <span className="contents" onFocus={() => param && setFocus(param)}>
-        <NumberInput ariaLabel={label} value={value} onCommit={commit} nullable={nullable} integer={integer} min={min} />
+        <NumberInput ariaLabel={label} value={value} onCommit={commit} nullable={nullable} integer={integer} min={min} placeholder={placeholder} />
       </span>
     </FormRow>
   )

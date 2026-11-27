@@ -46,3 +46,26 @@ test('beam caustic of the free-propagation sample', async ({ page }) => {
   // FWHM by default (a segmented control, or a pop-up in a narrow pane).
   await expect(pane.locator('select[aria-label="Width"]')).toHaveValue('fwhm')
 })
+
+test('the homogeniser sample makes a 10 × 10 mm flat top', async ({ page }) => {
+  // Two pairs of cylindrical lens arrays and a condenser.
+  await page.goto('./?fresh&sample=excimer_homogeniser')
+  await expect(page.getByTestId('status-capsule')).toContainText('EFL', { timeout: 60_000 })
+  const metrics = page.getByTestId('pane-beam_profile').getByTestId('beam-metrics')
+  await expect(metrics).toBeVisible({ timeout: 120_000 })
+  const value = async (id: string) => parseFloat((await metrics.getByTestId(id).textContent())!.replace('−', '-'))
+  expect(Math.abs((await value('beam-fwhm-x')) - 10)).toBeLessThan(0.3)
+  expect(Math.abs((await value('beam-fwhm-y')) - 10)).toBeLessThan(0.3)
+  await expect(page.getByTestId('pane-beam_caustic')).toBeVisible()
+
+  // A lens array's inspector: its pitches and lenslet radii, y unsegmented.
+  await page.evaluate(() => (window as unknown as { mklight: { view: { getState(): { select(i: number): void } } } }).mklight.view.getState().select(1))
+  await page.getByRole('tab', { name: 'Surface', exact: true }).click()
+  const inspector = page.getByTestId('surface-page')
+  await expect(inspector.getByLabel('Surface type')).toHaveValue('lens_array')
+  await expect(inspector.getByLabel('Pitch x')).toHaveValue('2.2')
+  // Pitch 0: an empty field reading "unsegmented".
+  await expect(inspector.getByLabel('Pitch y')).toHaveValue('')
+  await expect(inspector.getByLabel('Pitch y')).toHaveAttribute('placeholder', 'unsegmented')
+  await expect(inspector.getByTestId('sag-profile')).toBeVisible()
+})

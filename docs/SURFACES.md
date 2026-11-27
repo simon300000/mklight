@@ -431,3 +431,68 @@ fringes traces exactly as its base; others use the general sag intersection.
 toward +y (period 180°; at 45° the departure is pure xy) and is the
 `ShapeParam` parameter of the same name. Angles other than multiples of 90°
 break meridional symmetry.
+
+## 11. Lens arrays
+
+`lens_array` is a rectangular grid of identical lenslets, for fly's-eye
+condensers and beam homogenisers (LASER_BEAM §7):
+
+```json
+{"type": "lens_array", "pitch_x": 2.2, "pitch_y": 0, "curvature_x": 0.017876, "curvature_y": 0}
+```
+
+Lenslet `(i, j)` is centred at `(i·p_x, j·p_y)`, the central one on the
+vertex. A point belongs to the cell `i = ⌊x/p_x + ½⌋` (half-open cells
+`[(i − ½)p, (i + ½)p)`), and its sag is that lenslet's, about its centre
+`(u, v) = (x − i·p_x, y − j·p_y)`:
+
+```
+z = (c_x u² + c_y v²) / (1 + √(1 − c_x²u² − c_y²v²))
+```
+
+the conic-free biconic: equal curvatures give spherical lenslets, one zero
+curvature cylindrical ones. A pitch of 0 leaves that axis unsegmented, and
+its curvature must be 0: a 1-D cylindrical array is `pitch_x` and
+`curvature_x` alone. Neighbouring lenslets meet at equal sag, so the
+surface is continuous with slope steps at the cell boundaries. Missing keys
+are 0. Validation (`invalid_lens_array`): pitches finite and ≥ 0, at least
+one positive; an unsegmented axis flat; curvatures not of opposite signs
+(saddle lenslets are not supported); `1 − (c_x p_x/2)² − (c_y p_y/2)² > 0`
+(each lenslet real out to its cell's corner). `ShapeParam` `curvature_x`
+and `curvature_y` address the lenslet curvatures; the pitches have no
+parameter path.
+
+**Intersection** (`mklight-trace`, `intersect_lens_array`). One smooth
+root solve cannot cross the slope steps, so the ray is followed through
+the slab between the lowest and highest sag (0 at the vertices and the
+cell-corner sag, widened by 1 nm so `g = z − sag` has strict opposite
+signs on its faces), cell by cell in order of increasing t. In each cell
+`g` is taken against that cell's lenslet: a sign change is solved by
+bracketed Newton; equal signs at both ends with opposite slopes are
+checked at the turning point (convex or concave lenslets have one), for a
+ray that dips through a lenslet twice. The first crossing along the ray is
+the hit and its lenslet's normal the normal; the surface's fixed extent
+does not take part in the choice. A ray parallel to the plane is a miss.
+
+**First order** uses the axial lenslet (`vertex_curvatures` =
+`[c_x, 0, c_y]`) and says so in a warning; symmetry is meridional.
+**GPU:** there is no lens-array kernel. Packing a system with one fails
+with `Unsupported` and the router sends every analysis of such a system to
+the CPU reference by rule (`fallback_reason` "the system has a lens array,
+which only the CPU reference traces"), so results are the f64 reference's.
+The stray-light scene refuses lens arrays. Layout sections sample every
+lenslet's centre and boundaries (8 points per lenslet) so the profile is
+not aliased; real homogeniser lenslets sag about 10 µm and look flat at
+layout scale.
+
+Verification (`crates/mklight-trace/tests/lens_array.rs`): sag and normal
+against the analytic cylinder and sphere of each lenslet (≤ 1e-13 mm,
+1e-12), sag continuity across a boundary; 16 000 rays against the analytic
+per-cell intersection (first valid crossing over all cells) for weak and
+strong cylindrical arrays and convex and concave spherical ones, with
+rays aimed at boundaries and corners, steep rays crossing several cells
+inside the slab and rays travelling towards −z: t and the point within
+1e-9 mm, the normal within 1e-9 off the boundaries; whole traces through
+a lens-array plate equal traces through a single biconic lenslet
+decentred onto the cell hit (position 1e-10 mm, direction 1e-12);
+validation messages.

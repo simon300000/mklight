@@ -483,6 +483,7 @@
     "invalid_element_range": "元件的面范围无效",
     "invalid_environment": "环境参数无效",
     "invalid_focal_length": "理想透镜的焦距不能为 0",
+    "invalid_lens_array": "微透镜阵列的节距或曲率半径无效",
     "invalid_material": "材料定义无效",
     "invalid_mechanical_semi_diameter": "机械半口径无效",
     "invalid_mechanics": "机械结构设置无效",

@@ -12,7 +12,7 @@ import { Empty, Key, XYPlot } from '../curves/kit'
 import { SegmentedOrMenu } from '../maps/Controls'
 import { finiteRange, heatColor } from '../maps/heatScale'
 import { MapCanvas } from '../maps/MapCanvas'
-import { METRIC_ROWS, fluenceText, mmText, planeText, readBeamProfile, scaledTo, sigmaText, type AxisMetrics, type BeamProfileData, type Estimate, type MetricKey } from './beam'
+import { METRIC_ROWS, fluenceText, edgeText, mmText, planeText, readBeamProfile, scaledTo, sigmaText, type AxisMetrics, type BeamProfileData, type Estimate, type MetricKey } from './beam'
 
 type Sections = 'section' | 'integrated'
 
@@ -30,9 +30,9 @@ function EdgeValue({ m, testId }: { m: AxisMetrics; testId?: string }) {
   const sigma = [lo.sigma, hi.sigma].filter((s): s is number => s !== null)
   return (
     <td className="whitespace-nowrap py-[1px] pl-3 text-right" data-testid={testId} title={sigma.length ? `${t('beam.metrics.edgeHelp')} ${t('beam.metrics.sigmaHelp')} ${sigma.map((s) => sig(s, 2)).join(' / ')}` : t('beam.metrics.edgeHelp')}>
-      {mmText(lo.value)}
+      {edgeText(lo)}
       <span className="@max-[360px]:hidden"> / </span>
-      <span className="@max-[360px]:block">{mmText(hi.value)}</span>
+      <span className="@max-[360px]:block">{edgeText(hi)}</span>
     </td>
   )
 }

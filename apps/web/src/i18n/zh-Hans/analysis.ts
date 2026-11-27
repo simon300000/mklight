@@ -91,6 +91,7 @@ export const analysis: Translation['analysis'] = {
     odd_asphere: '奇次非球面',
     toroid: '环曲面',
     biconic: '双锥面',
+    lens_array: '微透镜阵列',
     xy_polynomial: 'XY 多项式',
     zernike_sag: '泽尼克矢高',
     diffractive: '衍射面',

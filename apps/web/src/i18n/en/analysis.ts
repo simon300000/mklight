@@ -90,6 +90,7 @@ export const analysis = {
     odd_asphere: 'Odd asphere',
     toroid: 'Toroid',
     biconic: 'Biconic',
+    lens_array: 'Lens array',
     xy_polynomial: 'Xy polynomial',
     zernike_sag: 'Zernike sag',
     diffractive: 'Diffractive',

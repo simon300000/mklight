@@ -943,7 +943,7 @@ fn convolved_peak_density(w: f64, n: f64, s: f64) -> f64 {
 
 /// The peak-fluence cases: name, tracer, surface, distance, reference
 /// (mJ/cm²).
-fn peak_cases() -> Vec<(&'static str, SequentialTracer, usize, f64, f64)> {
+pub(crate) fn peak_cases() -> Vec<(&'static str, SequentialTracer, usize, f64, f64)> {
     use AngularProfile::{Gaussian as G, Uniform as U};
     use NearFieldProfile::{Gaussian as NG, Uniform as NU};
     let gauss_peak = |fx: f64, fy: f64, e: f64| {

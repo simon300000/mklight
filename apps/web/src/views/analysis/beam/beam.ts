@@ -25,6 +25,9 @@ const num = (v: Json | undefined): number | null => {
 export interface Estimate {
   value: number | null
   sigma: number | null
+  /** The cell an edge was measured on (mm); below twice it the edge is
+   *  resolution-limited and shows as "≤ 2 × cell". */
+  resolution?: number | null
 }
 
 /** A scalar result key that may be a number, `{value|estimate, sigma}`, or a
@@ -49,7 +52,7 @@ export interface AxisMetrics {
 export function axisMetrics(m: Json | undefined, s: Json | undefined): AxisMetrics {
   const mo = obj(m) ?? {}, so = obj(s) ?? {}
   const e = (k: string): Estimate => ({ value: num(mo[k]), sigma: num(so[k]) })
-  const ev = arr(mo.edge_10_90), es = arr(so.edge_10_90)
+  const ev = arr(mo.edge_10_90), es = arr(so.edge_10_90), er = arr(mo.edge_resolution)
   return {
     centroid: e('centroid'),
     fwhm: e('fwhm'),
@@ -57,8 +60,8 @@ export function axisMetrics(m: Json | undefined, s: Json | undefined): AxisMetri
     width_90: e('width_90'),
     d4sigma: e('d4sigma'),
     edge: [
-      { value: num(ev[0]), sigma: num(es[0]) },
-      { value: num(ev[1]), sigma: num(es[1]) },
+      { value: num(ev[0]), sigma: num(es[0]), resolution: num(er[0]) },
+      { value: num(ev[1]), sigma: num(es[1]), resolution: num(er[1]) },
     ],
   }
 }
@@ -67,8 +70,16 @@ export function axisMetrics(m: Json | undefined, s: Json | undefined): AxisMetri
 export function mmText(v: number | null): string {
   if (v === null) return '—'
   const a = Math.abs(v)
-  const d = a >= 100 ? 1 : a >= 10 ? 2 : 3
+  const d = a >= 100 ? 1 : a >= 10 ? 2 : a >= 0.1 ? 3 : 4
   return v.toFixed(d).replace(/^-/, '−')
+}
+
+/** An edge width: "≤ 2 × cell" when it is narrower than twice the cell it
+ *  was measured on (resolution-limited), else its value. */
+export function edgeText(e: Estimate): string {
+  const r = e.resolution
+  if (e.value !== null && r != null && r > 0 && e.value < 2 * r) return `≤ ${mmText(2 * r)}`
+  return mmText(e.value)
 }
 /** "± 0.012" for a σ (two significant digits), or "". */
 export const sigmaText = (s: number | null) => (s === null || !(s > 0) ? '' : `± ${sig(s, 2)}`)

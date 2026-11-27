@@ -322,6 +322,25 @@ fn shape_parameters(shape: &SurfaceShape) -> Option<String> {
             terms(coefficients, |i| format!("Z{}", i + 1)),
             norm(*norm_radius),
         ],
+        SurfaceShape::LensArray {
+            pitch_x,
+            pitch_y,
+            curvature_x,
+            curvature_y,
+        } => {
+            let axis = |a: &str, p: f64, c: f64| {
+                if p == 0.0 {
+                    format!("{a}: unsegmented")
+                } else {
+                    let r = if c == 0.0 { "∞".into() } else { g(1.0 / c) };
+                    format!("pitch {a} {} mm, lenslet R{a} {r} mm", g(p))
+                }
+            };
+            vec![
+                axis("x", *pitch_x, *curvature_x),
+                axis("y", *pitch_y, *curvature_y),
+            ]
+        }
         _ => return None,
     };
     let parts: Vec<String> = parts.into_iter().filter(|p| !p.is_empty()).collect();

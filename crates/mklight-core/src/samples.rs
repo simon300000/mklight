@@ -557,6 +557,7 @@ pub fn beams() -> Vec<(&'static str, OpticalSystem)> {
     vec![
         ("excimer_30m", excimer_free_propagation()),
         ("excimer_relay", excimer_relay()),
+        ("excimer_homogeniser", excimer_homogeniser()),
     ]
 }
 
@@ -677,6 +678,126 @@ const RELAY_L1_BFD: f64 = 994.695_5;
 const RELAY_STOP_TO_L2: f64 = 1_489.401_529 - RELAY_L1_BFD;
 /// The paraxial image of the near field after L2 at 248 nm.
 pub const EXCIMER_RELAY_IMAGE_DISTANCE: f64 = 500.008_783;
+
+/// Fused silica at 248 nm (Malitson; air 1.0 in the default environment).
+const N_SILICA_248: f64 = 1.508_550_710_919_197;
+
+/// The imaging homogeniser's design (docs/LASER_BEAM.md §7): condenser
+/// focal length, lens-array pitches and focal lengths per axis, plate and
+/// condenser thicknesses (mm).
+pub mod homogeniser {
+    pub const F_CONDENSER: f64 = 500.0;
+    pub const PITCH_X: f64 = 2.2;
+    pub const PITCH_Y: f64 = 1.7;
+    pub const F_ARRAY_X: f64 = 110.0;
+    pub const F_ARRAY_Y: f64 = 85.0;
+    pub const PLATE: f64 = 3.0;
+    pub const CONDENSER: f64 = 8.0;
+    /// Laser exit to the first array, and the last array to the condenser.
+    pub const LEAD_IN: f64 = 100.0;
+    pub const TO_CONDENSER: f64 = 50.0;
+    /// Air gap from the first x array to the first y array.
+    pub const GAP_1: f64 = 10.0;
+    /// Lenslets per axis that the arrays' clear apertures hold (odd: the
+    /// central lenslet is on the axis), more than the beam fills, so every
+    /// lenslet the beam reaches is whole.
+    pub const CELLS_X: f64 = 13.0;
+    pub const CELLS_Y: f64 = 9.0;
+}
+
+/// Excimer beam homogeniser: two pairs of cylindrical fused-silica lens
+/// arrays (one pair per axis) and a condenser turn the 24 × 12 mm KrF beam
+/// into a 10 × 10 mm flat top at the condenser's focal plane.
+///
+/// Purpose: the lens-array surface and the beam analyses on a homogenised,
+/// flat-top field. Provenance: designed here as an imaging homogeniser
+/// (docs/LASER_BEAM.md §7). In each axis the second array stands one
+/// lenslet focal length f (air-equivalent, vertex to vertex) behind the
+/// first, so it images the first array's lenslet apertures to infinity and
+/// the condenser (F = 500 mm) superposes those images on its focal plane:
+/// field D = p·F/f = 2.2·500/110 = 1.7·500/85 = 10 mm. Plano-convex
+/// lenslets, curved side to the laser, R = f(n − 1) at n = 1.508551;
+/// 3 mm plates; acceptance half-angle p/2f = 10 mrad against the beam's
+/// 0.5 × 1.5 mrad; Fresnel numbers p²/4λf = 44 and 34. The arrays hold
+/// 13 × 9 lenslets, more than the beam fills, so nothing is clipped.
+pub fn excimer_homogeniser() -> OpticalSystem {
+    use homogeniser::*;
+    let mut sys = system(
+        "Excimer beam homogeniser",
+        "KrF 248 nm imaging homogeniser: cylindrical fused-silica lens arrays (pitch 2.2 mm, f 110 mm in x; 1.7 mm, f 85 mm in y) and an f 500 mm condenser give a 10 x 10 mm flat top at the condenser focal plane (D = p F / f).",
+    );
+    sys.wavelengths = krf();
+    sys.aperture = ApertureSpec::ObjectSpaceNa { value: 0.0015 };
+    sys.fields = beam_fields();
+    let n = N_SILICA_248;
+    let silica = || glass("FUSED_SILICA");
+    let array = |pitch: [f64; 2], f: [f64; 2]| {
+        let c = |f: f64| if f == 0.0 { 0.0 } else { 1.0 / (f * (n - 1.0)) };
+        SurfaceShape::LensArray {
+            pitch_x: pitch[0],
+            pitch_y: pitch[1],
+            curvature_x: c(f[0]),
+            curvature_y: c(f[1]),
+        }
+    };
+    let ax = array([PITCH_X, 0.0], [F_ARRAY_X, 0.0]);
+    let ay = array([0.0, PITCH_Y], [0.0, F_ARRAY_Y]);
+    // Clear apertures: CELLS_X × CELLS_Y lenslets.
+    let (hx, hy) = (0.5 * CELLS_X * PITCH_X, 0.5 * CELLS_Y * PITCH_Y);
+    let rect = |mut s: Surface| {
+        s.aperture = Some(crate::model::ApertureShape::Rectangular {
+            half_x: hx,
+            half_y: hy,
+        });
+        s
+    };
+    // Air gaps: the y pair f_y apart, the x pair f_x apart (air-equivalent,
+    // vertex to vertex, through the plates between them).
+    let gap_2 = F_ARRAY_Y - PLATE / n;
+    let gap_3 = F_ARRAY_X - F_ARRAY_Y - 2.0 * PLATE / n - GAP_1;
+    let fixed = |mut s: Surface, r: f64| {
+        s.semi_diameter = SemiDiameter::Fixed { value: r };
+        s
+    };
+    sys.surfaces = vec![
+        s(0, "laser exit", SurfaceShape::Plane, LEAD_IN, air()),
+        rect(s(1, "array 1 x", ax.clone(), PLATE, silica())),
+        rect(s(2, "", SurfaceShape::Plane, GAP_1, air())),
+        rect(s(3, "array 1 y", ay.clone(), PLATE, silica())),
+        rect(s(4, "", SurfaceShape::Plane, gap_2, air())),
+        rect(s(5, "array 2 y", ay, PLATE, silica())),
+        rect(s(6, "", SurfaceShape::Plane, gap_3, air())),
+        rect(s(7, "array 2 x", ax, PLATE, silica())),
+        rect(s(8, "", SurfaceShape::Plane, TO_CONDENSER, air())),
+        fixed(
+            s(
+                9,
+                "condenser",
+                sph(F_CONDENSER * (n - 1.0)),
+                CONDENSER,
+                silica(),
+            ),
+            25.0,
+        ),
+        fixed(
+            s(
+                10,
+                "",
+                SurfaceShape::Plane,
+                F_CONDENSER - CONDENSER / n,
+                air(),
+            ),
+            25.0,
+        ),
+        image(11),
+    ];
+    // The stop at the first array: the lens analyses aim their chief rays
+    // through object space only (the paraxial model of a lens array is its
+    // axial lenslet, which would send them far off).
+    sys.stop = 1;
+    sys.laser_beam = Some(LaserBeam::default());
+    sys
+}
 
 #[cfg(test)]
 mod tests {

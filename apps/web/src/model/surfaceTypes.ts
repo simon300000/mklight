@@ -26,6 +26,13 @@ export interface ShapeParam {
   options?: { value: string; title: string }[]
   /** The parameter path that makes it a variable or solve target. */
   path?: (surface: number) => ParamPath
+  /** Shown (as this value) when the shape JSON omits the key. */
+  fallback?: number
+  /** What a zero reads as (an unsegmented lens-array axis): the field shows it
+   *  as its placeholder, and clearing the field sets 0. */
+  zeroText?: () => string
+  /** The shape after setting the value, when more than the key changes. */
+  apply?: (shape: Shape, value: number) => Shape
 }
 
 export interface CoefficientList {
@@ -85,11 +92,23 @@ const param = (key: string, title: string, rest: Omit<ShapeParam, 'key' | 'title
   },
 })
 
-const radius = (key = 'curvature', title = 'radius', path: ShapeParam['path'] = curvaturePath): ShapeParam =>
-  param(key, title, { unit: 'mm', radius: true, help: 'radiusHelp', path })
+const radius = (key = 'curvature', title = 'radius', path: ShapeParam['path'] = curvaturePath, fallback?: number, help = 'radiusHelp'): ShapeParam =>
+  param(key, title, { unit: 'mm', radius: true, help, path, fallback })
 const conic = (key = 'conic', title = 'conic', path: ShapeParam['path'] = conicPath): ShapeParam => param(key, title, { unit: '', help: 'conicHelp', path })
 const normRadius = (key = 'norm_radius'): ShapeParam =>
   param(key, 'normRadius', { unit: 'mm', help: 'normRadiusHelp', path: shapeParamPath('norm_radius') })
+
+/** A lens array's pitch along `axis`; 0 leaves the axis unsegmented,
+ *  which the engine requires flat, so setting 0 also flattens the lenslets
+ *  along it. */
+const pitch = (axis: 'x' | 'y'): ShapeParam =>
+  param(`pitch_${axis}`, `pitch${axis.toUpperCase()}`, {
+    unit: 'mm',
+    help: `pitch${axis.toUpperCase()}Help`,
+    fallback: 0,
+    zeroText: () => text('params.unsegmented'),
+    apply: (shape, v) => (v === 0 ? { ...shape, [`pitch_${axis}`]: 0, [`curvature_${axis}`]: 0 } : { ...shape, [`pitch_${axis}`]: v }),
+  })
 
 /** A section whose title and footer are read through `t()` when used. */
 const section = (id: string, rest: Omit<ParamSection, 'id' | 'title' | 'footer'>, footer = false): ParamSection => ({
@@ -350,6 +369,20 @@ export const SURFACE_TYPES: SurfaceTypeDescriptor[] = [
       true,
     ),
   ]),
+  surfaceType('lens_array', 'Special', [
+    section(
+      'lenslets',
+      {
+        params: [
+          pitch('x'),
+          pitch('y'),
+          radius('curvature_x', 'radiusX', shapeParamPath('curvature_x'), 0, 'lensletRadiusHelp'),
+          radius('curvature_y', 'radiusY', shapeParamPath('curvature_y'), 0, 'lensletRadiusHelp'),
+        ],
+      },
+      true,
+    ),
+  ]),
   surfaceType('paraxial', 'Special', [
     section('idealLens', {
       params: [param('focal_length', 'focalLength', { unit: 'mm', help: 'focalLengthHelp', path: (surface) => ({ param: 'paraxial_focal_length', surface }) })],
@@ -483,6 +516,14 @@ export function changeShapeType(system: System, index: number, type: string) {
         ? { type, curvature_x: source.curvature_x, curvature_y: source.curvature_y, conic_x: 0, conic_y: source.conic_y, x_asphere: [], y_asphere: source.y_asphere }
         : { type, curvature_x: c, curvature_y: c, conic_x: k, conic_y: k, x_asphere: [], y_asphere: [] }
       break
+    case 'lens_array': {
+      // Cylindrical lenslets in x on a 1 mm pitch, of the old radius when it
+      // lies between 1 and 100 mm (keeping its sign), else of 10 mm; y
+      // unsegmented and flat. Valid: |c_x| ≤ 1/mm keeps the cell edge real.
+      const rr = c === 0 ? Infinity : Math.abs(1 / c)
+      shape = { type, pitch_x: 1, pitch_y: 0, curvature_x: rr >= 1 && rr <= 100 ? c : 0.1, curvature_y: 0 }
+      break
+    }
     case 'paraxial':
       shape = { type, focal_length: old.type === 'paraxial' ? old.focal_length : 100 }
       break

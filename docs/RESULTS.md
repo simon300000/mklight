@@ -483,7 +483,7 @@ Result (`result` in the envelope):
 | `surfaces[].shape` | object |  | The model's SurfaceShape. |
 | `surfaces[].thickness` | nf | mm | To the next vertex ("inf" for an object at infinity). |
 | `surfaces[].to_next_is_axial` | boolean |  |  |
-| `surfaces[].type` | string |  | one of `"plane"`, `"sphere"`, `"conic"`, `"even_asphere"`, `"odd_asphere"`, `"q_con"`, `"q_bfs"`, `"diffractive"`, `"toroid"`, `"biconic"`, `"xy_polynomial"`, `"zernike_sag"`, `"paraxial"`, `"coordinate_break"` |
+| `surfaces[].type` | string |  | one of `"plane"`, `"sphere"`, `"conic"`, `"even_asphere"`, `"odd_asphere"`, `"q_con"`, `"q_bfs"`, `"diffractive"`, `"toroid"`, `"biconic"`, `"xy_polynomial"`, `"zernike_sag"`, `"lens_array"`, `"paraxial"`, `"coordinate_break"` |
 | `surfaces[].vd_after` | nf? |  |  |
 | `symmetry` | string |  | one of `"rotational"`, `"meridional"`, `"none"`; System geometry symmetry. |
 | `warnings` | array<string> |  |  |
@@ -1588,6 +1588,7 @@ Result (`result` in the envelope):
 | `points[].sigma_x.centroid` | nf | mm |  |
 | `points[].sigma_x.d4sigma` | nf | mm | Four standard deviations (second-moment width). |
 | `points[].sigma_x.edge_10_90` | [nf; 2] |  | 10–90 % edge widths [low side, high side], mm. |
+| `points[].sigma_x.edge_resolution` | [nf; 2] |  | Cell each edge was measured on [low side, high side], mm: the profile cell, or 1/32 of it for an edge narrower than 3 cells. An edge below twice its cell is resolution-limited. |
 | `points[].sigma_x.fwhm` | nf | mm | Full width at half maximum. |
 | `points[].sigma_x.width_1e2` | nf | mm | Full width at 1/e² of the maximum. |
 | `points[].sigma_x.width_90` | nf | mm | Width holding the central 90 % of the energy. |
@@ -1595,6 +1596,7 @@ Result (`result` in the envelope):
 | `points[].sigma_y.centroid` | nf | mm |  |
 | `points[].sigma_y.d4sigma` | nf | mm | Four standard deviations (second-moment width). |
 | `points[].sigma_y.edge_10_90` | [nf; 2] |  | 10–90 % edge widths [low side, high side], mm. |
+| `points[].sigma_y.edge_resolution` | [nf; 2] |  | Cell each edge was measured on [low side, high side], mm: the profile cell, or 1/32 of it for an edge narrower than 3 cells. An edge below twice its cell is resolution-limited. |
 | `points[].sigma_y.fwhm` | nf | mm | Full width at half maximum. |
 | `points[].sigma_y.width_1e2` | nf | mm | Full width at 1/e² of the maximum. |
 | `points[].sigma_y.width_90` | nf | mm | Width holding the central 90 % of the energy. |
@@ -1602,6 +1604,7 @@ Result (`result` in the envelope):
 | `points[].x.centroid` | nf | mm |  |
 | `points[].x.d4sigma` | nf | mm | Four standard deviations (second-moment width). |
 | `points[].x.edge_10_90` | [nf; 2] |  | 10–90 % edge widths [low side, high side], mm. |
+| `points[].x.edge_resolution` | [nf; 2] |  | Cell each edge was measured on [low side, high side], mm: the profile cell, or 1/32 of it for an edge narrower than 3 cells. An edge below twice its cell is resolution-limited. |
 | `points[].x.fwhm` | nf | mm | Full width at half maximum. |
 | `points[].x.width_1e2` | nf | mm | Full width at 1/e² of the maximum. |
 | `points[].x.width_90` | nf | mm | Width holding the central 90 % of the energy. |
@@ -1609,6 +1612,7 @@ Result (`result` in the envelope):
 | `points[].y.centroid` | nf | mm |  |
 | `points[].y.d4sigma` | nf | mm | Four standard deviations (second-moment width). |
 | `points[].y.edge_10_90` | [nf; 2] |  | 10–90 % edge widths [low side, high side], mm. |
+| `points[].y.edge_resolution` | [nf; 2] |  | Cell each edge was measured on [low side, high side], mm: the profile cell, or 1/32 of it for an edge narrower than 3 cells. An edge below twice its cell is resolution-limited. |
 | `points[].y.fwhm` | nf | mm | Full width at half maximum. |
 | `points[].y.width_1e2` | nf | mm | Full width at 1/e² of the maximum. |
 | `points[].y.width_90` | nf | mm | Width holding the central 90 % of the energy. |
@@ -1671,6 +1675,7 @@ Result (`result` in the envelope):
 | `sigma_x.centroid` | nf | mm |  |
 | `sigma_x.d4sigma` | nf | mm | Four standard deviations (second-moment width). |
 | `sigma_x.edge_10_90` | [nf; 2] |  | 10–90 % edge widths [low side, high side], mm. |
+| `sigma_x.edge_resolution` | [nf; 2] |  | Cell each edge was measured on [low side, high side], mm: the profile cell, or 1/32 of it for an edge narrower than 3 cells. An edge below twice its cell is resolution-limited. |
 | `sigma_x.fwhm` | nf | mm | Full width at half maximum. |
 | `sigma_x.width_1e2` | nf | mm | Full width at 1/e² of the maximum. |
 | `sigma_x.width_90` | nf | mm | Width holding the central 90 % of the energy. |
@@ -1678,6 +1683,7 @@ Result (`result` in the envelope):
 | `sigma_y.centroid` | nf | mm |  |
 | `sigma_y.d4sigma` | nf | mm | Four standard deviations (second-moment width). |
 | `sigma_y.edge_10_90` | [nf; 2] |  | 10–90 % edge widths [low side, high side], mm. |
+| `sigma_y.edge_resolution` | [nf; 2] |  | Cell each edge was measured on [low side, high side], mm: the profile cell, or 1/32 of it for an edge narrower than 3 cells. An edge below twice its cell is resolution-limited. |
 | `sigma_y.fwhm` | nf | mm | Full width at half maximum. |
 | `sigma_y.width_1e2` | nf | mm | Full width at 1/e² of the maximum. |
 | `sigma_y.width_90` | nf | mm | Width holding the central 90 % of the energy. |
@@ -1690,6 +1696,7 @@ Result (`result` in the envelope):
 | `x.centroid` | nf | mm |  |
 | `x.d4sigma` | nf | mm | Four standard deviations (second-moment width). |
 | `x.edge_10_90` | [nf; 2] |  | 10–90 % edge widths [low side, high side], mm. |
+| `x.edge_resolution` | [nf; 2] |  | Cell each edge was measured on [low side, high side], mm: the profile cell, or 1/32 of it for an edge narrower than 3 cells. An edge below twice its cell is resolution-limited. |
 | `x.fwhm` | nf | mm | Full width at half maximum. |
 | `x.width_1e2` | nf | mm | Full width at 1/e² of the maximum. |
 | `x.width_90` | nf | mm | Width holding the central 90 % of the energy. |
@@ -1697,6 +1704,7 @@ Result (`result` in the envelope):
 | `y.centroid` | nf | mm |  |
 | `y.d4sigma` | nf | mm | Four standard deviations (second-moment width). |
 | `y.edge_10_90` | [nf; 2] |  | 10–90 % edge widths [low side, high side], mm. |
+| `y.edge_resolution` | [nf; 2] |  | Cell each edge was measured on [low side, high side], mm: the profile cell, or 1/32 of it for an edge narrower than 3 cells. An edge below twice its cell is resolution-limited. |
 | `y.fwhm` | nf | mm | Full width at half maximum. |
 | `y.width_1e2` | nf | mm | Full width at 1/e² of the maximum. |
 | `y.width_90` | nf | mm | Width holding the central 90 % of the energy. |

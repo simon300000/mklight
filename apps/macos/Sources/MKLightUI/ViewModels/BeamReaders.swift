@@ -15,6 +15,9 @@ public struct BeamAxisMetrics: Sendable, Equatable {
     public var d4sigma: Double?
     /// 10–90 % edge widths, low side and high side.
     public var edge: [Double]?
+    /// The cell each edge was measured on (mm): an edge narrower than
+    /// twice its cell is resolution-limited.
+    public var edgeResolution: [Double]?
 
     public init?(_ j: JSONValue?) {
         guard let j, j.object != nil else { return nil }
@@ -24,6 +27,15 @@ public struct BeamAxisMetrics: Sendable, Equatable {
         width90 = j["width_90"]?.nf
         d4sigma = j["d4sigma"]?.nf
         edge = j["edge_10_90"]?.nfArray
+        edgeResolution = j["edge_resolution"]?.nfArray
+    }
+
+    /// Twice the coarser edge cell when the mean edge is narrower than it
+    /// (resolution-limited: the edge is at most this), else nil.
+    public var edgeLimit: Double? {
+        guard let r = edgeResolution, r.count == 2, let e = value(.edge), e.isFinite else { return nil }
+        let limit = 2 * max(r[0], r[1])
+        return limit > 0 && e < limit ? limit : nil
     }
 
     /// The width metrics the views offer, FWHM first.
@@ -237,9 +249,14 @@ public struct BeamProfileData: Sendable {
         BeamAxisMetrics.Width.allCases.compactMap { w in
             guard let vx = x.value(w), let vy = y.value(w), vx.isFinite || vy.isFinite else { return nil }
             let sx = Self.sigma(sigmaX, w), sy = Self.sigma(sigmaY, w)
+            // A resolution-limited edge: at most twice its cell.
+            let lx = w == .edge ? x.edgeLimit : nil, ly = w == .edge ? y.edgeLimit : nil
             return Row(
-                metric: w, x: BeamFormat.number(vx, sigma: sx), y: BeamFormat.number(vy, sigma: sy),
-                sigmaX: BeamFormat.sigma(sx, of: vx), sigmaY: BeamFormat.sigma(sy, of: vy))
+                metric: w,
+                x: lx.map { "≤ " + BeamFormat.number($0) } ?? BeamFormat.number(vx, sigma: sx),
+                y: ly.map { "≤ " + BeamFormat.number($0) } ?? BeamFormat.number(vy, sigma: sy),
+                sigmaX: lx == nil ? BeamFormat.sigma(sx, of: vx) : nil,
+                sigmaY: ly == nil ? BeamFormat.sigma(sy, of: vy) : nil)
         }
     }
 

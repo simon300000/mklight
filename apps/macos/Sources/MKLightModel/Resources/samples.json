@@ -4435,5 +4435,484 @@
         "repetition_rate_hz": 0.0
       }
     }
+  },
+  {
+    "id": "excimer_homogeniser",
+    "system": {
+      "name": "Excimer beam homogeniser",
+      "notes": "KrF 248 nm imaging homogeniser: cylindrical fused-silica lens arrays (pitch 2.2 mm, f 110 mm in x; 1.7 mm, f 85 mm in y) and an f 500 mm condenser give a 10 x 10 mm flat top at the condenser focal plane (D = p F / f).",
+      "aperture": {
+        "type": "object_space_na",
+        "value": 0.0015
+      },
+      "fields": {
+        "kind": "object_height",
+        "fields": [
+          {
+            "x": 0.0,
+            "y": 0.0,
+            "weight": 1.0,
+            "vignetting": {
+              "vdx": 0.0,
+              "vdy": 0.0,
+              "vcx": 0.0,
+              "vcy": 0.0
+            }
+          },
+          {
+            "x": 0.0,
+            "y": 6.0,
+            "weight": 1.0,
+            "vignetting": {
+              "vdx": 0.0,
+              "vdy": 0.0,
+              "vcx": 0.0,
+              "vcy": 0.0
+            }
+          },
+          {
+            "x": 12.0,
+            "y": 0.0,
+            "weight": 1.0,
+            "vignetting": {
+              "vdx": 0.0,
+              "vdy": 0.0,
+              "vcx": 0.0,
+              "vcy": 0.0
+            }
+          },
+          {
+            "x": 12.0,
+            "y": 6.0,
+            "weight": 1.0,
+            "vignetting": {
+              "vdx": 0.0,
+              "vdy": 0.0,
+              "vcx": 0.0,
+              "vcy": 0.0
+            }
+          }
+        ]
+      },
+      "wavelengths": {
+        "wavelengths": [
+          {
+            "um": 0.248,
+            "weight": 1.0
+          }
+        ],
+        "primary": 0
+      },
+      "surfaces": [
+        {
+          "id": 0,
+          "label": "laser exit",
+          "shape": {
+            "type": "plane"
+          },
+          "thickness": 100.0,
+          "material": {
+            "type": "air"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": null,
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 1,
+          "label": "array 1 x",
+          "shape": {
+            "type": "lens_array",
+            "pitch_x": 2.2,
+            "pitch_y": 0.0,
+            "curvature_x": 0.017876111262291668,
+            "curvature_y": 0.0
+          },
+          "thickness": 3.0,
+          "material": {
+            "type": "catalog",
+            "catalog": null,
+            "name": "FUSED_SILICA"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": {
+            "type": "rectangular",
+            "half_x": 14.3,
+            "half_y": 7.6499999999999995
+          },
+          "placement": null,
+          "coating": null,
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 2,
+          "label": "",
+          "shape": {
+            "type": "plane"
+          },
+          "thickness": 10.0,
+          "material": {
+            "type": "air"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": {
+            "type": "rectangular",
+            "half_x": 14.3,
+            "half_y": 7.6499999999999995
+          },
+          "placement": null,
+          "coating": null,
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 3,
+          "label": "array 1 y",
+          "shape": {
+            "type": "lens_array",
+            "pitch_x": 0.0,
+            "pitch_y": 1.7,
+            "curvature_x": 0.0,
+            "curvature_y": 0.02313379104531863
+          },
+          "thickness": 3.0,
+          "material": {
+            "type": "catalog",
+            "catalog": null,
+            "name": "FUSED_SILICA"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": {
+            "type": "rectangular",
+            "half_x": 14.3,
+            "half_y": 7.6499999999999995
+          },
+          "placement": null,
+          "coating": null,
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 4,
+          "label": "",
+          "shape": {
+            "type": "plane"
+          },
+          "thickness": 83.01133632546431,
+          "material": {
+            "type": "air"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": {
+            "type": "rectangular",
+            "half_x": 14.3,
+            "half_y": 7.6499999999999995
+          },
+          "placement": null,
+          "coating": null,
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 5,
+          "label": "array 2 y",
+          "shape": {
+            "type": "lens_array",
+            "pitch_x": 0.0,
+            "pitch_y": 1.7,
+            "curvature_x": 0.0,
+            "curvature_y": 0.02313379104531863
+          },
+          "thickness": 3.0,
+          "material": {
+            "type": "catalog",
+            "catalog": null,
+            "name": "FUSED_SILICA"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": {
+            "type": "rectangular",
+            "half_x": 14.3,
+            "half_y": 7.6499999999999995
+          },
+          "placement": null,
+          "coating": null,
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 6,
+          "label": "",
+          "shape": {
+            "type": "plane"
+          },
+          "thickness": 11.022672650928616,
+          "material": {
+            "type": "air"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": {
+            "type": "rectangular",
+            "half_x": 14.3,
+            "half_y": 7.6499999999999995
+          },
+          "placement": null,
+          "coating": null,
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 7,
+          "label": "array 2 x",
+          "shape": {
+            "type": "lens_array",
+            "pitch_x": 2.2,
+            "pitch_y": 0.0,
+            "curvature_x": 0.017876111262291668,
+            "curvature_y": 0.0
+          },
+          "thickness": 3.0,
+          "material": {
+            "type": "catalog",
+            "catalog": null,
+            "name": "FUSED_SILICA"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": {
+            "type": "rectangular",
+            "half_x": 14.3,
+            "half_y": 7.6499999999999995
+          },
+          "placement": null,
+          "coating": null,
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 8,
+          "label": "",
+          "shape": {
+            "type": "plane"
+          },
+          "thickness": 50.0,
+          "material": {
+            "type": "air"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": {
+            "type": "rectangular",
+            "half_x": 14.3,
+            "half_y": 7.6499999999999995
+          },
+          "placement": null,
+          "coating": null,
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 9,
+          "label": "condenser",
+          "shape": {
+            "type": "conic",
+            "curvature": 0.003932744477704167,
+            "conic": 0.0
+          },
+          "thickness": 8.0,
+          "material": {
+            "type": "catalog",
+            "catalog": null,
+            "name": "FUSED_SILICA"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "fixed",
+            "value": 25.0
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": null,
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 10,
+          "label": "",
+          "shape": {
+            "type": "plane"
+          },
+          "thickness": 494.6968968679048,
+          "material": {
+            "type": "air"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "fixed",
+            "value": 25.0
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": null,
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        },
+        {
+          "id": 11,
+          "label": "IMA",
+          "shape": {
+            "type": "plane"
+          },
+          "thickness": 0.0,
+          "material": {
+            "type": "air"
+          },
+          "interaction": "refract",
+          "semi_diameter": {
+            "mode": "auto"
+          },
+          "aperture": null,
+          "placement": null,
+          "coating": null,
+          "scatter": null,
+          "diffraction_efficiency": {
+            "type": "ideal"
+          },
+          "edge": {
+            "mechanical_semi_diameter": null,
+            "edge_scatter": null
+          }
+        }
+      ],
+      "stop": 1,
+      "ray_aiming": {
+        "mode": "off"
+      },
+      "environment": {
+        "temperature_c": 20.0,
+        "pressure_atm": 1.0
+      },
+      "coatings": {},
+      "mechanics": [],
+      "sensor": null,
+      "configurations": [],
+      "laser_beam": {
+        "x": {
+          "width_mm": 24.0,
+          "profile": "flat_top",
+          "order": 6.0,
+          "divergence_mrad": 1.0,
+          "angular_profile": "gaussian",
+          "offset_mm": 0.0,
+          "tilt_mrad": 0.0
+        },
+        "y": {
+          "width_mm": 12.0,
+          "profile": "flat_top",
+          "order": 6.0,
+          "divergence_mrad": 3.0,
+          "angular_profile": "gaussian",
+          "offset_mm": 0.0,
+          "tilt_mrad": 0.0
+        },
+        "pulse_energy_mj": 500.0,
+        "repetition_rate_hz": 0.0
+      }
+    }
   }
 ]

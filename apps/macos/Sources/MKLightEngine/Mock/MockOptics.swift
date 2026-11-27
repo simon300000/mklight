@@ -146,7 +146,8 @@ struct MockOptics {
                 switch s.shape {
                 case .conic(let c, _), .evenAsphere(let c, _, _): phi = c * (nPrime - bigN)
                 case .paraxial(let f): phi = f != 0 ? 1 / f : 0
-                case .plane, .coordinateBreak: phi = 0
+                // The mock treats a lens array as its plane carrier.
+                case .plane, .coordinateBreak, .lensArray: phi = 0
                 case .diffractive(let base, let ph):
                     // Base power plus the order's phase power −mλA₁/(π r_n²).
                     let a1 = ph.coefficients.first ?? 0
@@ -367,7 +368,8 @@ struct MockOptics {
             return (c * rho / (1 + s), s > 0 ? c / (2 * s) : .infinity)
         }
         switch shape {
-        case .plane, .paraxial, .coordinateBreak: return (0, 0)
+        // Mock approximation: a lens array is its plane carrier.
+        case .plane, .paraxial, .coordinateBreak, .lensArray: return (0, 0)
         case .conic(let c, let k): return conic(c, k).map { (z: $0.0, dz: $0.1) }
         case .evenAsphere(let c, let k, let a):
             guard let (z0, d0) = conic(c, k) else { return nil }
@@ -421,7 +423,7 @@ struct MockOptics {
             return t
         }
         switch shape {
-        case .plane, .paraxial, .coordinateBreak: return planeT()
+        case .plane, .paraxial, .coordinateBreak, .lensArray: return planeT()
         case .conic(let c, let k): return conicT(c, k)
         case .diffractive(let base, _): return intersect(base, q, d)
         default:
