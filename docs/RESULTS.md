@@ -1637,7 +1637,7 @@ Result (`result` in the envelope):
 | `map.x_range` | [number; 2] |  |  |
 | `map.y_range` | [number; 2] |  |  |
 | `max_pixel_fluence` | nf | mJ/cm² | Largest map pixel; biased up by sampling noise (several per cent at the defaults). |
-| `peak_fluence` | nf | mJ/cm² | Peak fluence: plateau mean or local quadratic fit near the beam centre, located and measured on independent rays. |
+| `peak_fluence` | nf | mJ/cm² | Peak fluence from the rays: the energy in a window of ±0.35 FWHM about the beam centre, scaled by the marginal profiles' peak-to-window ratios (exact for separable beams, free of pixel noise bias). |
 | `peak_fluence_sigma` | nf | mJ/cm² | Monte Carlo standard error of peak_fluence. |
 | `plane` | object |  |  |
 | `plane.distance_mm` | number | mm |  |

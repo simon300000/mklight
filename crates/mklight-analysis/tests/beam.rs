@@ -857,42 +857,111 @@ fn beam_samples_trace() {
 // Peak fluence
 
 #[test]
-fn peak_estimate_is_exact_on_noise_free_maps() {
-    let (nx, ny) = (80usize, 50usize);
-    let flat = vec![7.0; nx * ny];
-    // A Gaussian peak at (40.3, 24.6) px, σ 9 × 6 px.
-    let gauss: Vec<f64> = (0..nx * ny)
-        .map(|k| {
-            let (x, y) = ((k % nx) as f64 + 0.5 - 40.3, (k / nx) as f64 + 0.5 - 24.6);
-            5.0 * (-0.5 * ((x / 9.0).powi(2) + (y / 6.0).powi(2))).exp()
-        })
-        .collect();
-    for (name, f, want, fwhm, tol) in [
-        ("flat", &flat, 7.0, 40.0, 1e-12),
-        // Pixel values are point samples here; the quartic term of the
-        // Gaussian over the window (−0.2 %) and the vertex's sub-pixel
-        // offset are the only biases.
-        ("Gaussian", &gauss, 5.0, 6.0 * FWHM_SIGMA, 4e-3),
-    ] {
-        // Little noise (1e6 rays per pixel): the window is the smallest.
-
-        let batches = vec![f.clone(); 8];
-        let (p, s) = peak_estimate(f, &batches, nx, ny, [40.3, 24.6], [fwhm, fwhm]);
-        eprintln!("noise-free {name}: peak {p} (want {want}), σ {s}");
-        assert!((p / want - 1.0).abs() < tol, "{name}: {p}");
-        assert!(s < 1e-9);
+fn separable_peak_is_exact_without_noise() {
+    // Weighted grids of points standing in for rays: weight = density ×
+    // cell area, so the "rays" carry no sampling noise.
+    // A whole number of grid steps per profile cell (no aliasing).
+    let h = 0.025;
+    let grid = |f: &dyn Fn(f64, f64) -> f64, half: [f64; 2]| {
+        let (mut x, mut y, mut e) = (Vec::new(), Vec::new(), Vec::new());
+        let (nx, ny) = ((2.0 * half[0] / h) as usize, (2.0 * half[1] / h) as usize);
+        for j in 0..ny {
+            for i in 0..nx {
+                let (u, v) = (
+                    -half[0] + (i as f64 + 0.5) * h,
+                    -half[1] + (j as f64 + 0.5) * h,
+                );
+                x.push(u);
+                y.push(v);
+                e.push(f(u, v) * h * h);
+            }
+        }
+        (x, y, e)
+    };
+    let profiles = |half: [f64; 2]| Grid {
+        n: [(half[0] / 0.1) as usize, (half[1] / 0.05) as usize],
+        x_range: [-half[0], half[0]],
+        y_range: [-half[1], half[1]],
+    };
+    // Gaussian, σ 4 × 2 mm, peak 3 mJ/mm².
+    let g = |u: f64, v: f64| 3.0 * (-0.5 * ((u / 4.0).powi(2) + (v / 2.0).powi(2))).exp();
+    // Trapezoid ⊗ trapezoid (rect 10 ⊗ rect 4, rect 6 ⊗ rect 2), peak 2.
+    let tr = |u: f64, a: f64, b: f64| ((0.5 * (a + b) - u.abs()) / a.min(b)).clamp(0.0, 1.0);
+    let t = |u: f64, v: f64| 2.0 * tr(u, 10.0, 4.0) * tr(v, 6.0, 2.0);
+    type Density2<'a> = &'a dyn Fn(f64, f64) -> f64;
+    type Case<'a> = (&'a str, Density2<'a>, [f64; 2], [f64; 2], f64);
+    let cases: [Case; 2] = [
+        (
+            "Gaussian",
+            &g,
+            [20.0, 10.0],
+            [4.0 * FWHM_SIGMA, 2.0 * FWHM_SIGMA],
+            3.0,
+        ),
+        ("trapezoid", &t, [9.0, 6.0], [10.0, 6.0], 2.0),
+    ];
+    for (name, f, half, fwhm, want) in cases {
+        let (x, y, e) = grid(f, half);
+        let p = separable_peak(
+            &x,
+            &y,
+            &e,
+            [0.0, 0.0],
+            [PEAK_WINDOW * fwhm[0], PEAK_WINDOW * fwhm[1]],
+            &profiles(half),
+            None,
+        )
+        .0 / 100.0;
+        eprintln!("noise-free {name}: peak {p} (want {want})");
+        assert!((p / want - 1.0).abs() < 5e-4, "{name}: {p}");
     }
 }
 
-#[test]
-fn peak_fluence_is_unbiased() {
+/// Density at 0 of a centred near field (FWHM `w`, super-Gaussian order
+/// `n`, 0 = uniform) convolved with a centred Gaussian of standard
+/// deviation `s` (0 = none): ∫ N(x) G(x) dx / ∫ N.
+fn convolved_peak_density(w: f64, n: f64, s: f64) -> f64 {
+    let near = |x: f64| {
+        let u = (2.0 * x / w).abs();
+        if n == 0.0 {
+            if u < 1.0 { 1.0 } else { 0.0 }
+        } else {
+            (-std::f64::consts::LN_2 * u.powf(n)).exp()
+        }
+    };
+    let k = 400_000;
+    let half = w + 10.0 * s;
+    let h = 2.0 * half / k as f64;
+    let xs = (0..k).map(|i| -half + (i as f64 + 0.5) * h);
+    let total: f64 = xs.clone().map(near).sum::<f64>() * h;
+    if s == 0.0 {
+        return 1.0 / total;
+    }
+    let g = |x: f64| (-0.5 * (x / s).powi(2)).exp() / (s * (std::f64::consts::TAU).sqrt());
+    xs.map(|x| near(x) * g(x)).sum::<f64>() * h / total
+}
+
+/// The peak-fluence cases: name, tracer, surface, distance, reference
+/// (mJ/cm²).
+fn peak_cases() -> Vec<(&'static str, SequentialTracer, usize, f64, f64)> {
     use AngularProfile::{Gaussian as G, Uniform as U};
     use NearFieldProfile::{Gaussian as NG, Uniform as NU};
     let gauss_peak = |fx: f64, fy: f64, e: f64| {
         let (sx, sy) = (fx / FWHM_SIGMA, fy / FWHM_SIGMA);
         e / (std::f64::consts::TAU * sx * sy) * 100.0
     };
-    let mut cases: Vec<(&str, SequentialTracer, usize, f64, f64)> = vec![
+    // The default beam (flat tops ⊗ Gaussian divergence) after z mm.
+    let default_at = |z: f64| {
+        let sx = z * 1e-3 / FWHM_SIGMA;
+        let sy = z * 3e-3 / FWHM_SIGMA;
+        500.0
+            * convolved_peak_density(24.0, 20.0, sx)
+            * convolved_peak_density(12.0, 20.0, sy)
+            * 100.0
+    };
+    let relay = samples::excimer_relay();
+    let image = relay.surfaces.len() - 1;
+    vec![
         (
             "flat top 24 × 12, z = 0",
             tracer(free_space(LaserBeam::default(), 1000.0)),
@@ -921,35 +990,81 @@ fn peak_fluence_is_unbiased() {
             10_000.0,
             gauss_peak(200f64.sqrt(), 925f64.sqrt(), 500.0),
         ),
-    ];
-    let relay = samples::excimer_relay();
-    let image = relay.surfaces.len() - 1;
-    // |M| = 0.500 010 (real-ray A) squares into the fluence.
-    cases.push((
-        "relay image (−0.5 ×)",
-        tracer(relay),
-        image,
-        0.0,
-        LaserBeam::default().near_field_peak_fluence() / (0.500_010f64 * 0.500_010),
-    ));
-    for (name, t, surface, d, want) in &cases {
-        for rays in [1_000_000, 100_000] {
-            let p = profile(t, *surface, *d, rays, 51);
-            let err = p.peak_fluence / want - 1.0;
-            eprintln!(
-                "peak {name:<34} N {rays:>7}: ref {want:8.2} peak {:8.2} (σ {:.2}, {:+.2} %, {:+.1}σ), max pixel {:8.2} ({:+.1} %)",
-                p.peak_fluence,
-                p.peak_fluence_sigma,
-                100.0 * err,
-                (p.peak_fluence - want) / p.peak_fluence_sigma,
-                p.max_pixel_fluence,
-                100.0 * (p.max_pixel_fluence / want - 1.0)
-            );
-            assert!(err.abs() < 0.02, "{name} N {rays}: {err}");
-            assert!(
-                (p.peak_fluence - want).abs() < K_SIGMA * p.peak_fluence_sigma + 2e-3 * want,
-                "{name} N {rays}"
-            );
+        (
+            // |M| = 0.500 010 (real-ray A) squares into the fluence.
+            "relay image (−0.5 ×)",
+            tracer(relay),
+            image,
+            0.0,
+            LaserBeam::default().near_field_peak_fluence() / (0.500_010f64 * 0.500_010),
+        ),
+        (
+            "default beam, 20 m",
+            tracer(free_space(LaserBeam::default(), 1000.0)),
+            0,
+            20_000.0,
+            default_at(20_000.0),
+        ),
+        (
+            "default beam, 30 m",
+            tracer(free_space(LaserBeam::default(), 1000.0)),
+            0,
+            30_000.0,
+            default_at(30_000.0),
+        ),
+    ]
+}
+
+/// Every case at every ray count and bin count: |error| ≤ `rel` and
+/// ≤ `k_sigma` standard errors.
+fn check_peaks(rays: &[usize], bins: &[usize], rel: f64, k_sigma: f64) {
+    // The reference density agrees with the closed form at z = 0:
+    // 1 / (W·Γ(1.05)/(ln 2)^0.05).
+    assert!((convolved_peak_density(24.0, 20.0, 0.0) * 24.0 * 0.991_509 - 1.0).abs() < 1e-5);
+    for (name, t, surface, d, want) in peak_cases() {
+        for &n in rays {
+            for &b in bins {
+                let s = BeamProfileSettings {
+                    surface: Some(surface),
+                    distance_mm: d,
+                    rays: n,
+                    bins: b,
+                    seed: 51,
+                    ..Default::default()
+                };
+                let p = beam_profile(&t, &s, &JobContext::new()).unwrap();
+                let err = p.peak_fluence / want - 1.0;
+                let z = (p.peak_fluence - want) / p.peak_fluence_sigma;
+                eprintln!(
+                    "peak {name:<34} N {n:>8} bins {b:>3}: ref {want:8.3} peak {:8.3} (σ {:.3}, {:+.2} %, {z:+.1}σ), max pixel {:8.2} ({:+.1} %)",
+                    p.peak_fluence,
+                    p.peak_fluence_sigma,
+                    100.0 * err,
+                    p.max_pixel_fluence,
+                    100.0 * (p.max_pixel_fluence / want - 1.0)
+                );
+                assert!(err.abs() <= rel, "{name} N {n} bins {b}: {err}");
+                assert!(z.abs() <= k_sigma, "{name} N {n} bins {b}: {z}σ");
+            }
         }
     }
+}
+
+#[test]
+fn peak_fluence_is_unbiased() {
+    check_peaks(&[1_000_000], &[100, 200], 0.005, 3.0);
+}
+
+/// The same at 4e6 and 1.6e7 rays (slow in a debug build): run with
+/// `cargo test --release -p mklight-analysis --test tests beam::peak -- --ignored`.
+#[test]
+#[ignore]
+fn peak_fluence_is_unbiased_at_many_rays() {
+    check_peaks(&[4_000_000, 16_000_000], &[100, 200], 0.005, 3.0);
+}
+
+#[test]
+fn peak_fluence_at_few_rays() {
+    // 1e5 rays: within 3σ (σ about 1 %).
+    check_peaks(&[100_000], &[100], 0.04, 3.0);
 }

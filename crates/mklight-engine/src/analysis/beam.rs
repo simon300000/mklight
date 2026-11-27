@@ -146,7 +146,7 @@ impl Analysis for BeamProfile {
                     "peak_fluence",
                     nf_u(
                         "mJ/cm²",
-                        "Peak fluence: plateau mean or local quadratic fit near the beam centre, located and measured on independent rays.",
+                        "Peak fluence from the rays: the energy in a window of ±0.35 FWHM about the beam centre, scaled by the marginal profiles' peak-to-window ratios (exact for separable beams, free of pixel noise bias).",
                     ),
                 ),
                 (
