@@ -99,7 +99,8 @@ the longer side, square pixels). Advanced (`x-advanced` in the schema):
 Result: `plane`, `rays` (launched, arrived, clipped, lost), `energy`
 (pulse, transmitted mJ and fraction, average power W or null), metrics `x`
 and `y` with their Monte Carlo standard errors `sigma_x`, `sigma_y`,
-`peak_fluence`, `plateau_fluence`, `uniformity`, and the grids `map` and
+`peak_fluence` with `peak_fluence_sigma`, `max_pixel_fluence`,
+`plateau_fluence`, `uniformity`, and the grids `map` and
 `profiles`. Buffers: `fluence` [ny, nx] mJ/cm², `section_x` / `section_y`
 (map row and column through the centroid, mJ/cm²), `profile_x` /
 `profile_y` (marginal energy per length, mJ/mm). Coordinates are in the
@@ -137,13 +138,36 @@ interpolated linearly between cell centres, searching from the outside
 in.
 
 2-D quantities from the fluence map (square pixels, mJ/cm²):
-`peak_fluence` is the largest pixel (biased up by noise), `plateau_fluence`
-the mean over the **uniformity region**, the rectangle of 80 % of the FWHM
-in x and y centred on the half-maximum midpoints. `uniformity.peak_to_valley`
-is (max − min)/mean and `uniformity.rms` the pixel standard deviation/mean
-over that region; `uniformity.noise_rms` is the RMS the ray counting noise
-alone gives (√Σw²/Σw per pixel). Uniformity is only meaningful when `rms`
-is well above `noise_rms`; otherwise trace more rays or use fewer bins.
+
+* `peak_fluence` (with its standard error `peak_fluence_sigma`) is the
+  peak to compare with damage thresholds. The largest pixel of a Monte
+  Carlo map is not: it is the maximum of thousands of noisy pixels and
+  overestimates the peak by +4 % to +19 % at the default 1 000 000 rays
+  and 100 bins, and by up to +57 % at 100 000 rays (table below). It is
+  still reported, as `max_pixel_fluence`, since it shows hot spots.
+  `peak_fluence` (`peak_estimate` in the code) locates and measures the
+  peak on independent rays: for each of the 8 batches, the other 7 place an
+  elliptical window at their smoothed maximum and that batch gives the
+  window's value; the peak is the mean over the batches, its σ their
+  spread. The window's semi-axes are 0.25 × FWHM per axis, shrunk to 0.18,
+  0.12 or 0.08 × FWHM until the full map shows no significant (3σ)
+  curvature in it: the value is then the window mean (a plateau: a flat
+  top's or a trapezoid's flat part). If every window is curved the profile
+  is peaked and the value is a least-squares 2-D quadratic's value at the
+  window centre (exact for a parabola, −0.2 % for a Gaussian over ±0.59σ).
+  The window centre stays within 0.15 × FWHM of the half-maximum
+  midpoints, so a hot spot further out is seen only in
+  `max_pixel_fluence` and the map.
+* `plateau_fluence` is the mean over the **uniformity region**, the
+  rectangle of 80 % of the FWHM in x and y centred on the half-maximum
+  midpoints, with each pixel weighted by its overlap with the rectangle.
+  It is meant for flat tops; on a peaked profile it is a region average
+  below the peak.
+* `uniformity.peak_to_valley` is (max − min)/mean over the pixels at least
+  half inside the region and `uniformity.rms` the weighted pixel standard
+  deviation/mean; `uniformity.noise_rms` is the RMS the ray counting noise
+  alone gives (√Σw²/Σw per pixel). Uniformity is only meaningful when `rms`
+  is well above `noise_rms`; otherwise trace more rays or use fewer bins.
 
 Monte Carlo standard errors: the rays are split into 8 batches by ray index
 (i mod 8); each batch's metrics are computed on the same grid and
@@ -228,6 +252,23 @@ and B = −600 mm/rad 300 mm behind it:
 | flat top at the image, D4σ x | 13.817 | 13.806 | 0.005 |
 | pointing 0.5 mrad: centroid x = B·tilt, 300 mm behind | −0.300 | −0.300 | 0.005 |
 | decentre 1 mm: centroid y = A·offset | −0.500 | −0.497 | 0.003 |
+
+**Peak fluence** (`peak_fluence_is_unbiased`, default 100 bins; reference
+| `peak_fluence` (σ) | `max_pixel_fluence`, mJ/cm²):
+
+| case | rays | reference | peak_fluence | max pixel |
+|---|---|---|---|---|
+| flat top 24 × 12 mm, 500 mJ, z = 0 (E / effective area) | 1e6 | 176.60 | 176.90 (0.40), +0.2 % | 209.71, +18.7 % |
+| | 1e5 | 176.60 | 176.05 (1.09), −0.3 % | 277.38, +57.1 % |
+| uniform ⊗ uniform trapezoid, 10 m (E / (24 · 30 mm²)) | 1e6 | 69.44 | 69.52 (0.16), +0.1 % | 82.60, +18.9 % |
+| | 1e5 | 69.44 | 69.03 (0.60), −0.6 % | 104.98, +51.2 % |
+| Gaussian ⊗ Gaussian, 10 m (E / 2πσxσy) | 1e6 | 102.59 | 102.79 (0.40), +0.2 % | 107.15, +4.4 % |
+| | 1e5 | 102.59 | 102.80 (0.99), +0.2 % | 117.58, +14.6 % |
+| relay image, −0.5 × (flat top / A²) | 1e6 | 706.36 | 707.72 (1.61), +0.2 % | 838.86, +18.8 % |
+| | 1e5 | 706.36 | 704.21 (4.29), −0.3 % | 1109.73, +57.1 % |
+
+On noise-free maps the estimate returns a plateau exactly and a Gaussian
+peak to −0.15 % (quartic term and sub-pixel offset).
 
 **Energy and units:**
 

@@ -241,9 +241,17 @@ pub struct BeamProfile {
     /// independent batches).
     pub sigma_x: AxisMetrics,
     pub sigma_y: AxisMetrics,
-    /// Largest map pixel (mJ/cm²); biased upwards by sampling noise.
+    /// Peak fluence (mJ/cm²): a local quadratic fit to the map around its
+    /// maximum ([`peak_estimate`]).
     #[serde(with = "nf")]
     pub peak_fluence: f64,
+    /// Monte Carlo standard error of `peak_fluence`.
+    #[serde(with = "nf")]
+    pub peak_fluence_sigma: f64,
+    /// The largest map pixel (mJ/cm²): biased upwards by sampling noise,
+    /// by several per cent at the default sampling.
+    #[serde(with = "nf")]
+    pub max_pixel_fluence: f64,
     /// Mean fluence over the uniformity region (mJ/cm²).
     #[serde(with = "nf")]
     pub plateau_fluence: f64,
@@ -768,14 +776,16 @@ pub fn beam_profile(
     // Fluence map (and Σw² for the counting noise).
     let mut sum = vec![0.0; nx * ny];
     let mut sum2 = vec![0.0; nx * ny];
+    let mut batch_sum = vec![vec![0.0; nx * ny]; BATCHES];
     let mut on_map = 0.0;
-    for ((x, y), e) in px.iter().zip(&py).zip(w) {
+    for (r, ((x, y), e)) in px.iter().zip(&py).zip(w).enumerate() {
         let i = ((x - map.x_range[0]) / pixel).floor();
         let j = ((y - map.y_range[0]) / pixel).floor();
         if i >= 0.0 && j >= 0.0 && (i as usize) < nx && (j as usize) < ny {
             let k = j as usize * nx + i as usize;
             sum[k] += e;
             sum2[k] += e * e;
+            batch_sum[rays.index[r] as usize % BATCHES][k] += e;
             on_map += e;
         }
     }
@@ -838,39 +848,48 @@ pub fn beam_profile(
     // Uniformity over the central 80 % of the FWHM.
     let ux = profile_widths(&profile_x, profiles.x_range[0], ph[0]).fwhm_center;
     let uy = profile_widths(&profile_y, profiles.y_range[0], ph[1]).fwhm_center;
-    let mut region = Vec::new();
+    // Pixels weighted by their overlap with the region rectangle.
+    let overlap = |lo: f64, c: f64, half: f64| (lo + pixel).min(c + half) - lo.max(c - half);
+    let mut region: Vec<(f64, f64)> = Vec::new();
     let mut noise = 0.0;
     if ux.is_finite() && uy.is_finite() {
         for j in 0..ny {
-            let y = map.y_range[0] + (j as f64 + 0.5) * pixel;
-            if (y - uy).abs() > 0.4 * my.fwhm {
+            let fy = overlap(map.y_range[0] + j as f64 * pixel, uy, 0.4 * my.fwhm) / pixel;
+            if fy <= 0.0 {
                 continue;
             }
             for i in 0..nx {
-                let x = map.x_range[0] + (i as f64 + 0.5) * pixel;
-                if (x - ux).abs() > 0.4 * mx.fwhm {
+                let fx = overlap(map.x_range[0] + i as f64 * pixel, ux, 0.4 * mx.fwhm) / pixel;
+                if fx <= 0.0 {
                     continue;
                 }
                 let k = j * nx + i;
-                region.push(fluence[k]);
-                noise += sum2[k] * to_fluence * to_fluence;
+                let f = fx.min(1.0) * fy.min(1.0);
+                region.push((fluence[k], f));
+                noise += f * sum2[k] * to_fluence * to_fluence;
             }
         }
     }
     let (uniformity, plateau) = if region.len() >= 2 {
-        let n = region.len() as f64;
-        let mean = region.iter().sum::<f64>() / n;
+        let sw: f64 = region.iter().map(|r| r.1).sum();
+        let mean = region.iter().map(|(v, f)| v * f).sum::<f64>() / sw;
+        // Extremes over the pixels at least half inside.
         let (lo, hi) = region
             .iter()
-            .fold((f64::INFINITY, f64::NEG_INFINITY), |(a, b), &v| {
+            .filter(|r| r.1 >= 0.5)
+            .fold((f64::INFINITY, f64::NEG_INFINITY), |(a, b), &(v, _)| {
                 (a.min(v), b.max(v))
             });
-        let var = region.iter().map(|v| (v - mean).powi(2)).sum::<f64>() / (n - 1.0);
+        let var = region
+            .iter()
+            .map(|(v, f)| f * (v - mean).powi(2))
+            .sum::<f64>()
+            / sw;
         (
             Uniformity {
                 peak_to_valley: (hi - lo) / mean,
                 rms: var.sqrt() / mean,
-                noise_rms: (noise / n).sqrt() / mean,
+                noise_rms: (noise / sw).sqrt() / mean,
                 pixels: region.len(),
             },
             mean,
@@ -886,7 +905,15 @@ pub fn beam_profile(
             f64::NAN,
         )
     };
-    let peak_fluence = fluence.iter().copied().fold(f64::NAN, f64::max);
+    let max_pixel_fluence = fluence.iter().copied().fold(f64::NAN, f64::max);
+    let batch_fluence: Vec<Vec<f64>> = batch_sum
+        .iter()
+        .map(|b| b.iter().map(|e| e * to_fluence * BATCHES as f64).collect())
+        .collect();
+    let fwhm_px = [mx.fwhm / pixel, my.fwhm / pixel];
+    let center_px = [(ux - map.x_range[0]) / pixel, (uy - map.y_range[0]) / pixel];
+    let (peak_fluence, peak_fluence_sigma) =
+        peak_estimate(&fluence, &batch_fluence, nx, ny, center_px, fwhm_px);
     if rays.counts.arrived == 0 {
         warnings.push("no ray reaches the plane".into());
     }
@@ -906,6 +933,8 @@ pub fn beam_profile(
         sigma_x,
         sigma_y,
         peak_fluence,
+        peak_fluence_sigma,
+        max_pixel_fluence,
         plateau_fluence: plateau,
         uniformity,
         map,
@@ -916,6 +945,243 @@ pub fn beam_profile(
         profile_x,
         profile_y,
     })
+}
+
+/// Window semi-axes of [`peak_estimate`], × FWHM per axis, largest first.
+pub const PEAK_WINDOWS: [f64; 4] = [0.25, 0.18, 0.12, 0.08];
+
+/// How far window centre plus semi-axis may reach from the half-maximum
+/// midpoints in [`peak_estimate`], × FWHM per axis; the centre itself
+/// stays within 0.15 × FWHM.
+pub const PEAK_REACH: f64 = 0.4;
+
+/// Peak of the fluence map `f` (`nx` × `ny`, x fastest) and its standard
+/// error, from the independent batch maps `batches` (each scaled to the
+/// full energy; at least 2), the midpoints of the beam's half-maximum
+/// crossings `center_px` and its FWHM `fwhm_px`, in pixels (cell
+/// coordinates: pixel i spans i … i + 1).
+///
+/// The largest pixel of a Monte Carlo map is biased upwards by counting
+/// noise: it is the maximum of many noisy values, and so is any value read
+/// where the same noisy data put the maximum. The estimate therefore
+/// locates and measures the peak on independent rays (cross-fitting over
+/// the K batches), over an elliptical window:
+///
+/// 1. window and model, from the full map: for each window of
+///    [`PEAK_WINDOWS`] (semi-axes × FWHM, at least 2 pixels) in turn,
+///    placed at the map's smoothed maximum (box half-widths of half the
+///    semi-axes) with its centre within `min(0.15, PEAK_REACH − s)` × FWHM
+///    of `center_px`, a 2-D quadratic is fitted by least squares. The first
+///    window where neither curvature differs from zero by 3 standard
+///    errors (from the residuals) is a plateau: its model is the window
+///    mean. If every window is curved the profile is peaked: the model is
+///    the quadratic's value at the centre of the largest window (which
+///    removes the curvature bias of averaging);
+/// 2. for each batch k, the other K − 1 batches place the window (their
+///    smoothed maximum) and batch k gives the model's value there;
+/// 3. the peak is the mean of the K values, its standard error their
+///    standard deviation over √K.
+///
+/// A flat top's window thus shrinks until it is inside the plateau (a
+/// trapezoid's flat part, or the > 99 % part of an order-20 super-Gaussian);
+/// a Gaussian is fitted over ±0.59σ. Noise-free maps give a plateau exactly
+/// and a smooth peak to within its quartic term over the window (−0.2 % for
+/// a Gaussian) and the vertex's sub-pixel offset. A hot spot more than
+/// 0.15 × FWHM from the beam's centre is not the peak; `max_pixel_fluence`
+/// still shows it.
+pub fn peak_estimate(
+    f: &[f64],
+    batches: &[Vec<f64>],
+    nx: usize,
+    ny: usize,
+    center_px: [f64; 2],
+    fwhm_px: [f64; 2],
+) -> (f64, f64) {
+    let kb = batches.len();
+    if kb < 2 || !f.iter().any(|v| *v > 0.0) {
+        return (f64::NAN, f64::NAN);
+    }
+    let win = |s: f64| PeakWindow::new(nx, ny, center_px, fwhm_px, s);
+    let mut chosen = None;
+    for &s in &PEAK_WINDOWS {
+        let w = win(s);
+        let (_, _, t) = w.fit(f, w.locate(f));
+        // NaN (an exact plane) is not curved.
+        if !(t > 3.0) {
+            chosen = Some((w, false));
+            break;
+        }
+    }
+    let (w, curved) = chosen.unwrap_or_else(|| (win(PEAK_WINDOWS[0]), true));
+    let vals: Vec<f64> = (0..kb)
+        .map(|k| {
+            let mut rest = vec![0.0; f.len()];
+            for (q, b) in batches.iter().enumerate() {
+                if q != k {
+                    rest.iter_mut().zip(b).for_each(|(r, v)| *r += v);
+                }
+            }
+            let (mean, c0, _) = w.fit(&batches[k], w.locate(&rest));
+            if curved { c0 } else { mean }
+        })
+        .collect();
+    let nb = kb as f64;
+    let peak = vals.iter().sum::<f64>() / nb;
+    let var = vals.iter().map(|v| (v - peak).powi(2)).sum::<f64>() / (nb - 1.0);
+    (peak, (var / nb).sqrt())
+}
+
+/// One elliptical window of [`peak_estimate`].
+struct PeakWindow {
+    nx: usize,
+    ny: usize,
+    /// Semi-axes (pixels).
+    a: [f64; 2],
+    /// Allowed centre pixels per axis (inclusive).
+    range: [(isize, isize); 2],
+}
+
+impl PeakWindow {
+    fn new(nx: usize, ny: usize, center: [f64; 2], fwhm: [f64; 2], s: f64) -> Self {
+        let n = [nx as isize, ny as isize];
+        let mut a = [2.0; 2];
+        let mut range = [(0, n[0] - 1), (0, n[1] - 1)];
+        for k in 0..2 {
+            if fwhm[k].is_finite() && fwhm[k] > 0.0 {
+                a[k] = (s * fwhm[k]).max(2.0);
+            }
+            if center[k].is_finite() && fwhm[k].is_finite() {
+                let d = ((PEAK_REACH - s).min(0.15) * fwhm[k]).max(0.5);
+                // Pixel i's centre is i + ½.
+                let lo = (center[k] - d - 0.5).ceil() as isize;
+                let hi = (center[k] + d - 0.5).floor() as isize;
+                let c = ((center[k] - 0.5).round() as isize).clamp(0, n[k] - 1);
+                range[k] = if lo <= hi {
+                    (lo.max(0).min(n[k] - 1), hi.max(0).min(n[k] - 1))
+                } else {
+                    (c, c)
+                };
+            }
+        }
+        PeakWindow { nx, ny, a, range }
+    }
+
+    fn pixel(&self, i: isize, j: isize) -> Option<usize> {
+        (i >= 0 && j >= 0 && (i as usize) < self.nx && (j as usize) < self.ny)
+            .then(|| j as usize * self.nx + i as usize)
+    }
+
+    /// The allowed centre where `m` smoothed by a box of half-widths a/2 is
+    /// largest.
+    fn locate(&self, m: &[f64]) -> (isize, isize) {
+        let (nx, ny) = (self.nx, self.ny);
+        let w = nx + 1;
+        let mut sat = vec![0.0; w * (ny + 1)];
+        for j in 0..ny {
+            for i in 0..nx {
+                sat[(j + 1) * w + i + 1] =
+                    m[j * nx + i] + sat[j * w + i + 1] + sat[(j + 1) * w + i] - sat[j * w + i];
+            }
+        }
+        let hx = (0.5 * self.a[0]).round().max(1.0) as isize;
+        let hy = (0.5 * self.a[1]).round().max(1.0) as isize;
+        let mut best = (f64::NEG_INFINITY, self.range[0].0, self.range[1].0);
+        for j in self.range[1].0..=self.range[1].1 {
+            for i in self.range[0].0..=self.range[0].1 {
+                let (i0, i1) = (
+                    (i - hx).max(0) as usize,
+                    ((i + hx) as usize).min(nx - 1) + 1,
+                );
+                let (j0, j1) = (
+                    (j - hy).max(0) as usize,
+                    ((j + hy) as usize).min(ny - 1) + 1,
+                );
+                let s = sat[j1 * w + i1] - sat[j0 * w + i1] - sat[j1 * w + i0] + sat[j0 * w + i0];
+                let v = s / ((i1 - i0) * (j1 - j0)) as f64;
+                if v > best.0 {
+                    best = (v, i, j);
+                }
+            }
+        }
+        (best.1, best.2)
+    }
+
+    /// Over the window at `(ic, jc)`: the mean of `m`, the fitted
+    /// quadratic's value at the centre, and the larger curvature's
+    /// |t|-value.
+    fn fit(&self, m: &[f64], (ic, jc): (isize, isize)) -> (f64, f64, f64) {
+        let basis = |x: f64, y: f64| [1.0, x, y, x * x, y * y, x * y];
+        let [ax, ay] = self.a;
+        let (rx, ry) = (ax.ceil() as isize, ay.ceil() as isize);
+        let mut a = [[0.0f64; 6]; 6];
+        let mut b = [0.0f64; 6];
+        let mut pts = Vec::new();
+        for dj in -ry..=ry {
+            for di in -rx..=rx {
+                let (x, y) = (di as f64, dj as f64);
+                if (x / ax).powi(2) + (y / ay).powi(2) > 1.0 {
+                    continue;
+                }
+                let Some(k) = self.pixel(ic + di, jc + dj) else {
+                    continue;
+                };
+                let p = basis(x, y);
+                for u in 0..6 {
+                    b[u] += p[u] * m[k];
+                    for v in 0..6 {
+                        a[u][v] += p[u] * p[v];
+                    }
+                }
+                pts.push((p, m[k]));
+            }
+        }
+        let n = pts.len() as f64;
+        let mean = pts.iter().map(|q| q.1).sum::<f64>() / n.max(1.0);
+        let Some(c) = (pts.len() > 6).then(|| solve6(a, b)).flatten() else {
+            return (mean, mean, f64::NAN);
+        };
+        let rss: f64 = pts
+            .iter()
+            .map(|(p, v)| (v - (0..6).map(|u| c[u] * p[u]).sum::<f64>()).powi(2))
+            .sum();
+        let s2 = rss / (n - 6.0);
+        // Diagonal of (XᵀX)⁻¹ for the curvature terms.
+        let inv = |u: usize| {
+            let mut e = [0.0; 6];
+            e[u] = 1.0;
+            solve6(a, e).map_or(f64::INFINITY, |x| x[u])
+        };
+        let t = (c[3] / (s2 * inv(3)).sqrt())
+            .abs()
+            .max((c[4] / (s2 * inv(4)).sqrt()).abs());
+        (mean, c[0], t)
+    }
+}
+
+/// Solve `a·x = b` (6 × 6, Gaussian elimination with partial pivoting).
+fn solve6(mut a: [[f64; 6]; 6], mut b: [f64; 6]) -> Option<[f64; 6]> {
+    for c in 0..6 {
+        let p = (c..6).max_by(|&i, &j| a[i][c].abs().total_cmp(&a[j][c].abs()))?;
+        if a[p][c].abs() < 1e-300 {
+            return None;
+        }
+        a.swap(c, p);
+        b.swap(c, p);
+        for r in c + 1..6 {
+            let m = a[r][c] / a[c][c];
+            let pivot = a[c];
+            for (x, p) in a[r].iter_mut().zip(pivot).skip(c) {
+                *x -= m * p;
+            }
+            b[r] -= m * b[c];
+        }
+    }
+    let mut x = [0.0; 6];
+    for c in (0..6).rev() {
+        let s: f64 = (c + 1..6).map(|k| a[c][k] * x[k]).sum();
+        x[c] = (b[c] - s) / a[c][c];
+    }
+    Some(x)
 }
 
 /// Size metrics against distance after a surface (module docs).

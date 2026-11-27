@@ -852,3 +852,104 @@ fn beam_samples_trace() {
         assert_eq!(c.points.len(), 26);
     }
 }
+
+// ---------------------------------------------------------------------------
+// Peak fluence
+
+#[test]
+fn peak_estimate_is_exact_on_noise_free_maps() {
+    let (nx, ny) = (80usize, 50usize);
+    let flat = vec![7.0; nx * ny];
+    // A Gaussian peak at (40.3, 24.6) px, σ 9 × 6 px.
+    let gauss: Vec<f64> = (0..nx * ny)
+        .map(|k| {
+            let (x, y) = ((k % nx) as f64 + 0.5 - 40.3, (k / nx) as f64 + 0.5 - 24.6);
+            5.0 * (-0.5 * ((x / 9.0).powi(2) + (y / 6.0).powi(2))).exp()
+        })
+        .collect();
+    for (name, f, want, fwhm, tol) in [
+        ("flat", &flat, 7.0, 40.0, 1e-12),
+        // Pixel values are point samples here; the quartic term of the
+        // Gaussian over the window (−0.2 %) and the vertex's sub-pixel
+        // offset are the only biases.
+        ("Gaussian", &gauss, 5.0, 6.0 * FWHM_SIGMA, 4e-3),
+    ] {
+        // Little noise (1e6 rays per pixel): the window is the smallest.
+
+        let batches = vec![f.clone(); 8];
+        let (p, s) = peak_estimate(f, &batches, nx, ny, [40.3, 24.6], [fwhm, fwhm]);
+        eprintln!("noise-free {name}: peak {p} (want {want}), σ {s}");
+        assert!((p / want - 1.0).abs() < tol, "{name}: {p}");
+        assert!(s < 1e-9);
+    }
+}
+
+#[test]
+fn peak_fluence_is_unbiased() {
+    use AngularProfile::{Gaussian as G, Uniform as U};
+    use NearFieldProfile::{Gaussian as NG, Uniform as NU};
+    let gauss_peak = |fx: f64, fy: f64, e: f64| {
+        let (sx, sy) = (fx / FWHM_SIGMA, fy / FWHM_SIGMA);
+        e / (std::f64::consts::TAU * sx * sy) * 100.0
+    };
+    let mut cases: Vec<(&str, SequentialTracer, usize, f64, f64)> = vec![
+        (
+            "flat top 24 × 12, z = 0",
+            tracer(free_space(LaserBeam::default(), 1000.0)),
+            0,
+            0.0,
+            LaserBeam::default().near_field_peak_fluence(),
+        ),
+        (
+            "uniform ⊗ uniform trapezoid, 10 m",
+            tracer(free_space(
+                beam(axis(24.0, NU, 1.0, U), axis(12.0, NU, 3.0, U), 500.0),
+                10_000.0,
+            )),
+            0,
+            10_000.0,
+            // Peak density 1/max(a, b) per axis.
+            500.0 / (24.0 * 30.0) * 100.0,
+        ),
+        (
+            "Gaussian ⊗ Gaussian, 10 m",
+            tracer(free_space(
+                beam(axis(10.0, NG, 1.0, G), axis(5.0, NG, 3.0, G), 500.0),
+                10_000.0,
+            )),
+            0,
+            10_000.0,
+            gauss_peak(200f64.sqrt(), 925f64.sqrt(), 500.0),
+        ),
+    ];
+    let relay = samples::excimer_relay();
+    let image = relay.surfaces.len() - 1;
+    // |M| = 0.500 010 (real-ray A) squares into the fluence.
+    cases.push((
+        "relay image (−0.5 ×)",
+        tracer(relay),
+        image,
+        0.0,
+        LaserBeam::default().near_field_peak_fluence() / (0.500_010f64 * 0.500_010),
+    ));
+    for (name, t, surface, d, want) in &cases {
+        for rays in [1_000_000, 100_000] {
+            let p = profile(t, *surface, *d, rays, 51);
+            let err = p.peak_fluence / want - 1.0;
+            eprintln!(
+                "peak {name:<34} N {rays:>7}: ref {want:8.2} peak {:8.2} (σ {:.2}, {:+.2} %, {:+.1}σ), max pixel {:8.2} ({:+.1} %)",
+                p.peak_fluence,
+                p.peak_fluence_sigma,
+                100.0 * err,
+                (p.peak_fluence - want) / p.peak_fluence_sigma,
+                p.max_pixel_fluence,
+                100.0 * (p.max_pixel_fluence / want - 1.0)
+            );
+            assert!(err.abs() < 0.02, "{name} N {rays}: {err}");
+            assert!(
+                (p.peak_fluence - want).abs() < K_SIGMA * p.peak_fluence_sigma + 2e-3 * want,
+                "{name} N {rays}"
+            );
+        }
+    }
+}

@@ -144,11 +144,28 @@ impl Analysis for BeamProfile {
                 ("sigma_y", axis_metrics("Monte Carlo standard errors of y.")),
                 (
                     "peak_fluence",
-                    nf_u("mJ/cm²", "Largest map pixel (biased up by sampling noise)."),
+                    nf_u(
+                        "mJ/cm²",
+                        "Peak fluence: plateau mean or local quadratic fit near the beam centre, located and measured on independent rays.",
+                    ),
+                ),
+                (
+                    "peak_fluence_sigma",
+                    nf_u("mJ/cm²", "Monte Carlo standard error of peak_fluence."),
+                ),
+                (
+                    "max_pixel_fluence",
+                    nf_u(
+                        "mJ/cm²",
+                        "Largest map pixel; biased up by sampling noise (several per cent at the defaults).",
+                    ),
                 ),
                 (
                     "plateau_fluence",
-                    nf_u("mJ/cm²", "Mean over the uniformity region."),
+                    nf_u(
+                        "mJ/cm²",
+                        "Mean over the uniformity region (pixels weighted by overlap); meant for flat tops.",
+                    ),
                 ),
                 (
                     "uniformity",

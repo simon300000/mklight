@@ -1636,12 +1636,14 @@ Result (`result` in the envelope):
 | `map.n` | [integer; 2] |  | [nx, ny] |
 | `map.x_range` | [number; 2] |  |  |
 | `map.y_range` | [number; 2] |  |  |
-| `peak_fluence` | nf | mJ/cm² | Largest map pixel (biased up by sampling noise). |
+| `max_pixel_fluence` | nf | mJ/cm² | Largest map pixel; biased up by sampling noise (several per cent at the defaults). |
+| `peak_fluence` | nf | mJ/cm² | Peak fluence: plateau mean or local quadratic fit near the beam centre, located and measured on independent rays. |
+| `peak_fluence_sigma` | nf | mJ/cm² | Monte Carlo standard error of peak_fluence. |
 | `plane` | object |  |  |
 | `plane.distance_mm` | number | mm |  |
 | `plane.surface` | integer |  | ≥ 0 |
 | `plane.wavelength_um` | number | µm |  |
-| `plateau_fluence` | nf | mJ/cm² | Mean over the uniformity region. |
+| `plateau_fluence` | nf | mJ/cm² | Mean over the uniformity region (pixels weighted by overlap); meant for flat tops. |
 | `profiles` | object |  | The marginal profiles' cells and extent. |
 | `profiles.n` | [integer; 2] |  | [nx, ny] |
 | `profiles.x_range` | [number; 2] |  |  |
