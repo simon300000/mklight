@@ -37,7 +37,7 @@ public struct BeamAxisMetrics: Sendable, Equatable {
             case .width1e2: String(localized: "1/e²")
             case .width90: String(localized: "90 % energy")
             case .d4sigma: String(localized: "D4σ")
-            case .edge: String(localized: "Edge 10–90 %")
+            case .edge: String(localized: "Edge 10–90")
             }
         }
 
@@ -101,9 +101,10 @@ public struct Estimate: Sendable, Equatable {
 /// their standard error supports, fluence in mJ/cm² (J/cm² from 10 J/cm²).
 public enum BeamFormat {
     /// Decimals that show a value to the first significant digit of its
-    /// error (0…4); without one, three significant decimals.
+    /// error (0…3: a micrometre is the finest a beam width needs); without
+    /// one, three significant decimals.
     static func decimals(_ v: Double, sigma: Double?) -> Int {
-        if let s = sigma, s.isFinite, s > 0 { return min(max(Int(1 - floor(log10(s))), 0), 4) }
+        if let s = sigma, s.isFinite, s > 0 { return min(max(Int(-floor(log10(s))), 0), 3) }
         let a = abs(v)
         return a >= 1000 ? 0 : a >= 100 ? 1 : a >= 10 ? 2 : 3
     }
@@ -225,27 +226,28 @@ public struct BeamProfileData: Sendable {
 
     public var rows: [Row] {
         BeamAxisMetrics.Width.allCases.compactMap { w in
-            if w == .edge { return edgeRow }
             guard let vx = x.value(w), let vy = y.value(w), vx.isFinite || vy.isFinite else { return nil }
-            let sx = sigmaX?.value(w), sy = sigmaY?.value(w)
+            let sx = Self.sigma(sigmaX, w), sy = Self.sigma(sigmaY, w)
             return Row(
                 metric: w, x: BeamFormat.number(vx, sigma: sx), y: BeamFormat.number(vy, sigma: sy),
                 sigmaX: BeamFormat.sigma(sx, of: vx), sigmaY: BeamFormat.sigma(sy, of: vy))
         }
     }
 
-    /// The edges as `low / high` per axis, each side to its own error.
-    private var edgeRow: Row? {
-        func text(_ e: [Double]?, _ s: [Double]?) -> String? {
-            guard let e, e.count == 2, e.contains(where: \.isFinite) else { return nil }
-            return "\(BeamFormat.number(e[0], sigma: s?.first)) / \(BeamFormat.number(e[1], sigma: s?.last))"
-        }
-        func sigma(_ e: [Double]?, _ s: [Double]?) -> String? {
-            guard let e, let s, e.count == 2, s.count == 2, let lo = BeamFormat.sigma(s[0], of: e[0]), let hi = BeamFormat.sigma(s[1], of: e[1]) else { return nil }
-            return lo + " / " + hi.dropFirst(2)
-        }
-        guard let tx = text(x.edge, sigmaX?.edge), let ty = text(y.edge, sigmaY?.edge) else { return nil }
-        return Row(metric: .edge, x: tx, y: ty, sigmaX: sigma(x.edge, sigmaX?.edge), sigmaY: sigma(y.edge, sigmaY?.edge))
+    /// The standard error of a width; of the edge (the mean of its two
+    /// sides) the error of that mean.
+    static func sigma(_ m: BeamAxisMetrics?, _ w: BeamAxisMetrics.Width) -> Double? {
+        guard w == .edge else { return m?.value(w) }
+        guard let e = m?.edge, e.count == 2 else { return nil }
+        return (e[0] * e[0] + e[1] * e[1]).squareRoot() / 2
+    }
+
+    /// The low- and high-side edges of each axis, for the edge row's help.
+    public var edgeSides: String? {
+        guard let ex = x.edge, let ey = y.edge, ex.count == 2, ey.count == 2 else { return nil }
+        return String(
+            localized: "Low / high side: X \(BeamFormat.number(ex[0])) / \(BeamFormat.number(ex[1])) mm, Y \(BeamFormat.number(ey[0])) / \(BeamFormat.number(ey[1])) mm",
+            locale: NumberDisplay.locale)
     }
 
     /// Peak and plateau fluence, uniformity and energy, as label / value.
@@ -257,11 +259,8 @@ public struct BeamProfileData: Sendable {
         if let p = peakFluence, p.value.isFinite {
             out.append((String(localized: "Peak fluence"), BeamFormat.fluence(p.value, sigma: p.sigma)))
         }
-        if let rms = uniformityRMS, rms.isFinite {
-            var t = Fmt.percent(rms) + " " + String(localized: "RMS")
-            if let pv = uniformityPV, pv.isFinite { t += " · " + Fmt.percent(pv) + " " + String(localized: "P–V") }
-            out.append((String(localized: "Uniformity"), t))
-        }
+        if let rms = uniformityRMS, rms.isFinite { out.append((String(localized: "Uniformity RMS"), Fmt.percent(rms))) }
+        if let pv = uniformityPV, pv.isFinite { out.append((String(localized: "Uniformity P–V"), Fmt.percent(pv))) }
         if let e = transmittedMJ, e.isFinite {
             var t = BeamFormat.energy(e)
             if let f = transmittedFraction, f.isFinite { t += " (" + Fmt.percent(f) + ")" }

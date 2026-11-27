@@ -149,7 +149,8 @@ struct BeamMetricsPanel: View {
                 Divider().gridCellUnsizedAxes(.horizontal)
                 ForEach(data.rows) { r in
                     GridRow(alignment: .firstTextBaseline) {
-                        Text(r.metric.title).foregroundStyle(.secondary).help(r.metric.help)
+                        Text(r.metric.title).foregroundStyle(.secondary).lineLimit(1)
+                            .help(r.metric == .edge ? r.metric.help + "\n" + (data.edgeSides ?? "") : r.metric.help)
                         cell(r.x, r.sigmaX)
                         cell(r.y, r.sigmaY)
                     }
