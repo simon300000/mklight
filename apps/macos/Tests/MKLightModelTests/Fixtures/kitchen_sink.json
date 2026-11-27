@@ -498,5 +498,27 @@
       "name": "",
       "overrides": []
     }
-  ]
+  ],
+  "laser_beam": {
+    "x": {
+      "width_mm": 20.0,
+      "profile": "super_gaussian",
+      "order": 4.0,
+      "divergence_mrad": 0.5,
+      "angular_profile": "uniform",
+      "offset_mm": 0.5,
+      "tilt_mrad": -0.25
+    },
+    "y": {
+      "width_mm": 10.0,
+      "profile": "flat_top",
+      "order": 6.0,
+      "divergence_mrad": 2.0,
+      "angular_profile": "gaussian",
+      "offset_mm": 0.0,
+      "tilt_mrad": 0.0
+    },
+    "pulse_energy_mj": 250.0,
+    "repetition_rate_hz": 100.0
+  }
 }

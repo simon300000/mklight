@@ -41,10 +41,10 @@ import Testing
         let entries = try Fixtures.roundTrip([SampleSystems.Entry].self, "samples", data: data)
         #expect(SampleSystems.bundled == entries)
         let ids = entries.map(\.id)
-        #expect(ids.count == 16)
+        #expect(ids.count == 18)
         for id in [
             "achromat", "hybrid_doe", "anamorphic", "biconic", "toroid", "q_con", "q_bfs", "odd_asphere", "xy_freeform",
-            "zernike_sag",
+            "zernike_sag", "excimer_30m", "excimer_relay",
         ] {
             #expect(ids.contains(id), "\(id)")
         }
@@ -53,6 +53,10 @@ import Testing
         }
         #expect(SampleSystems.bundled("achromat")?.aperture == .imageSpaceFNumber(5))
         #expect(SampleSystems.bundled("anamorphic")?.surfaces.compactMap(\.shape.cylinderAxis) == [.x, .x])
+        // Only the beam samples carry a laser beam source, the engine's default one.
+        #expect(entries.filter { $0.system.laserBeam != nil }.map(\.id) == ["excimer_30m", "excimer_relay"])
+        #expect(SampleSystems.bundled("excimer_relay")?.laserBeam == .default)
+        #expect(SampleSystems.bundled("excimer_relay")?.wavelengths.wavelengths.map(\.um) == [0.248])
     }
 
     // MARK: Strict JSON

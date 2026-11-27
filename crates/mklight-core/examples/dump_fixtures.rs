@@ -322,6 +322,20 @@ fn kitchen_sink() -> OpticalSystem {
         },
         Configuration::default(),
     ];
+    s.laser_beam = Some(LaserBeam {
+        x: BeamAxis {
+            width_mm: 20.0,
+            profile: NearFieldProfile::SuperGaussian,
+            order: 4.0,
+            divergence_mrad: 0.5,
+            angular_profile: AngularProfile::Uniform,
+            offset_mm: 0.5,
+            tilt_mrad: -0.25,
+        },
+        y: BeamAxis::new(10.0, 2.0),
+        pulse_energy_mj: 250.0,
+        repetition_rate_hz: 100.0,
+    });
     s
 }
 
@@ -1096,6 +1110,11 @@ fn structural_validation_cases() -> Vec<ValidationCase> {
             }]
         }
     };
+    let beam = |edit: &dyn Fn(&mut LaserBeam)| {
+        let mut b = LaserBeam::default();
+        edit(&mut b);
+        move |s: &mut OpticalSystem| s.laser_beam = Some(b)
+    };
     let aperture =
         |a: ApertureShape| move |s: &mut OpticalSystem| s.surfaces[3].aperture = Some(a.clone());
     let group = |first: usize, last: u64, pivot: Option<u64>| {
@@ -1436,6 +1455,40 @@ fn structural_validation_cases() -> Vec<ValidationCase> {
             "sensor response below zero",
             &response(&[(0.45, -0.1), (0.55, 1.0)]),
         ),
+        // Laser beam (docs/LASER_BEAM.md).
+        case("laser beam", &beam(&|_| {})),
+        case(
+            "laser beam, every profile",
+            &beam(&|b| {
+                b.x.profile = NearFieldProfile::Uniform;
+                b.y.profile = NearFieldProfile::Gaussian;
+                b.y.angular_profile = AngularProfile::Uniform;
+            }),
+        ),
+        case(
+            "laser beam of width zero",
+            &beam(&|b| b.x.width_mm = 0.0),
+        ),
+        case(
+            "laser beam with a negative order",
+            &beam(&|b| b.y.order = -1.0),
+        ),
+        case(
+            "laser beam with a negative divergence",
+            &beam(&|b| b.y.divergence_mrad = -1.0),
+        ),
+        case(
+            "laser beam pointing too far",
+            &beam(&|b| b.x.tilt_mrad = 1200.0),
+        ),
+        case(
+            "laser beam without energy",
+            &beam(&|b| b.pulse_energy_mj = 0.0),
+        ),
+        case(
+            "laser beam with a negative repetition rate",
+            &beam(&|b| b.repetition_rate_hz = -5.0),
+        ),
     ]
 }
 
@@ -1616,7 +1669,7 @@ pub fn fixtures() -> Vec<FixtureFile> {
     let solved = Snapshot::new(solved_triplet()).expect("solved triplet is valid");
 
     // Built-in samples, for the app bundle and its tests.
-    let samples: Vec<SampleEntry> = samples::all()
+    let samples: Vec<SampleEntry> = samples::catalog()
         .into_iter()
         .map(|(id, system)| {
             Snapshot::new(system.clone()).expect("samples are valid");
