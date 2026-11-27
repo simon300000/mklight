@@ -1,8 +1,7 @@
-import { MinusCircle, Plus } from 'lucide-react'
+import { ChevronsUpDown, MinusCircle, Plus } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Button } from '@/components/ui/button'
 import { Disclosure } from '@/components/ui/disclosure'
-import { Select } from '@/components/ui/select'
 import { useT } from '@/i18n'
 import { sig } from '@/model/format'
 import {
@@ -35,7 +34,7 @@ export function beamWavelengthText(system: System): string {
 function Row({ label, help, unit, children }: { label: string; help?: string; unit?: string; children: ReactNode }) {
   return (
     <div className="contents">
-      <span className="truncate text-secondary" title={help}>
+      <span className="truncate text-secondary @max-[300px]:col-span-3 @max-[300px]:pt-1 @max-[300px]:text-[12px]" title={help ?? label}>
         {label}
       </span>
       {children}
@@ -44,7 +43,24 @@ function Row({ label, help, unit, children }: { label: string; help?: string; un
   )
 }
 
-const GRID = 'grid grid-cols-[6.5rem_minmax(0,1fr)_minmax(0,1fr)_2.2rem] items-center gap-x-1.5 gap-y-1 text-[13px]'
+// Label, X, Y, unit. In a narrow inspector each label takes its own line
+// above its controls, so the X / Y pop-ups keep room for their options.
+const GRID =
+  'grid grid-cols-[5rem_minmax(0,1fr)_minmax(0,1fr)_1.9rem] @max-[300px]:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_1.9rem] @max-[300px]:gap-y-0.5 items-center gap-x-1.5 gap-y-1 text-[13px]'
+
+/** A pop-up as the inspector's, with a smaller chevron and padding, so a
+ *  profile name fits a half-width column. */
+function CompactSelect(props: React.SelectHTMLAttributes<HTMLSelectElement>) {
+  return (
+    <span className="relative inline-flex w-full min-w-0">
+      <select
+        className="h-6 w-full min-w-0 appearance-none truncate rounded-md border border-control-border bg-control pl-1.5 pr-[15px] text-[12px] text-label shadow-[0_0.5px_1px_rgb(0_0_0/0.06)] outline-none focus-visible:outline-2 focus-visible:outline-accent"
+        {...props}
+      />
+      <ChevronsUpDown className="pointer-events-none absolute right-1 top-1/2 size-2.5 -translate-y-1/2 text-secondary" />
+    </span>
+  )
+}
 
 /** The optional laser beam source (`system.laser_beam`, docs/LASER_BEAM.md):
  *  off by default; when on, width, divergence and profile per axis and the
@@ -97,11 +113,10 @@ export function LaserBeamSection() {
     )
   const axisSelect = <K extends 'profile' | 'angular_profile'>(key: K, label: string, values: readonly LaserBeam['x'][K][], title: (v: string) => string) =>
     AXES.map((ax) => (
-      <Select
+      <CompactSelect
         key={ax}
         aria-label={t('beam.source.axisValue', { label, axis: ax })}
-        // Compact, so the profile names fit a half-width column.
-        className="w-full [&>select]:pl-1 [&>select]:pr-[18px] [&>select]:text-[12px]"
+        title={beam[ax][key] === 'super_gaussian' ? t('beam.source.superGaussianHelp') : title(beam[ax][key])}
         value={beam[ax][key]}
         onChange={(e) => edit(t('beam.source.undoEdit'), (s) => setBeamValue(s, key, e.target.value as LaserBeam['x'][K], ax))}
       >
@@ -110,7 +125,7 @@ export function LaserBeamSection() {
             {title(v)}
           </option>
         ))}
-      </Select>
+      </CompactSelect>
     ))
   const beamNumber = (key: 'pulse_energy_mj' | 'repetition_rate_hz', label: string, check: Check) => (
     <div className="col-span-2">
@@ -130,6 +145,7 @@ export function LaserBeamSection() {
     <Section
       title={t('beam.source.title')}
       testId="laser-beam"
+      container
       footer={t('beam.source.wavelength', { wavelength: beamWavelengthText(system) })}
       accessory={
         <Button variant="ghost" size="iconSm" aria-label={t('beam.source.remove')} title={t('beam.source.remove')} onClick={() => edit(t('beam.source.undoRemove'), removeLaserBeam)}>
@@ -138,7 +154,7 @@ export function LaserBeamSection() {
       }
     >
       <div className={GRID}>
-        <span />
+        <span className="@max-[300px]:hidden" />
         <span className="text-right text-[11px] text-secondary">X</span>
         <span className="text-right text-[11px] text-secondary">Y</span>
         <span />
@@ -149,7 +165,7 @@ export function LaserBeamSection() {
           {axisNumber('divergence_mrad', t('beam.source.divergence'), 'nonNegative')}
         </Row>
         <Row label={t('beam.source.profile')}>{axisSelect('profile', t('beam.source.profile'), NEAR_FIELD_PROFILES, profileTitle)}</Row>
-        <Row label={t('beam.source.pulseEnergy')} unit="mJ">
+        <Row label={t('beam.source.pulseEnergy')} help={t('beam.source.pulseEnergyHelp')} unit="mJ">
           {beamNumber('pulse_energy_mj', t('beam.source.pulseEnergy'), 'positive')}
         </Row>
       </div>

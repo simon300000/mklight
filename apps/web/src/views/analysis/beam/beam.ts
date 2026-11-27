@@ -77,8 +77,6 @@ export interface BeamProfileData {
   x: AxisMetrics
   y: AxisMetrics
   peak: Estimate
-  /** The largest map pixel, when the engine gives it apart from the peak. */
-  maxPixel: number | null
   plateau: Estimate
   uniformityRms: number | null
   noiseRms: number | null
@@ -132,7 +130,6 @@ export function readBeamProfile(r: AnalysisResult): BeamProfileData {
     x: axisMetrics(j.x, j.sigma_x),
     y: axisMetrics(j.y, j.sigma_y),
     peak: estimate(j, 'peak_fluence'),
-    maxPixel: num(j.max_pixel_fluence),
     plateau: estimate(j, 'plateau_fluence'),
     uniformityRms: num(u.rms),
     noiseRms: num(u.noise_rms),

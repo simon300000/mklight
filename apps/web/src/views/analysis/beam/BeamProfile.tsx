@@ -44,7 +44,7 @@ export function BeamMetricsTable({ d, className }: { d: BeamProfileData; classNa
   const noisy = d.uniformityRms !== null && d.noiseRms !== null && d.uniformityRms < 1.5 * d.noiseRms
   const pct = (v: number | null, digits = 1) => (v === null ? '—' : `${(v * 100).toFixed(digits)} %`)
   const extra: [string, string, string | undefined, string?][] = [
-    [t('beam.profile.peak'), fluenceText(d.peak.value), [t('beam.profile.peakHelp'), d.maxPixel !== null ? t('beam.profile.maxPixel', { value: fluenceText(d.maxPixel) }) : ''].filter(Boolean).join(' '), sigmaText(d.peak.sigma)],
+    [t('beam.profile.peak'), fluenceText(d.peak.value), t('beam.profile.peakHelp'), sigmaText(d.peak.sigma)],
     [t('beam.profile.plateau'), fluenceText(d.plateau.value), t('beam.profile.plateauHelp'), sigmaText(d.plateau.sigma)],
     [
       t('beam.profile.uniformity'),
