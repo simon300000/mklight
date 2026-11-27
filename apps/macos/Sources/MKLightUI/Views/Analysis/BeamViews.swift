@@ -41,7 +41,7 @@ struct BeamProfileView: View {
                 // A narrow pane scrolls: map, sections, metrics.
                 ScrollView {
                     VStack(alignment: .leading, spacing: Space.m) {
-                        mapWithBar.frame(height: min(max((geo.size.width - 90) / aspect + 50, 160), 340))
+                        mapWithBar.frame(height: min(max((geo.size.width - 90) / aspect + 50, 220), 360))
                         sections.frame(height: 150)
                         BeamMetricsPanel(data: data)
                     }
