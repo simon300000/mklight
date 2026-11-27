@@ -10883,6 +10883,16 @@
         }
       }
     },
+    "Largest Monte Carlo standard error of the widths shown" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "所示宽度的最大蒙特卡罗标准误差"
+          }
+        }
+      }
+    },
     "Largest contributors:" : {
       "localizations" : {
         "zh-Hans" : {
@@ -23438,6 +23448,9 @@
           }
         }
       }
+    },
+    "σ ≤ %@ mm" : {
+      "shouldTranslate" : false
     },
     "–" : {
       "shouldTranslate" : false

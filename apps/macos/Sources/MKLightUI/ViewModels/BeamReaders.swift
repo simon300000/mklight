@@ -293,6 +293,9 @@ public struct BeamCausticData: Sendable {
         public var distanceMM: Double
         public var x: BeamAxisMetrics
         public var y: BeamAxisMetrics
+        /// Monte Carlo standard errors of the metrics, when given.
+        public var sigmaX: BeamAxisMetrics?
+        public var sigmaY: BeamAxisMetrics?
     }
     public var surface: Int?
     public var points: [Point]
@@ -303,11 +306,18 @@ public struct BeamCausticData: Sendable {
         guard let list = j["points"]?.array else { return nil }
         points = list.compactMap { p in
             guard let d = p["distance_mm"]?.nf, let x = BeamAxisMetrics(p["x"]), let y = BeamAxisMetrics(p["y"]) else { return nil }
-            return Point(distanceMM: d, x: x, y: y)
+            return Point(distanceMM: d, x: x, y: y, sigmaX: BeamAxisMetrics(p["sigma_x"]), sigmaY: BeamAxisMetrics(p["sigma_y"]))
         }
         guard !points.isEmpty else { return nil }
         surface = j["surface"]?.int
         transmittedFraction = j[path: "energy", "transmitted_fraction"]?.nf
+    }
+
+    /// The largest standard error of a width over the range (mm), if the
+    /// engine gives them.
+    public func largestSigma(_ w: BeamAxisMetrics.Width) -> Double? {
+        let s = points.flatMap { [$0.sigmaX?.value(w), $0.sigmaY?.value(w)] }.compactMap { $0 }.filter(\.isFinite)
+        return s.max()
     }
 
     public var usesMetres: Bool { BeamFormat.usesMetres(points.map { abs($0.distanceMM) }.max() ?? 0) }

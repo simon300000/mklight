@@ -226,6 +226,11 @@ struct BeamCausticView: View {
                 LegendItem(color: BeamAxisColor.x, label: "X").fixedSize()
                 LegendItem(color: BeamAxisColor.y, label: "Y").fixedSize()
                 Spacer(minLength: 0)
+                if let s = data.largestSigma(metric) {
+                    Text(String(localized: "σ ≤ \(BeamFormat.number(s, sigma: s)) mm", locale: NumberDisplay.locale))
+                        .font(.caption2).foregroundStyle(.tertiary).lineLimit(1)
+                        .help(String(localized: "Largest Monte Carlo standard error of the widths shown"))
+                }
             }
             LineChart(
                 series: [

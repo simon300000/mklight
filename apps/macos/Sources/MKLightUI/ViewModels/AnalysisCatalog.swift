@@ -63,17 +63,9 @@ public enum AnalysisCatalog {
 
     static let categoryOrder = ["geometric", "wave", "model", "radiometry", "polarization", "ghost", "stray", "beam", "materials"]
 
-    /// Settings the app also keeps in the collapsed Advanced group, besides
-    /// those the schema marks `x-advanced`: the sampling of the beam
-    /// analyses, whose defaults suit nearly every run.
-    static let advancedSettings: [String: Set<String>] = [
-        "beam_profile": ["rays", "bins"], "beam_caustic": ["rays"],
-    ]
-
-    /// Whether a setting belongs in the Advanced group.
-    public static func isAdvanced(_ f: SettingsField, analysis: String) -> Bool {
-        f.advanced || advancedSettings[analysis]?.contains(f.name) == true
-    }
+    /// Whether a setting belongs in the Advanced group: the schema marks it
+    /// `x-advanced`.
+    public static func isAdvanced(_ f: SettingsField, analysis: String) -> Bool { f.advanced }
 
     /// The analyses that read the system's laser beam source.
     public static func usesLaserBeam(_ analysis: String) -> Bool { analysis.hasPrefix("beam_") }
