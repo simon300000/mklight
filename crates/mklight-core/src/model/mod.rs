@@ -1,5 +1,6 @@
 //! The single physical model (`OpticalSystem`) shared by every solver.
 
+pub mod beam;
 pub mod coating;
 pub mod material;
 pub mod mechanics;
@@ -8,6 +9,7 @@ pub mod spec;
 pub mod surface;
 pub mod validate;
 
+pub use beam::{AngularProfile, BeamAxis, LaserBeam, NearFieldProfile};
 pub use coating::{CoatingDef, CoatingSubstrate, Layer};
 pub use material::MaterialRef;
 pub use mechanics::{MechanicalPart, ScatterModel, Sensor};
@@ -74,6 +76,11 @@ pub struct OpticalSystem {
     /// hash) exactly as before solves existed.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub solves: Vec<Solve>,
+    /// Optional laser beam source for the beam analyses
+    /// (`docs/LASER_BEAM.md`). Omitted from JSON when absent, so systems
+    /// without one serialise (and hash) exactly as before it existed.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub laser_beam: Option<LaserBeam>,
 }
 
 impl OpticalSystem {
@@ -100,6 +107,7 @@ impl OpticalSystem {
             sensor: None,
             configurations: Vec::new(),
             solves: Vec::new(),
+            laser_beam: None,
         }
     }
 

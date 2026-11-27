@@ -829,6 +829,40 @@ impl OpticalSystem {
             }
         }
 
+        // Laser beam.
+        if let Some(b) = &self.laser_beam {
+            for (axis, a) in [("x", &b.x), ("y", &b.y)] {
+                let p = format!("laser_beam.{axis}");
+                out.positive("invalid_beam_width", format!("{p}.width_mm"), a.width_mm);
+                out.positive("invalid_beam_order", format!("{p}.order"), a.order);
+                out.non_negative(
+                    "invalid_divergence",
+                    format!("{p}.divergence_mrad"),
+                    a.divergence_mrad,
+                );
+                out.finite(format!("{p}.offset_mm"), a.offset_mm);
+                if out.finite(format!("{p}.tilt_mrad"), a.tilt_mrad)
+                    && a.tilt_mrad.abs() + a.divergence_mrad >= 1000.0
+                {
+                    out.push(
+                        "beam_angle_out_of_range",
+                        format!("{p}.tilt_mrad"),
+                        "pointing plus divergence must stay below 1000 mrad",
+                    );
+                }
+            }
+            out.positive(
+                "invalid_pulse_energy",
+                "laser_beam.pulse_energy_mj",
+                b.pulse_energy_mj,
+            );
+            out.non_negative(
+                "invalid_repetition_rate",
+                "laser_beam.repetition_rate_hz",
+                b.repetition_rate_hz,
+            );
+        }
+
         // Solves (structure, targets, sources, cycles): the first problem.
         if let Err(e) = crate::model::solve::validate_solves(self) {
             let (path, code, msg) = solve_issue(&e);
@@ -1779,5 +1813,55 @@ mod tests {
         let codes: Vec<_> = q.validation_issues().into_iter().map(|i| i.code).collect();
         assert!(codes.contains(&"invalid_norm_radius".into()), "{codes:?}");
         assert!(codes.contains(&"coefficient_count".into()), "{codes:?}");
+    }
+
+    #[test]
+    fn laser_beam_ranges() {
+        use crate::model::LaserBeam;
+        let beam = |f: fn(&mut LaserBeam)| {
+            move |s: &mut OpticalSystem| {
+                let mut b = LaserBeam::default();
+                f(&mut b);
+                s.laser_beam = Some(b);
+            }
+        };
+        let mut ok = samples::cooke_triplet();
+        ok.laser_beam = Some(LaserBeam::default());
+        assert!(ok.validate().is_ok());
+        rejects(
+            "invalid_beam_width",
+            "laser_beam.x.width_mm",
+            beam(|b| b.x.width_mm = 0.0),
+        );
+        rejects(
+            "invalid_beam_order",
+            "laser_beam.y.order",
+            beam(|b| b.y.order = -1.0),
+        );
+        rejects(
+            "invalid_divergence",
+            "laser_beam.y.divergence_mrad",
+            beam(|b| b.y.divergence_mrad = -1.0),
+        );
+        rejects(
+            "beam_angle_out_of_range",
+            "laser_beam.x.tilt_mrad",
+            beam(|b| b.x.tilt_mrad = 1200.0),
+        );
+        rejects(
+            "non_finite",
+            "laser_beam.x.offset_mm",
+            beam(|b| b.x.offset_mm = f64::NAN),
+        );
+        rejects(
+            "invalid_pulse_energy",
+            "laser_beam.pulse_energy_mj",
+            beam(|b| b.pulse_energy_mj = 0.0),
+        );
+        rejects(
+            "invalid_repetition_rate",
+            "laser_beam.repetition_rate_hz",
+            beam(|b| b.repetition_rate_hz = -5.0),
+        );
     }
 }
