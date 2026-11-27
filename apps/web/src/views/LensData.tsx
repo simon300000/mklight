@@ -402,14 +402,19 @@ function useGridTheme(): Partial<Theme> {
 
 // MARK: Rows
 
+/** Shapes the radius column shows in two sections, y then x. */
+const twoSections = (type: string) => type === 'toroid' || type === 'biconic' || type === 'lens_array'
+
 /** The parameter behind a column for this surface (radius and conic of a
- *  toroid or biconic are its y section's; `x` addresses the x section). */
+ *  toroid or biconic are its y section's; `x` addresses the x section; a
+ *  lens array's radii are its lenslets'). */
 function columnParam(s: Surface, column: ColumnId, section: 'y' | 'x' = 'y'): ParamPath | null {
   const id = s.id
   const t = s.shape.type
   const anamorphic = t === 'toroid' || t === 'biconic'
   switch (column) {
     case 'radius':
+      if (t === 'lens_array') return { param: 'shape_param', surface: id, parameter: section === 'x' ? 'curvature_x' : 'curvature_y' }
       if (section === 'x') return anamorphic ? { param: 'shape_param', surface: id, parameter: 'curvature_x' } : null
       if (t === 'paraxial') return { param: 'paraxial_focal_length', surface: id }
       return t === 'coordinate_break' ? null : { param: 'curvature', surface: id }
@@ -487,6 +492,19 @@ function cellFor(ctx: Context, col: number, row: number): GridCell {
         return readonly(`f ${compact(f)}`, { align: 'right', parts: [{ text: `f ${compact(f)}`, marker: markerFor(ctx, columnParam(s, 'radius')) }] })
       }
       if (row === 0 && !Number.isFinite(nf(s.thickness))) return readonly('')
+      if (t === 'lens_array') {
+        // The lenslets' radii; an unsegmented axis (pitch 0) is flat and dims.
+        const ry = radiusFromCurvature(Number(s.shape.curvature_y ?? 0))
+        const rx = radiusFromCurvature(Number(s.shape.curvature_x ?? 0))
+        return value(
+          [
+            { hint: 'y', text: compact(ry), dim: !(Number(s.shape.pitch_y ?? 0) > 0), marker: markerFor(ctx, columnParam(s, 'radius')) },
+            { hint: 'x', text: compact(rx), dim: !(Number(s.shape.pitch_x ?? 0) > 0), marker: markerFor(ctx, columnParam(s, 'radius', 'x')) },
+          ],
+          [exact(ry), exact(rx)],
+          { labels: ['y', 'x'] },
+        )
+      }
       const c = curvatureOf(s.shape)
       if (c == null) return readonly('')
       const ry = radiusFromCurvature(c)
@@ -671,7 +689,7 @@ export function LensData() {
       }
       const surface = useDocument.getState().project.system.surfaces[row]
       if (!surface) return
-      const anamorphic = surface.shape.type === 'toroid' || surface.shape.type === 'biconic'
+      const anamorphic = twoSections(surface.shape.type)
       switch (id) {
         case 'comment':
           if (changed(0)) edit(t('lens.grid.undo.label'), (s) => void (s.surfaces[row].label = d.edit[0]))
@@ -871,7 +889,7 @@ function markerTitle(ctx: Context, col: number, row: number): string | undefined
   for (const sec of ['y', 'x'] as const) {
     const m = markerFor(ctx, columnParam(s, id, sec))
     if (!m) continue
-    const pre = s.shape.type === 'toroid' || s.shape.type === 'biconic' ? `${sec}: ` : ''
+    const pre = twoSections(s.shape.type) ? `${sec}: ` : ''
     if (m.variable) {
       const base = tr(m.bounds === 'bounded' ? 'lens.grid.marker.variableBounded' : m.bounds === 'pinned' ? 'lens.grid.marker.variablePinned' : 'lens.grid.marker.variable')
       out.push(pre + (m.solve ? tr('lens.grid.marker.bySolve', { text: base }) : base))
@@ -883,7 +901,7 @@ function markerTitle(ctx: Context, col: number, row: number): string | undefined
 
 /** The variables a row offers (radius, radius x, thickness, conic, conic x). */
 function rowVariables(s: Surface, system: System): { title: string; path: ParamPath }[] {
-  const anamorphic = s.shape.type === 'toroid' || s.shape.type === 'biconic'
+  const anamorphic = twoSections(s.shape.type)
   const list: [string, ParamPath | null][] = [
     [tr(anamorphic ? 'lens.grid.rowVariable.radiusY' : s.shape.type === 'paraxial' ? 'lens.grid.rowVariable.focalLength' : 'lens.grid.rowVariable.radius'), columnParam(s, 'radius')],
     [tr('lens.grid.rowVariable.radiusX'), columnParam(s, 'radius', 'x')],

@@ -9,6 +9,7 @@ import {
   departure,
   departureMap,
   efficiency,
+  lensArrayCell,
   minimumPeriod,
   phase,
   phaseOf,
@@ -16,6 +17,7 @@ import {
   previewKind,
   previewRadius,
   profile,
+  profilePositions,
   qBfs,
   qCon,
   sag,
@@ -165,6 +167,42 @@ describe('shape sag', () => {
     expect(sag(bic, 0, 4)).toBe(0)
     expect(sag(bic, 4, 0)).toBeCloseTo(conicSag(0.01, 0, 16)!, 12)
     expect(profile(toroid, 5, 'x')?.every(([, z]) => z === 0)).toBe(true)
+  })
+  it('evaluates a lens array lenslet by lenslet, cells half-open', () => {
+    expect(lensArrayCell(2, 0.999)).toEqual({ i: 0, u: 0.999 })
+    // A boundary belongs to the cell on its positive side.
+    expect(lensArrayCell(2, 1)).toEqual({ i: 1, u: -1 })
+    expect(lensArrayCell(2, -1)).toEqual({ i: 0, u: -1 })
+    expect(lensArrayCell(0, 7)).toEqual({ i: 0, u: 7 })
+    const cx = 0.0179
+    const arr = { type: 'lens_array', pitch_x: 2.2, pitch_y: 0, curvature_x: cx, curvature_y: 0 }
+    const lenslet = (u: number) => (cx * u * u) / (1 + Math.sqrt(1 - cx * cx * u * u))
+    expect(sag(arr, 0, 0)).toBe(0)
+    expect(sag(arr, 2.2 * 3, 5)).toBeCloseTo(0, 15)
+    expect(sag(arr, 2.2 * 3 + 0.4, 0)).toBeCloseTo(lenslet(0.4), 15)
+    expect(sag(arr, -1.1, 0)).toBeCloseTo(lenslet(1.1), 15)
+    // Crossed: the conic-free biconic about the lenslet's centre.
+    const crossed = { type: 'lens_array', pitch_x: 1, pitch_y: 2, curvature_x: 0.1, curvature_y: 0.2 }
+    const [u, v] = [0.3, -0.7]
+    expect(sag(crossed, 5 + u, -4 + v)).toBeCloseTo((0.1 * u * u + 0.2 * v * v) / (1 + Math.sqrt(1 - 0.01 * u * u - 0.04 * v * v)), 14)
+    // Too strongly curved for the point: no real sag.
+    expect(sag({ ...crossed, curvature_x: 2.5 }, 0.45, 0)).toBeNull()
+    expect(previewKind('lens_array')).toBe('anamorphic')
+  })
+  it('samples a lens array profile at every lenslet centre and boundary', () => {
+    const arr = { type: 'lens_array', pitch_x: 0.3, pitch_y: 0, curvature_x: 0.5, curvature_y: 0 }
+    const ts = profilePositions(arr, 5, 'x', 16)
+    for (let i = -16; i <= 16; i++) {
+      expect(ts).toContain(i * 0.3)
+      if (Math.abs((i + 0.5) * 0.3) < 5) expect(ts).toContain((i + 0.5) * 0.3)
+    }
+    expect([...ts].sort((a, b) => a - b)).toEqual(ts)
+    expect(profilePositions(arr, 5, 'y', 16)).toHaveLength(17)
+    // The profile reaches every lenslet's cusp height and returns to 0 at each vertex.
+    const pts = profile(arr, 5, 'x', 16)!
+    const cusp = (0.5 * 0.15 * 0.15) / (1 + Math.sqrt(1 - 0.25 * 0.15 * 0.15))
+    expect(pts.filter(([, z]) => Math.abs(z - cusp) < 1e-12).length).toBeGreaterThanOrEqual(32)
+    expect(pts.filter(([, z]) => z === 0).length).toBeGreaterThanOrEqual(33)
   })
   it('evaluates freeform departures over the normalisation disk', () => {
     // Fringe Z₄ (defocus) = 2ρ² − 1.

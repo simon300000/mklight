@@ -123,6 +123,15 @@ export function zernikeDeparture(c: number[], ordering: string, x: number, y: nu
   return z
 }
 
+/** The cell of a lens array along one axis of pitch `pitch` (0 = unsegmented):
+ *  its index `i` (centre `i·pitch`) and `v` relative to that centre. Cells are
+ *  half-open, `[(i − ½)p, (i + ½)p)` (the engine's `lens_array_cell`). */
+export function lensArrayCell(pitch: number, v: number): { i: number; u: number } {
+  if (!(pitch > 0)) return { i: 0, u: v }
+  const i = Math.floor(v / pitch + 0.5)
+  return { i, u: v - i * pitch }
+}
+
 /** The sag at local (x, y) in mm, or null outside the shape's domain
  *  (normalised polynomials beyond their radius included). */
 export function sag(shape: Shape, x: number, y: number): number | null {
@@ -184,6 +193,16 @@ export function sag(shape: Shape, x: number, y: number): number | null {
       if (w < 0) return null
       return (cx * xx + cy * yy) / (1 + Math.sqrt(w)) + horner(arr(shape.x_asphere), xx) * xx * xx + horner(arr(shape.y_asphere), yy) * yy * yy
     }
+    case 'lens_array': {
+      // Each lenslet: the conic-free biconic about its own centre.
+      const cx = num(shape.curvature_x)
+      const cy = num(shape.curvature_y)
+      const u = lensArrayCell(num(shape.pitch_x), x).u
+      const v = lensArrayCell(num(shape.pitch_y), y).u
+      const w = 1 - cx * cx * u * u - cy * cy * v * v
+      if (w < 0) return null
+      return (cx * u * u + cy * v * v) / (1 + Math.sqrt(w))
+    }
     case 'xy_polynomial': {
       const rn = num(shape.norm_radius)
       const b = conicSag(c, k, s)
@@ -232,6 +251,7 @@ export function previewKind(type: string): PreviewKind {
   switch (type) {
     case 'toroid':
     case 'biconic':
+    case 'lens_array':
       return 'anamorphic'
     case 'xy_polynomial':
     case 'zernike_sag':
@@ -256,12 +276,32 @@ export function previewRadius(shape: Shape, semiDiameter: number | null | undefi
   return p > 0 ? p : 10
 }
 
+/** The positions a profile from −h to h samples: `samples` + 1 even steps,
+ *  and on a lens array also 8 points per lenslet from each boundary (its
+ *  centre among them), so every vertex and cusp shows (the engine's layout
+ *  `profile_heights`; at most 2000 lenslets across). */
+export function profilePositions(shape: Shape, h: number, axis: 'x' | 'y', samples: number): number[] {
+  const ts = Array.from({ length: samples + 1 }, (_, k) => -h + (2 * h * k) / samples)
+  const pitch = shape.type === 'lens_array' ? num(axis === 'x' ? shape.pitch_x : shape.pitch_y) : 0
+  if (pitch > 0 && h / pitch < 1000) {
+    const n = Math.ceil(h / pitch) + 1
+    for (let i = -n; i <= n; i++) {
+      for (let q = 0; q < 8; q++) {
+        const t = (i + q / 8 - 0.5) * pitch
+        if (Math.abs(t) < h) ts.push(t)
+      }
+    }
+    ts.sort((a, b) => a - b)
+    return ts.filter((t, k) => k === 0 || t !== ts[k - 1])
+  }
+  return ts
+}
+
 /** Sag profile points [t, z] from −h to h along x or y, or null. */
 export function profile(shape: Shape, h: number, axis: 'x' | 'y' = 'y', samples = 64): [number, number][] | null {
   if (!(h > 0) || !Number.isFinite(h)) return null
   const out: [number, number][] = []
-  for (let k = 0; k <= samples; k++) {
-    const t = -h + (2 * h * k) / samples
+  for (const t of profilePositions(shape, h, axis, samples)) {
     const z = axis === 'y' ? sag(shape, 0, t) : sag(shape, t, 0)
     if (z != null && Number.isFinite(z)) out.push([t, z])
   }

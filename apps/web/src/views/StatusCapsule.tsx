@@ -86,7 +86,7 @@ export function anamorphicSummary(json: JsonObject | undefined | null, system: S
   })
   const primaryIndex = typeof xy?.primary_wavelength === 'number' ? xy.primary_wavelength : null
   const primary = rows.find((r) => r.wavelength === primaryIndex) ?? rows[0] ?? null
-  const nonRotational = ['toroid', 'biconic', 'xy_polynomial', 'zernike_sag']
+  const nonRotational = ['toroid', 'biconic', 'lens_array', 'xy_polynomial', 'zernike_sag']
   const anamorphic = symmetry ? symmetry !== 'rotational' : !!system?.surfaces?.some((s) => nonRotational.includes(s.shape.type))
   return {
     anamorphic,

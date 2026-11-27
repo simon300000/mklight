@@ -23,7 +23,7 @@ interface XYRow {
   doe: { surface: number; power: number }[]
 }
 
-const NON_ROTATIONAL = new Set(['toroid', 'biconic', 'xy_polynomial', 'zernike_sag'])
+const NON_ROTATIONAL = new Set(['toroid', 'biconic', 'lens_array', 'xy_polynomial', 'zernike_sag'])
 const symmetryText = (s: string): string =>
   s === 'rotational' ? t('analysis.tables.symRotational') : s === 'meridional' ? t('analysis.tables.symMeridional') : s === 'none' ? t('common.none') : s
 

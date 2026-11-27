@@ -60,6 +60,18 @@ describe('surfaces', () => {
     changeShapeType(s, 1, 'toroid')
     expect(s.surfaces[1].shape).toMatchObject({ type: 'toroid', curvature_x: 0.02, curvature_y: 0.02 })
   })
+  it('makes a lens array the engine accepts: cylindrical lenslets in x', () => {
+    const s = newSystem()
+    // R 50 mm carries over (1 … 100 mm); an extreme radius becomes 10 mm.
+    changeShapeType(s, 1, 'lens_array')
+    expect(s.surfaces[1].shape).toEqual({ type: 'lens_array', pitch_x: 1, pitch_y: 0, curvature_x: 0.02, curvature_y: 0 })
+    s.surfaces[2].shape = setCurvature(s.surfaces[2].shape, -1 / 500)
+    changeShapeType(s, 2, 'lens_array')
+    expect(s.surfaces[2].shape).toMatchObject({ pitch_x: 1, curvature_x: 0.1, curvature_y: 0 })
+    // Leaving it: no `curvature` path, so the new shape starts flat.
+    changeShapeType(s, 1, 'conic')
+    expect(s.surfaces[1].shape).toEqual({ type: 'conic', curvature: 0, conic: 0 })
+  })
   it('names terms', () => {
     expect(xyTerm(0)).toEqual({ m: 1, n: 0 })
     expect(xyTerm(2)).toEqual({ m: 2, n: 0 })

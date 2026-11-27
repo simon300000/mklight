@@ -98,8 +98,9 @@ export function applyTypeChoice(index: number, choice: string) {
 
 function ParamControl({ surface, param, edit }: { surface: Surface; param: ShapeParam; edit: SurfaceEdit }) {
   const t = useT()
-  const raw = getPath(surface.shape, param.key)
-  const commit = (v: Json) => edit(t('inspector.surface.changeNamed', { name: param.title }), (s) => void (s.shape = setPath(s.shape, param.key, v)))
+  const raw = getPath(surface.shape, param.key) ?? param.fallback
+  const commit = (v: Json) =>
+    edit(t('inspector.surface.changeNamed', { name: param.title }), (s) => void (s.shape = param.apply && typeof v === 'number' ? param.apply(s.shape, v) : setPath(s.shape, param.key, v)))
   if (param.options) {
     return (
       <FormRow label={param.title} help={param.help}>
@@ -114,15 +115,19 @@ function ParamControl({ surface, param, edit }: { surface: Surface; param: Shape
     )
   }
   const value = typeof raw === 'number' ? (param.radius ? radiusFromCurvature(raw) : raw) : null
+  // A zero with a meaning (an unsegmented axis) reads as that word in an empty field; clearing the field sets 0.
+  const zero = param.zeroText?.()
   return (
     <NumberRow
       label={param.title}
       help={param.help}
       unit={param.unit}
       integer={param.integer}
-      value={value}
+      value={zero && value === 0 ? null : value}
+      nullable={!!zero}
+      placeholder={zero}
       param={param.path?.(surface.id)}
-      onCommit={(v) => v != null && commit(param.radius ? curvatureFromRadius(v) : v)}
+      onCommit={(v) => (v == null ? zero && commit(0) : commit(param.radius ? curvatureFromRadius(v) : v))}
     />
   )
 }
@@ -446,7 +451,7 @@ export function SurfacePage() {
       {d?.sections
         .filter((sec) => !sec.applies || sec.applies(s.shape))
         .map((sec) => {
-          const params = sec.params.filter((p) => p.options || getPath(s.shape, p.key) !== undefined)
+          const params = sec.params.filter((p) => p.options || p.fallback != null || getPath(s.shape, p.key) !== undefined)
           const list = sec.coefficients
           if (!params.length && !list) return null
           return (

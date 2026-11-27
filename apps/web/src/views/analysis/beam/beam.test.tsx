@@ -64,7 +64,9 @@ describe('laser beam model', () => {
 
   it('the beam samples are listed apart, with their English names', () => {
     const beams = SAMPLES.filter(isBeamSample)
-    expect(beams.map((s) => s.id)).toEqual(['excimer_30m', 'excimer_relay'])
+    expect(beams.map((s) => s.id)).toEqual(['excimer_30m', 'excimer_relay', 'excimer_homogeniser'])
+    // Each sample once: samples.json carries the beam samples too.
+    expect(new Set(SAMPLES.map((s) => s.id)).size).toBe(SAMPLES.length)
     expect(beams.some(isSurfaceTypeSample)).toBe(false)
     expect(beams[1].system.name).toBe('Excimer beam delivery, 4f relay')
     expect(laserBeamOf(beams[1].system)).toEqual(defaultLaserBeam())

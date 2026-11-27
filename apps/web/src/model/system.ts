@@ -73,12 +73,15 @@ export const WAVELENGTH_PRESETS: { name: string; list: [number, number][]; prima
 export const imageIndex = (s: System) => s.surfaces.length - 1
 export const objectAtInfinity = (s: System) => !Number.isFinite(nf(s.surfaces[0]?.thickness))
 
-/** Shapes whose first section is described by `curvature` (or `curvature_y`). */
+/** Shapes whose first section is described by `curvature` (or `curvature_y`).
+ *  A lens array has none: its lenslets' curvatures are shape parameters
+ *  (`curvature_x`, `curvature_y`), not the engine's `curvature` path. */
 export function curvatureOf(shape: Shape): number | null {
   switch (shape.type) {
     case 'plane':
     case 'coordinate_break':
     case 'paraxial':
+    case 'lens_array':
       return shape.type === 'plane' ? 0 : null
     case 'toroid':
     case 'biconic':
@@ -101,6 +104,7 @@ export function conicOf(shape: Shape): number | null {
     case 'plane':
     case 'coordinate_break':
     case 'paraxial':
+    case 'lens_array':
       return null
     default:
       return typeof shape.conic === 'number' ? shape.conic : null
@@ -117,6 +121,7 @@ export function setCurvature(shape: Shape, c: number): Shape {
       return c === 0 ? shape : { type: 'conic', curvature: c, conic: 0 }
     case 'toroid':
     case 'biconic':
+    case 'lens_array':
       return { ...shape, curvature_y: c }
     case 'diffractive':
       return { ...shape, base: setCurvature(shape.base as Shape, c) }
@@ -128,9 +133,9 @@ export function setCurvature(shape: Shape, c: number): Shape {
   }
 }
 
-/** The x-section curvature of anamorphic shapes. */
+/** The x-section curvature of anamorphic shapes (a lens array's lenslets included). */
 export function curvatureXOf(shape: Shape): number | null {
-  return shape.type === 'toroid' || shape.type === 'biconic' ? Number(shape.curvature_x ?? 0) : null
+  return shape.type === 'toroid' || shape.type === 'biconic' || shape.type === 'lens_array' ? Number(shape.curvature_x ?? 0) : null
 }
 
 export function setConic(shape: Shape, k: number): Shape {
@@ -145,6 +150,7 @@ export function setConic(shape: Shape, k: number): Shape {
     case 'q_bfs':
     case 'coordinate_break':
     case 'paraxial':
+    case 'lens_array':
       return shape
     default:
       return { ...shape, conic: k }

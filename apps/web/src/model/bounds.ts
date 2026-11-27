@@ -87,7 +87,7 @@ export function counterpart(b: Bounds, shownAs: CurvatureBoundsUnit): string | n
   return `R ${r.min == null ? '−∞' : compactBound(r.min)}${passesThroughFlat(r) ? ' … ∞ … ' : ' … '}${r.max == null ? '∞' : compactBound(r.max)} mm`
 }
 
-export const isCurvature = (p: ParamPath) => p.param === 'curvature' || (p.param === 'shape_param' && p.parameter === 'curvature_y')
+export const isCurvature = (p: ParamPath) => p.param === 'curvature' || (p.param === 'shape_param' && (p.parameter === 'curvature_y' || p.parameter === 'curvature_x'))
 
 export const isPinned = (v: Bounds) => v.lower != null && v.lower === v.upper
 
