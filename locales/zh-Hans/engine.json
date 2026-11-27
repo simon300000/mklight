@@ -329,7 +329,7 @@
     "Stokes vector": "斯托克斯矢量",
     "Stop semi-diameter": "光阑半口径",
     "Stray light": "杂散光",
-    "Surface after which the beam propagates freely; 0 = the near field.": "光束在其后自由传播的面；0 表示近场。",
+    "Surface after which the beam propagates freely; null = the image, 0 = the near field.": "光束在其后自由传播的面；null 表示像面，0 表示近场。",
     "Surface footprint": "光束足迹",
     "Surface index (1 … image).": "面序号（1 … 像面）。",
     "Surface of the plane; null = the image, 0 = the near field.": "计算平面所在的面；null 表示像面，0 表示近场。",

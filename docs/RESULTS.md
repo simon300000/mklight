@@ -1571,7 +1571,7 @@ Settings:
 | `seed` | integer | `1` |  | ≥ 0; Random seed. |
 | `start_mm` | number | `0.0` | mm | First distance after the surface. |
 | `steps` | integer | `26` |  | 1 … 1001; Planes from start to end. |
-| `surface` | integer | `0` |  | ≥ 0; Surface after which the beam propagates freely; 0 = the near field. |
+| `surface` | integer\|null | `null` |  | ≥ 0; Surface after which the beam propagates freely; null = the image, 0 = the near field. |
 
 Result (`result` in the envelope):
 
@@ -1584,6 +1584,20 @@ Result (`result` in the envelope):
 | `energy.transmitted_mj` | number | mJ |  |
 | `points` | array<object> |  | One entry per plane, by distance. |
 | `points[].distance_mm` | number | mm | Distance after the surface. |
+| `points[].sigma_x` | object |  | Monte Carlo standard errors of x. |
+| `points[].sigma_x.centroid` | nf | mm |  |
+| `points[].sigma_x.d4sigma` | nf | mm | Four standard deviations (second-moment width). |
+| `points[].sigma_x.edge_10_90` | [nf; 2] |  | 10–90 % edge widths [low side, high side], mm. |
+| `points[].sigma_x.fwhm` | nf | mm | Full width at half maximum. |
+| `points[].sigma_x.width_1e2` | nf | mm | Full width at 1/e² of the maximum. |
+| `points[].sigma_x.width_90` | nf | mm | Width holding the central 90 % of the energy. |
+| `points[].sigma_y` | object |  | Monte Carlo standard errors of y. |
+| `points[].sigma_y.centroid` | nf | mm |  |
+| `points[].sigma_y.d4sigma` | nf | mm | Four standard deviations (second-moment width). |
+| `points[].sigma_y.edge_10_90` | [nf; 2] |  | 10–90 % edge widths [low side, high side], mm. |
+| `points[].sigma_y.fwhm` | nf | mm | Full width at half maximum. |
+| `points[].sigma_y.width_1e2` | nf | mm | Full width at 1/e² of the maximum. |
+| `points[].sigma_y.width_90` | nf | mm | Width holding the central 90 % of the energy. |
 | `points[].x` | object |  | Metrics along x. |
 | `points[].x.centroid` | nf | mm |  |
 | `points[].x.d4sigma` | nf | mm | Four standard deviations (second-moment width). |

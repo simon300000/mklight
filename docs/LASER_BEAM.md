@@ -91,10 +91,10 @@ an error on a system without `laser_beam`.
 
 Settings (few, with defaults): `surface` (null = image, 0 = near field),
 `distance_mm` (free propagation after the surface along the beam, 0 = on the
-surface), `rays` (1 000 000; preview 100 000), `bins` (100 map pixels across
-the longer side, square pixels). Advanced (`x-advanced` in the schema):
-`half_size_mm` (null fits the map to the beam about its centroid) and
-`seed`.
+surface). Advanced (`x-advanced` in the schema): `rays` (1 000 000;
+preview 100 000), `bins` (100 map pixels across the longer side, square
+pixels), `half_size_mm` (null fits the map to the beam about its centroid)
+and `seed`.
 
 Result: `plane`, `rays` (launched, arrived, clipped, lost), `energy`
 (pulse, transmitted mJ and fraction, average power W or null), metrics `x`
@@ -108,11 +108,13 @@ plane's surface frame.
 
 ### `beam_caustic` — Beam caustic
 
-Settings: `surface` (0 = the near field), `start_mm` (0), `end_mm`
-(50 000), `steps` (26), `rays` (200 000; preview 50 000), advanced `seed`.
+Settings: `surface` (null = the image, 0 = the near field), `start_mm`
+(0), `end_mm` (50 000); advanced `steps` (26), `rays` (200 000; preview
+50 000), `seed`.
 The rays are traced to the surface once and then propagated in straight
 lines in the medium after it; surfaces further on are ignored (a warning
-says so). Result: `points[]` with `distance_mm` and the metrics `x`, `y`.
+says so). Result: `points[]` with `distance_mm`, the metrics `x`, `y` and
+their batch standard errors `sigma_x`, `sigma_y`.
 
 ## 4. Metrics
 
@@ -129,13 +131,19 @@ its profile, and it is the distribution ISO 11146 second moments use):
 | `width_1e2` | outermost 1/e² (13.5 %) crossings | profile |
 | `edge_10_90` | [low side, high side]: distance from the 10 % to the 90 % crossing on each side | profile |
 
-The profile is a histogram with 4 cells per map pixel. Its peak (the 100 %
+The profile is a histogram: in `beam_profile` 4 cells per map pixel, in
+`beam_caustic` `0.25·√N` cells over the beam's extent (64 … 1024; 250 for
+10⁶ rays, about 4000 rays per cell on a flat top). Its peak (the 100 %
 level) is a quadratic fitted to the central half of the span where a
 moving average (about 1 % of the cells) stays above 90 % of its maximum:
 on a flat top that is the plateau's mean, on a peaked profile its vertex;
 the raw maximum would be biased upwards by sampling noise. Crossings are
-interpolated linearly between cell centres, searching from the outside
-in.
+found by searching from the outside in for the first cell at or above
+the level, then refined by a least-squares quadratic through the cells
+around it (the window grows to at most 2 % of the cells on each side while
+the smoothed profile at its ends stays within ±15 % of the peak of the
+level). The refinement averages the cells' noise, which would otherwise
+push the outermost crossing outwards, and follows the edge's curvature.
 
 2-D quantities from the fluence map (square pixels, mJ/cm²):
 
@@ -198,32 +206,32 @@ moments on a fine Gaussian grid: 90 % width and D4σ within 1e-3 mm.
 
 | case | metric | reference | computed | σ |
 |---|---|---|---|---|
-| uniform 24 mm ⊗ uniform 1 mrad, 10 m (trapezoid) | FWHM | 24.000 | 24.015 | 0.095 |
-| | 1/e² | 31.293 | 31.351 | 0.066 |
+| uniform 24 mm ⊗ uniform 1 mrad, 10 m (trapezoid) | FWHM | 24.000 | 23.988 | 0.061 |
+| | 1/e² | 31.293 | 31.298 | 0.025 |
 | | 90 % | 24.202 | 24.199 | 0.007 |
 | | D4σ | 30.022 | 30.022 | 0.009 |
-| | edge 10–90 (lo / hi) | 8.000 | 8.073 / 7.765 | 0.086 / 0.071 |
-| uniform 12 mm ⊗ uniform 3 mrad, 10 m | FWHM | 30.000 | 29.870 | 0.115 |
+| | edge 10–90 (lo / hi) | 8.000 | 8.044 / 7.963 | 0.038 / 0.113 |
+| uniform 12 mm ⊗ uniform 3 mrad, 10 m | FWHM | 30.000 | 29.962 | 0.059 |
 | | 90 % | 30.000 | 30.017 | 0.018 |
 | | D4σ | 37.310 | 37.332 | 0.022 |
-| Gaussian 10 mm ⊗ Gaussian 1 mrad, 10 m (quadrature) | FWHM | 14.142 | 14.137 | 0.067 |
-| | 1/e² = D4σ | 24.022 | 24.138 / 24.035 | 0.066 / 0.015 |
+| Gaussian 10 mm ⊗ Gaussian 1 mrad, 10 m (quadrature) | FWHM | 14.142 | 14.143 | 0.055 |
+| | 1/e² = D4σ | 24.022 | 24.049 / 24.035 | 0.042 / 0.015 |
 | | 90 % | 19.757 | 19.752 | 0.017 |
-| Gaussian 5 mm ⊗ Gaussian 3 mrad, 10 m | FWHM | 30.414 | 30.523 | 0.202 |
+| Gaussian 5 mm ⊗ Gaussian 3 mrad, 10 m | FWHM | 30.414 | 30.591 | 0.076 |
 | | D4σ | 51.662 | 51.711 | 0.019 |
-| flat top (order 20) 24 mm, z = 0 | FWHM | 24.000 | 23.979 | 0.013 |
-| | 1/e² | 25.306 | 25.333 | 0.011 |
+| flat top (order 20) 24 mm, z = 0 | FWHM | 24.000 | 23.986 | 0.016 |
+| | 1/e² | 25.306 | 25.308 | 0.012 |
 | | 90 % | 21.493 | 21.494 | 0.007 |
 | | D4σ | 27.633 | 27.628 | 0.012 |
-| | edge 10–90 | 1.821 | 1.766 / 1.812 | 0.029 / 0.074 |
-| super-Gaussian order 6, 12 mm, z = 0 | FWHM | 12.000 | 11.928 | 0.029 |
+| | edge 10–90 | 1.821 | 1.832 / 1.850 | 0.043 / 0.068 |
+| super-Gaussian order 6, 12 mm, z = 0 | FWHM | 12.000 | 11.959 | 0.028 |
 | | D4σ | 14.396 | 14.396 | 0.011 |
-| uniform 24 mm ⊗ Gaussian 3 mrad, 5 m (erf) | FWHM | 24.950 | 24.964 | 0.111 |
-| | 1/e² | 38.516 | 38.642 | 0.103 |
+| uniform 24 mm ⊗ Gaussian 3 mrad, 5 m (erf) | FWHM | 24.950 | 24.884 | 0.079 |
+| | 1/e² | 38.516 | 38.494 | 0.033 |
 | | 90 % | 30.765 | 30.779 | 0.012 |
 | | D4σ | 37.646 | 37.648 | 0.008 |
-| | edge 10–90 | 14.973 | 15.091 / 15.028 | 0.186 / 0.295 |
-| uniform 12 mm ⊗ Gaussian 1 mrad, 5 m (erf) | FWHM | 12.025 | 12.120 | 0.030 |
+| | edge 10–90 | 14.973 | 15.228 / 15.192 | 0.097 / 0.288 |
+| uniform 12 mm ⊗ Gaussian 1 mrad, 5 m (erf) | FWHM | 12.025 | 12.088 | 0.031 |
 
 The references are closed forms where they exist (trapezoid FWHM = max(a,
 b), edges 0.8·min(a, b), D4σ = 4√((a² + b²)/12); Gaussian widths in
@@ -231,8 +239,26 @@ quadrature; super-Gaussian 1/e² = W(2/ln 2)^(1/n)) and otherwise numerical
 quadrature of the analytic density (90 % width of a trapezoid, the erf
 profile `erf((W/2 + x)/√2s) + erf((W/2 − x)/√2s)`), each cross-checked
 against the other where both exist. The largest deviations are about 3σ,
-consistent with the σ estimate's own 25 % spread. Outermost crossings at
-low levels (1/e²) lean slightly outwards with noise (+1 to +2σ).
+consistent with the σ estimate's own 25 % spread.
+
+**Caustic** (`caustic_matches_the_convolution`,
+`caustic_after_the_relay_follows_abcd`; 1 000 000 rays; references: the
+flat top ⊗ Gaussian divergence by tabulated numerical convolution, and
+after the relay's image `x = A·x₀ + B·θ` with real-ray A and B). Largest
+|error| and |error|/σ over every point:
+
+| case | FWHM | 1/e² | 90 % | D4σ |
+|---|---|---|---|---|
+| excimer_30m, 0 … 50 m (26 planes, x and y) | 0.43 %, 1.9σ | 0.35 %, 2.0σ | 0.23 %, 2.6σ | 0.12 %, 1.5σ |
+| `beam_profile` of the same beam at 4, 22, 38 m | 0.49 %, 1.2σ | 0.22 %, 3.9σ | 0.08 %, 2.3σ | 0.06 %, 1.5σ |
+| excimer_relay, 0 … 2 m after the workpiece (11 planes) | 0.37 %, 2.2σ | 0.29 %, 2.3σ | 0.18 %, 6.3σ | 0.16 %, 2.8σ |
+
+The tests require ≤ 1 % and ≤ 3σ + 0.1 %; the 0.1 % covers the references
+themselves where σ is far smaller (the relay's linear ABCD model ignores
+its small aberrations: 0.18 % on the 90 % width, where σ is 0.03 %).
+Before the fix (40 rays per profile cell and plain outermost crossings) the
+caustic's FWHM was 4.6–8.7 % too large, e.g. y at 22 m 72.28 mm against
+66.50 mm (now 66.58 mm).
 
 **Monte Carlo convergence** (Gaussian ⊗ Gaussian D4σ, 6 seeds each):
 
