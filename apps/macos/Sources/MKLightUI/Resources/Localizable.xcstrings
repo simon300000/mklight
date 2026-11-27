@@ -233,6 +233,9 @@
         }
       }
     },
+    "%@ (mm)" : {
+      "shouldTranslate" : false
+    },
     "%@ (model)" : {
       "localizations" : {
         "zh-Hans" : {
@@ -930,6 +933,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ 随像面半径变化"
+          }
+        }
+      }
+    },
+    "%@ waist %@ mm at %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ waist %2$@ mm at %3$@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ 束腰 %2$@ mm，位于 %3$@"
           }
         }
       }
@@ -2304,6 +2323,9 @@
     "1, 2" : {
       "shouldTranslate" : false
     },
+    "1/e²" : {
+      "shouldTranslate" : false
+    },
     "10, 30" : {
       "shouldTranslate" : false
     },
@@ -2379,6 +2401,16 @@
     },
     "50, 90, 97.7" : {
       "shouldTranslate" : false
+    },
+    "90 % energy" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "90 % 能量宽度"
+          }
+        }
+      }
     },
     ": moved %@ to +%@ %@" : {
       "localizations" : {
@@ -2482,6 +2514,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "会聚相位的 A₁ 为负。系数描述 +1 级，波长或级次改变时保持不变。"
+          }
+        }
+      }
+    },
+    "A rectangular multimode beam, such as an excimer laser's, for the Beam Profile and Beam Caustic analyses." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "矩形多模光束（如准分子激光），用于光束轮廓和光束焦散分析。"
           }
         }
       }
@@ -2739,6 +2781,16 @@
         }
       }
     },
+    "Add Laser Beam Source" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "添加激光光束源"
+          }
+        }
+      }
+    },
     "Add Melt Offset…" : {
       "localizations" : {
         "zh-Hans" : {
@@ -2961,6 +3013,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已将 %@ 添加到资料库。"
+          }
+        }
+      }
+    },
+    "Advanced" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "高级"
           }
         }
       }
@@ -3625,6 +3687,16 @@
         }
       }
     },
+    "Average power" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "平均功率"
+          }
+        }
+      }
+    },
     "Axial color" : {
       "localizations" : {
         "zh-Hans" : {
@@ -3857,12 +3929,42 @@
         }
       }
     },
+    "Beam Caustic" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "光束焦散"
+          }
+        }
+      }
+    },
     "Beam Footprints in 3D" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "3D 中的光束足迹"
+          }
+        }
+      }
+    },
+    "Beam Profile" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "光束轮廓"
+          }
+        }
+      }
+    },
+    "Beam analyses trace the design's laser beam. Add one to the system to see its profile." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "光束分析追迹设计的激光光束。在系统中添加光束源即可查看其轮廓。"
           }
         }
       }
@@ -4552,6 +4654,66 @@
         }
       }
     },
+    "Change Beam Divergence" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更改光束发散角"
+          }
+        }
+      }
+    },
+    "Change Beam Offset" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更改光束偏移"
+          }
+        }
+      }
+    },
+    "Change Beam Order" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更改超高斯阶数"
+          }
+        }
+      }
+    },
+    "Change Beam Profile" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更改光束轮廓"
+          }
+        }
+      }
+    },
+    "Change Beam Tilt" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更改光束指向"
+          }
+        }
+      }
+    },
+    "Change Beam Width" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更改光束宽度"
+          }
+        }
+      }
+    },
     "Change Bounds" : {
       "localizations" : {
         "zh-Hans" : {
@@ -4678,6 +4840,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "更改分布"
+          }
+        }
+      }
+    },
+    "Change Divergence Profile" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更改发散角分布"
           }
         }
       }
@@ -4902,6 +5074,16 @@
         }
       }
     },
+    "Change Pulse Energy" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更改脉冲能量"
+          }
+        }
+      }
+    },
     "Change Pupil Arms" : {
       "localizations" : {
         "zh-Hans" : {
@@ -4958,6 +5140,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "更改参考"
+          }
+        }
+      }
+    },
+    "Change Repetition Rate" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更改重复频率"
           }
         }
       }
@@ -6321,6 +6513,9 @@
         }
       }
     },
+    "D4σ" : {
+      "shouldTranslate" : false
+    },
     "DOE maximum phase slope" : {
       "localizations" : {
         "zh-Hans" : {
@@ -6497,6 +6692,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "先偏心，后倾斜"
+          }
+        }
+      }
+    },
+    "Decentre of the near field." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "近场的偏心。"
           }
         }
       }
@@ -7151,6 +7356,26 @@
         }
       }
     },
+    "Distance (%@)" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "距离 (%@)"
+          }
+        }
+      }
+    },
+    "Distance from the 10 % to the 90 % level on the low and the high side." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "低侧和高侧从 10 % 到 90 % 水平的距离。"
+          }
+        }
+      }
+    },
     "Distance of the strongest ghosts' focus from the image (larger is better)" : {
       "localizations" : {
         "zh-Hans" : {
@@ -7213,6 +7438,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%2$@ 的 %1$lld 次蒙特卡罗试验分布"
+          }
+        }
+      }
+    },
+    "Divergence (mrad)" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "发散角 (mrad)"
+          }
+        }
+      }
+    },
+    "Divergence profile" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "发散角分布"
           }
         }
       }
@@ -7431,6 +7676,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "每个公差单独取其极限值，按变化从大到小排列；柱条表示其在预测变化中的占比。点按一行以选择其面；眼睛按钮可预览该成品。"
+          }
+        }
+      }
+    },
+    "Edge 10–90" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "边缘宽度 10–90"
           }
         }
       }
@@ -8134,6 +8389,9 @@
     "F/#" : {
       "shouldTranslate" : false
     },
+    "FWHM" : {
+      "shouldTranslate" : false
+    },
     "Failed trials" : {
       "localizations" : {
         "zh-Hans" : {
@@ -8579,12 +8837,38 @@
         }
       }
     },
+    "Flat top" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "平顶"
+          }
+        }
+      }
+    },
     "Float by stop size" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "按光阑尺寸浮动"
+          }
+        }
+      }
+    },
+    "Fluence map, %@ by %@ mm" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Fluence map, %1$@ by %2$@ mm"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "能量密度分布图，%1$@ × %2$@ mm"
           }
         }
       }
@@ -8781,6 +9065,16 @@
         }
       }
     },
+    "Four standard deviations: the second-moment width." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "四倍标准差：二阶矩宽度。"
+          }
+        }
+      }
+    },
     "Fraction" : {
       "localizations" : {
         "zh-Hans" : {
@@ -8963,6 +9257,26 @@
         }
       }
     },
+    "Full width at 1/e² (13.5 %) of the profile's maximum." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "轮廓最大值 1/e²（13.5 %）处的全宽。"
+          }
+        }
+      }
+    },
+    "Full width at half maximum of the profile." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "轮廓的半高全宽。"
+          }
+        }
+      }
+    },
     "Full-Height Column" : {
       "localizations" : {
         "zh-Hans" : {
@@ -8979,6 +9293,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "全宽行"
+          }
+        }
+      }
+    },
+    "Full-angle divergence at half maximum; 0 is collimated." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "半高处的全角发散角；0 表示准直。"
           }
         }
       }
@@ -9072,6 +9396,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "边缘（或指定高度）处的间隔"
+          }
+        }
+      }
+    },
+    "Gaussian" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "高斯"
           }
         }
       }
@@ -10529,6 +10863,26 @@
         }
       }
     },
+    "Laser Beam" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "激光光束"
+          }
+        }
+      }
+    },
+    "Laser Beams" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "激光光束"
+          }
+        }
+      }
+    },
     "Last Surface" : {
       "localizations" : {
         "zh-Hans" : {
@@ -10949,6 +11303,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "纵向像差（mm）"
+          }
+        }
+      }
+    },
+    "Low / high side: X %@ / %@ mm, Y %@ / %@ mm" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Low / high side: X %1$@ / %2$@ mm, Y %3$@ / %4$@ mm"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "低侧 / 高侧：X %1$@ / %2$@ mm，Y %3$@ / %4$@ mm"
           }
         }
       }
@@ -11962,6 +12332,16 @@
         }
       }
     },
+    "Monte Carlo standard error" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "蒙特卡罗标准误差"
+          }
+        }
+      }
+    },
     "Monte Carlo σ (±3σ)" : {
       "localizations" : {
         "zh-Hans" : {
@@ -12200,12 +12580,32 @@
         }
       }
     },
+    "Near field" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "近场"
+          }
+        }
+      }
+    },
     "Near infrared" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "近红外"
+          }
+        }
+      }
+    },
+    "Near-field full width at half maximum." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "近场的半高全宽。"
           }
         }
       }
@@ -12366,6 +12766,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "无问题"
+          }
+        }
+      }
+    },
+    "No Laser Beam Source" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无激光光束源"
           }
         }
       }
@@ -12949,6 +13359,16 @@
         }
       }
     },
+    "Offset (mm)" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "偏移 (mm)"
+          }
+        }
+      }
+    },
     "Offset (µm)" : {
       "localizations" : {
         "zh-Hans" : {
@@ -13171,6 +13591,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "级次"
+          }
+        }
+      }
+    },
+    "Order of the super-Gaussian profile: 2 is a Gaussian, higher is flatter." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "超高斯轮廓的阶数：2 为高斯，越高越平。"
           }
         }
       }
@@ -13684,6 +14114,16 @@
         }
       }
     },
+    "Peak fluence" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "峰值能量密度"
+          }
+        }
+      }
+    },
     "Peak to valley %@ over a radius of %@ millimeters" : {
       "localizations" : {
         "en" : {
@@ -14015,6 +14455,26 @@
         }
       }
     },
+    "Plateau" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "平台"
+          }
+        }
+      }
+    },
+    "Plateau fluence" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "平台能量密度"
+          }
+        }
+      }
+    },
     "Plus limit" : {
       "localizations" : {
         "zh-Hans" : {
@@ -14031,6 +14491,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "点扩散函数，斯特列尔比 %.3f"
+          }
+        }
+      }
+    },
+    "Pointing: the beam axis' angle in this axis' plane." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "指向：光束轴在该轴平面内的角度。"
           }
         }
       }
@@ -14451,6 +14921,16 @@
         }
       }
     },
+    "Profile" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "轮廓"
+          }
+        }
+      }
+    },
     "Progress" : {
       "localizations" : {
         "zh-Hans" : {
@@ -14467,6 +14947,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "属性"
+          }
+        }
+      }
+    },
+    "Pulse energy" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "脉冲能量"
+          }
+        }
+      }
+    },
+    "Pulses per second, for the average power; 0 when not given." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每秒脉冲数，用于平均功率；未给出时为 0。"
           }
         }
       }
@@ -15551,6 +16051,16 @@
         }
       }
     },
+    "Remove Laser Beam Source" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移除激光光束源"
+          }
+        }
+      }
+    },
     "Remove Melt Offset" : {
       "localizations" : {
         "zh-Hans" : {
@@ -15743,6 +16253,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "重命名…"
+          }
+        }
+      }
+    },
+    "Repetition rate" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重复频率"
           }
         }
       }
@@ -17951,6 +18471,16 @@
         }
       }
     },
+    "Super-Gaussian" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "超高斯"
+          }
+        }
+      }
+    },
     "Surf" : {
       "localizations" : {
         "zh-Hans" : {
@@ -18755,6 +19285,16 @@
         }
       }
     },
+    "The far field's angular profile." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "远场的角分布。"
+          }
+        }
+      }
+    },
     "The file has the same glasses as before (%lld)." : {
       "localizations" : {
         "zh-Hans" : {
@@ -18931,6 +19471,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "最小值大于最大值。"
+          }
+        }
+      }
+    },
+    "The near field's intensity profile." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "近场的强度轮廓。"
           }
         }
       }
@@ -19163,6 +19713,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "搜索因时间限制而结束。"
+          }
+        }
+      }
+    },
+    "The uniformity is at the ray noise level: trace more rays or use fewer bins." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "均匀度处于光线噪声水平：请追迹更多光线或减少像素数。"
           }
         }
       }
@@ -19483,6 +20043,16 @@
         }
       }
     },
+    "Tilt (mrad)" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "指向 (mrad)"
+          }
+        }
+      }
+    },
     "Tilt (wedge)" : {
       "localizations" : {
         "zh-Hans" : {
@@ -19793,6 +20363,26 @@
         }
       }
     },
+    "Transmitted" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "透过"
+          }
+        }
+      }
+    },
+    "Transmitted energy" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "透过能量"
+          }
+        }
+      }
+    },
     "Transverse aberration of one ray" : {
       "localizations" : {
         "zh-Hans" : {
@@ -19949,6 +20539,26 @@
         }
       }
     },
+    "Uniformity P–V" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "均匀度 P–V"
+          }
+        }
+      }
+    },
+    "Uniformity RMS" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "均匀度 RMS"
+          }
+        }
+      }
+    },
     "Unit" : {
       "localizations" : {
         "zh-Hans" : {
@@ -20025,6 +20635,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "未命名"
+          }
+        }
+      }
+    },
+    "Up to %@" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最高 %@"
           }
         }
       }
@@ -20244,6 +20864,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "值必须大于零"
+          }
+        }
+      }
+    },
+    "Value must not be negative" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "值不能为负"
           }
         }
       }
@@ -20693,6 +21323,46 @@
         }
       }
     },
+    "Width" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "宽度"
+          }
+        }
+      }
+    },
+    "Width (mm)" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "宽度 (mm)"
+          }
+        }
+      }
+    },
+    "Width holding the central 90 % of the energy." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "包含中心 90 % 能量的宽度。"
+          }
+        }
+      }
+    },
+    "Widths are FWHM, divergence the full angle. The beam uses the primary wavelength, %@ nm." : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "宽度为半高全宽，发散角为全角。光束使用主波长 %@ nm。"
+          }
+        }
+      }
+    },
     "With no glass ticked, every model glass (n_d, V_d) snaps to its nearest real glasses." : {
       "localizations" : {
         "zh-Hans" : {
@@ -20769,10 +21439,23 @@
         }
       }
     },
+    "X" : {
+      "shouldTranslate" : false
+    },
     "X (%@)" : {
       "shouldTranslate" : false
     },
     "X Section" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "X 截面"
+          }
+        }
+      }
+    },
+    "X section" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
@@ -20832,6 +21515,9 @@
         }
       }
     },
+    "Y" : {
+      "shouldTranslate" : false
+    },
     "Y (%@)" : {
       "shouldTranslate" : false
     },
@@ -20846,6 +21532,16 @@
       }
     },
     "Y Section" : {
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Y 截面"
+          }
+        }
+      }
+    },
+    "Y section" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
@@ -22410,6 +23106,9 @@
         }
       }
     },
+    "x" : {
+      "shouldTranslate" : false
+    },
     "x %@, y %@" : {
       "localizations" : {
         "en" : {
@@ -22458,6 +23157,9 @@
           }
         }
       }
+    },
+    "y" : {
+      "shouldTranslate" : false
     },
     "y (mm)" : {
       "shouldTranslate" : false
@@ -22658,6 +23360,9 @@
       }
     },
     "–" : {
+      "shouldTranslate" : false
+    },
+    "—" : {
       "shouldTranslate" : false
     },
     "“BUILTIN” is the built-in catalog's name." : {
